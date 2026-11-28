@@ -1309,7 +1309,7 @@ function birthdayTask(o, nowIso){
 function docTask(o, nowIso){
   const before = +o.remindDays || 30;
   return {id: o.id || 'doc' + sha256(o.name + o.expiry + nowIso).slice(0, 10), title: `חידוש ${o.name}`, special: 'doc', docName: o.name,
-    domain: 'personal', priority: 'high', kind: 'once', once: {date: o.expiry}, time: '10:00', remindDays: before,
+    domain: 'personal', priority: 'high', kind: 'once', once: {date: o.expiry}, time: o.time || '10:00', remindDays: before,
     pre: [...new Set([before, 7].filter(x => x <= before))].sort((a, b) => b - a), nag: {mode: 'weekly'}, doneLabel: 'חידשתי',
     subtasks: [], notes: o.notes || '', links: [], start: localDate(Date.parse(nowIso)), archived: false, deleted: false, updatedAt: nowIso};
 }
@@ -1460,7 +1460,7 @@ function filterFiles(all, opts, today){
 /** שורש האחסון של נתיב: /storage/emulated/0 (פנימי) או /storage/XXXX-XXXX (כרטיס זיכרון). */
 const fileRoot = p => (/^\/storage\/emulated\/\d+|^\/storage\/[^/]+|^\/sdcard/.exec(String(p)) || [''])[0];
 /** תיקייה: תת-התיקיות (עם מספר הקבצים, גודל וחדש ביותר, מתוך list) והקבצים שישירות בה. */
-function folderView(list, dir){
+function folderView(list, dir, sort){
   const pre = dir + '/', dirs = new Map(), files = [];
   for(const f of list){
     if(!f.path.startsWith(pre)) continue;
@@ -1470,7 +1470,15 @@ function folderView(list, dir){
     d.count++; d.size += +f.size || 0; if(String(f.addedAt || '') > d.latest) d.latest = String(f.addedAt || '');
     dirs.set(n, d);
   }
-  return {dirs: [...dirs.values()].sort((a, b) => a.name.localeCompare(b.name, 'he')), files};
+  return {dirs: sortDirs([...dirs.values()], sort), files};
+}
+/** מיון תיקיות לפי אותו מיון של הקבצים: גודל (התוכן שמתאים לסינון), עדכון אחרון, שם. */
+function sortDirs(dirs, sort){
+  const nm = (a, b) => a.name.localeCompare(b.name, 'he');
+  const by = {zname: (a, b) => -nm(a, b), size: (a, b) => b.size - a.size || nm(a, b), small: (a, b) => a.size - b.size || nm(a, b),
+    new: (a, b) => b.latest.localeCompare(a.latest) || nm(a, b), old: (a, b) => a.latest.localeCompare(b.latest) || nm(a, b),
+    opened: (a, b) => b.latest.localeCompare(a.latest) || nm(a, b)}[sort] || nm;
+  return dirs.sort(by);
 }
 /** כל התיקיות שידועות מהרשימה (לבחירת יעד בהעברה), ממוינות. */
 function folderTree(list){
@@ -3049,7 +3057,7 @@ return {
   extractAmount, taskFromMail, newMailTasks,
   shortDate, longDate, describeRule, initialData,
   parseQuick, shopKey, shopId, shopAdd, shopBuy, shopSetCat, shopSuggest, shopQuick, SHOP_QUICK_MIN, shopUnit, shopQtyText, shopSetQty, SHOP_UNITS, SHOP_QTY_CHIPS, SHOP_QTY_STEP, shopList, shopGroups, shopText, shopInfo, shopMatch, sameWord, canonName, mergeShopFile,
-  SHOP_CATS, SHOP_CAT, shopSetCats, shopAddCat, shopNewCat, SHOP_CATALOG, shopRecord, shopAll, calendarUrl, calendarFor, FOODS, MEALS, addFoodDb, ACTIVITIES, CAL_DEFAULTS, mergeCaloriesFile, calFoods, foodGrams, foodKcal, foodSuggest, calSettings, weightOn, activityKcal, activityMinutes, calDay, calHistory, calEntry, recipeFood, kcalSeed, tenantCharge, tenantMsg, tenantBalance, parseTenantMsg, DOC_TYPES, OCCASIONS, occasionTitle, birthdayTask, docTask, birthdaysView, docsView, FILE_TIMES, FILE_TYPES, fileType, filesAll, filesView, filterFiles, FILE_SORTS, FILE_SIZES, fileRoot, folderView, folderTree, phoneFolder, phoneFilesRows, phoneFilesView, sizeText, upkeepTask, upkeepView, everyText, UPKEEP_EVERY, HE_MONTHS, RECIPE_CATS, mergeRecipesFile, guessRecipeCat, recipeCat, recipeKind, recipeImages, recipeImageGroup, imageOptions, imageTopics, topicImages, makeXlsx, zipStore, fmtQty, scaleLine, scaleServings, stepIngredients, sleepNights, idleGaps, napSuggest, stepsByDay, imageGroupOf, recipeEmojiOf, RECIPE_IMAGES, mergeTimersFile, liveTimers, timersDue, timerPayload, ingredientProduct, durationsIn, parseRecipeText, recipeText, cleanRecipe, calendarSpec, calendarDiff, mergeCalFile, REPEATS, repeatText, ruleFor, rruleOf, pushDue, pushKey, pushPayload, pruneSent, mergeSubsFile, liveSubs,
+  SHOP_CATS, SHOP_CAT, shopSetCats, shopAddCat, shopNewCat, SHOP_CATALOG, shopRecord, shopAll, calendarUrl, calendarFor, FOODS, MEALS, addFoodDb, ACTIVITIES, CAL_DEFAULTS, mergeCaloriesFile, calFoods, foodGrams, foodKcal, foodSuggest, calSettings, weightOn, activityKcal, activityMinutes, calDay, calHistory, calEntry, recipeFood, kcalSeed, tenantCharge, tenantMsg, tenantBalance, parseTenantMsg, DOC_TYPES, OCCASIONS, occasionTitle, birthdayTask, docTask, birthdaysView, docsView, FILE_TIMES, FILE_TYPES, fileType, filesAll, filesView, filterFiles, FILE_SORTS, FILE_SIZES, fileRoot, folderView, sortDirs, folderTree, phoneFolder, phoneFilesRows, phoneFilesView, sizeText, upkeepTask, upkeepView, everyText, UPKEEP_EVERY, HE_MONTHS, RECIPE_CATS, mergeRecipesFile, guessRecipeCat, recipeCat, recipeKind, recipeImages, recipeImageGroup, imageOptions, imageTopics, topicImages, makeXlsx, zipStore, fmtQty, scaleLine, scaleServings, stepIngredients, sleepNights, idleGaps, napSuggest, stepsByDay, imageGroupOf, recipeEmojiOf, RECIPE_IMAGES, mergeTimersFile, liveTimers, timersDue, timerPayload, ingredientProduct, durationsIn, parseRecipeText, recipeText, cleanRecipe, calendarSpec, calendarDiff, mergeCalFile, REPEATS, repeatText, ruleFor, rruleOf, pushDue, pushKey, pushPayload, pruneSent, mergeSubsFile, liveSubs,
   foodProt, entryProt, prot100Of, LEAVE_RULES, leaveItems, aiFoodRequest, aiFoodParse, aiFoodMatch, AI_FOOD_PROMPT, calcEval, docxText, pdfLines,
   WORKOUT_LEVELS, WORKOUT_SAFETY, workoutState, workoutAdvice, EX_INFO, WARMUP, COOLDOWN, exSeconds, workoutTimeline,
   TENANT_DEFAULT, tenantCfg, calcElec, calcWater, calcArnona, calcCharge, tenantText, money, migrate,
