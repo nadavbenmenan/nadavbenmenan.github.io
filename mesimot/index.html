@@ -603,6 +603,9 @@
   .fl-crumbs button:last-of-type{background:var(--accent);color:var(--on-accent)}
   .fl-crumbs span{color:var(--muted)}
   .fl-dir .i{font-size:30px}.fl-dir .side{color:var(--muted);font-size:22px}
+  .fl-dsz{flex:none;font-weight:700;font-size:14px;background:var(--soft);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .fl-star{font-size:.85em}
+  #fm-q{margin:6px 0 0}
   .fl-row{position:relative}
   .fl-row.sel{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
   .fl-row .ck{display:none}
@@ -1225,7 +1228,7 @@
 </main>
 <main class="screen" id="scr-files" hidden>
   <h1 class="hello">קבצים</h1>
-  <div class="subtabs" id="fl-tabs"><button type="button" data-flt="all" class="on">📄 כל הקבצים</button><button type="button" data-flt="dirs">📁 תיקיות</button></div>
+  <div class="subtabs" id="fl-tabs"><button type="button" data-flt="all" class="on">📄 כל הקבצים</button><button type="button" data-flt="dirs">📁 תיקיות</button><button type="button" data-flt="fav">⭐ מועדפים</button></div>
   <div class="fl-gate" id="fl-gate" hidden></div>
   <div id="fl-main">
   <input type="search" id="fl-q" class="fl-q" placeholder="🔍 חיפוש לפי שם" aria-label="חיפוש קובץ">
@@ -1247,7 +1250,7 @@
   <div class="btns"><button class="btn" type="button" id="fa-reset">איפוס</button><button class="btn primary" type="button" id="fa-ok">הצגה</button></div>
 </div></dialog>
 <dialog id="dlg-flmove" aria-label="העברה לתיקייה"><div class="dlg">
-  <h2 id="fm-title">העברה אל</h2><div class="fl-crumbs" id="fm-crumbs"></div><div class="more-list" id="fm-list"></div>
+  <h2 id="fm-title">העברה אל</h2><input type="search" id="fm-q" class="fl-q" placeholder="🔍 חיפוש תיקייה" aria-label="חיפוש תיקייה" autocomplete="off"><div class="fl-crumbs" id="fm-crumbs"></div><div class="more-list" id="fm-list"></div>
   <div class="btns"><button class="btn" type="button" id="fm-new">＋ תיקייה חדשה</button><button class="btn" type="button" id="fm-cancel">ביטול</button><button class="btn primary" type="button" id="fm-ok">📁 לכאן</button></div>
 </div></dialog>
 <dialog id="dlg-media" class="full" aria-label="נגן"><div class="dlg-head">
@@ -1526,7 +1529,10 @@
   <div class="opts" id="doc-types"></div>
   <div class="field"><label for="doc-name">שם המסמך (כל שם שתרצה)</label><input type="text" id="doc-name" placeholder="למשל: רישיון לאופנוע, מנוי לחדר כושר"></div>
   <div class="field"><label for="doc-exp" id="doc-exp-lbl">בתוקף עד</label><input type="date" id="doc-exp"></div>
-  <div class="field"><label for="doc-rem">תזכורת ראשונה</label><select id="doc-rem"><option value="90">3 חודשים לפני</option><option value="60">חודשיים לפני</option><option value="30" selected>חודש לפני</option><option value="14">שבועיים לפני</option><option value="7">שבוע לפני</option></select></div>
+  <div class="field"><label for="doc-rem">תזכורת ראשונה</label><select id="doc-rem"><option value="365">שנה לפני</option><option value="182">חצי שנה לפני</option><option value="90">3 חודשים לפני</option><option value="60">חודשיים לפני</option><option value="30" selected>חודש לפני</option><option value="14">שבועיים לפני</option><option value="7">שבוע לפני</option><option value="c">✏️ אחר (לבחור לבד)</option></select></div>
+  <div class="row" id="doc-rem-c" hidden><div class="field"><label for="doc-rem-n">כמה</label><input type="number" id="doc-rem-n" min="1" inputmode="numeric"></div>
+    <div class="field"><label for="doc-rem-u">&nbsp;</label><select id="doc-rem-u"><option value="1">ימים לפני</option><option value="7">שבועות לפני</option><option value="30">חודשים לפני</option></select></div></div>
+  <div class="field"><label for="doc-time">בשעה</label><input type="time" id="doc-time" value="10:00"></div>
   <div class="field"><label for="doc-notes">הערות (לא חובה)</label><input type="text" id="doc-notes" placeholder="למשל: לחדש באתר משרד הפנים"></div>
   <div class="field"><span class="lbl">תמונות וקבצים של המסמך</span>
     <div class="doc-pics" id="doc-pics"></div>
@@ -1700,7 +1706,7 @@ function ask(title, fields, o){
     d.addEventListener('close', () => fin(null));
     d.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); d.querySelector('[data-ok]').click(); } });
     if(o.init) o.init(d);
-    d.showModal(); if(fields.length) setTimeout(() => d.querySelector('input')?.focus(), 60);
+    d.showModal(); if(fields.length) setTimeout(() => { const i = d.querySelector('input'); i?.focus(); if(i && fields[0].sel != null) i.setSelectionRange(0, fields[0].sel); }, 60);
   });
 }
 /** בחירת תאריך: התאריך גדול באמצע, ▲ יום אחרי, ▼ יום לפני (או מחליקים למעלה/למטה), ולוח שנה רגיל למטה. */
@@ -5186,7 +5192,8 @@ function openDoc(id){
   $('doc-name').value = docEdit ? docEdit.docName : '';
   $('doc-exp').value = docEdit ? docEdit.once.date : '';
   $('doc-exp-lbl').textContent = docEdit ? 'בתוקף עד (אחרי חידוש: התאריך החדש)' : 'בתוקף עד';
-  $('doc-rem').value = String(docEdit?.remindDays || 30);
+  docRemSet(docEdit?.remindDays || 30);
+  $('doc-time').value = docEdit?.time || '10:00';
   $('doc-notes').value = docEdit?.notes || '';
   $('doc-types').innerHTML = docEdit ? '' : ל.DOC_TYPES.map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('') + '<button type="button" data-n="">✏️ שם אחר</button>';
   docPics = (docEdit?.docImages || []).slice();
@@ -5199,15 +5206,28 @@ function openDoc(id){
 $('doc-types').onclick = e => { const b = e.target.closest('[data-n]'); if(!b) return; $('doc-name').value = b.dataset.n;
   if(!b.dataset.n) $('doc-name').focus();
   $('doc-types').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+// תזכורת: מהרשימה, או "אחר": כמה ימים / שבועות / חודשים לפני
+const DOC_REM_U = {1: 'ימים', 7: 'שבועות', 30: 'חודשים'};
+function docRemSet(days){
+  const opt = [...$('doc-rem').options].some(o => o.value === String(days));
+  $('doc-rem').value = opt ? String(days) : 'c';
+  const u = !opt && days % 30 === 0 ? 30 : !opt && days % 7 === 0 ? 7 : 1;
+  $('doc-rem-n').value = opt ? '' : days / u; $('doc-rem-u').value = String(u);
+  $('doc-rem-c').hidden = opt;
+}
+const docRemDays = () => $('doc-rem').value === 'c' ? Math.round((+$('doc-rem-n').value || 0) * +$('doc-rem-u').value) : +$('doc-rem').value;
+const docRemText = () => $('doc-rem').value === 'c' ? `${+$('doc-rem-n').value} ${DOC_REM_U[$('doc-rem-u').value]} לפני` : $('doc-rem').selectedOptions[0].text;
+$('doc-rem').onchange = () => { $('doc-rem-c').hidden = $('doc-rem').value !== 'c'; if($('doc-rem').value === 'c'){ if(!$('doc-rem-n').value) $('doc-rem-n').value = 10; $('doc-rem-n').focus(); } };
 $('doc-cancel').onclick = () => $('dlg-doc').close();
 $('doc-ok').onclick = () => {
   const name = $('doc-name').value.trim(), expiry = $('doc-exp').value;
   if(!name || !expiry) return toast('צריך שם ותאריך תוקף', {err: true});
-  const t = Object.assign(ל.docTask({id: docNewId, name, expiry, remindDays: +$('doc-rem').value, notes: $('doc-notes').value.trim()}, nowIso()), {docImages: docPics});
+  const rem = docRemDays(); if(!(rem >= 1)) return toast('כמה זמן לפני להזכיר?', {err: true});
+  const t = Object.assign(ל.docTask({id: docNewId, name, expiry, remindDays: rem, time: $('doc-time').value || '10:00', notes: $('doc-notes').value.trim()}, nowIso()), {docImages: docPics});
   const renewed = docEdit && docEdit.once.date !== expiry;
   saveTask(Object.assign({}, docEdit || {}, t));
   $('dlg-doc').close();
-  toast(renewed ? `✓ ${name} חודש, בתוקף עד ${ל.shortDate(expiry)}` : `📄 נוסף: ${name}. תזכורת ${$('doc-rem').selectedOptions[0].text}`);
+  toast(renewed ? `✓ ${name} חודש, בתוקף עד ${ל.shortDate(expiry)}` : `📄 נוסף: ${name}. תזכורת ${docRemText()} ב־${t.time}`);
 };
 $('doc-del').onclick = async () => {
   if(!docEdit || !await sure(`למחוק את ${docEdit.docName}?`)) return;
@@ -5229,6 +5249,11 @@ const phThumbs = {};
 const FL_OPENED = 'משימות.קבצים.נפתחו';   // {נתיב: מתי נפתח דרך האפליקציה}, רק בטלפון
 const flOpened = () => storeJson(FL_OPENED, null) || {};
 function flMarkOpened(p){ const o = flOpened(); o[p] = Date.now(); const k = Object.keys(o).sort((a, b) => o[b] - o[a]).slice(0, 400); store(FL_OPENED, JSON.stringify(Object.fromEntries(k.map(x => [x, o[x]])))); }
+// מועדפים: {נתיב: מתי נוסף}, רק בטלפון. בשינוי שם ובהעברה המועדף עובר עם הקובץ
+const FL_FAV = 'משימות.קבצים.מועדפים';
+const flFavs = () => storeJson(FL_FAV, null) || {};
+function flFavSet(paths, on){ const o = flFavs(); for(const p of paths){ if(on) o[p] = o[p] || Date.now(); else delete o[p]; } store(FL_FAV, JSON.stringify(o)); }
+function flFavMove(pairs){ const o = flFavs(); let ch = false; for(const [a, b] of pairs) if(o[a]){ o[b] = o[a]; delete o[a]; ch = true; } if(ch) store(FL_FAV, JSON.stringify(o)); }
 const fileSrc = p => window.__phoneFs?.src ? window.__phoneFs.src(p) : window.Capacitor.convertFileSrc('file://' + p);
 const appFiles = () => ל.filesAll(D.tasks, D.config).map(f => Object.assign(f, {app: true}));
 const flAll = () => [...(phRows || []), ...appFiles()];
@@ -5261,7 +5286,7 @@ function flOpts(){
     src: flMode === 'dirs' ? 'all' : flF.src});
 }
 function renderFiles(){
-  const ph = phHas(), dirs = flMode === 'dirs';
+  const ph = phHas(), dirs = flMode === 'dirs', fav = flMode === 'fav', favs = flFavs();
   $('fl-tabs').querySelectorAll('[data-flt]').forEach(b => b.classList.toggle('on', b.dataset.flt === flMode));
   $('fab').hidden = ph && !(dirs && flDir === 'app:');
   const g = phState === 'web' ? '<p>📱 הקבצים של הטלפון מופיעים באפליקציית האנדרואיד. כאן: קבצי האפליקציה.</p>'
@@ -5270,7 +5295,7 @@ function renderFiles(){
     : phState === 'loading' || (phState === 'idle' && ph) ? '<div class="big">⏳</div><p>קורא את הקבצים בטלפון... (בפעם הבאה זה יהיה מיידי)</p>' : '';
   $('fl-gate').hidden = !g; $('fl-gate').innerHTML = g;
   if(phState === 'idle') phLoad();
-  const o = flOpts(), all = dirs && flDir === 'app:' ? appFiles() : dirs && flDir ? (phRows || []) : flAll();
+  const o = flOpts(), all = dirs && flDir === 'app:' ? appFiles() : dirs && flDir ? (phRows || []) : fav ? flAll().filter(f => favs[f.path]) : flAll();
   const v = ל.filterFiles(all, Object.assign({}, o, dirs && flDir && flDir !== 'app:' ? {dir: flDir} : {}), today());
   if(!dirs && flF.src !== 'all' && !v.sources.some(([k]) => k === flF.src)){ flF.src = 'all'; return renderFiles(); }
   $('fl-q').value = flF.q; $('fl-from').value = flF.from; $('fl-to').value = flF.to;
@@ -5297,7 +5322,7 @@ function renderFiles(){
   if(dirs && !flDir){
     const roots = new Map(); for(const f of v.list){ const r = f.app ? 'app:' : ל.fileRoot(f.path); if(!r) continue; const x = roots.get(r) || {path: r, name: r === 'app:' ? dirName('app:') : rootName(r), count: 0, size: 0, latest: ''}; x.count++; x.size += +f.size || 0; if(String(f.addedAt || '') > x.latest) x.latest = String(f.addedAt || ''); roots.set(r, x); }
     folders = [...roots.values()].sort((a, b) => (a.path === 'app:') - (b.path === 'app:') || a.path.localeCompare(b.path)); files = [];
-  }else if(dirs && flDir !== 'app:' && !flF.sub && !flF.q){ const fv = ל.folderView(v.list, flDir); folders = fv.dirs; files = fv.files; }
+  }else if(dirs && flDir !== 'app:' && !flF.sub && !flF.q){ const fv = ל.folderView(v.list, flDir, flF.sort); folders = fv.dirs; files = fv.files; }
   const totalSize = v.size;
   $('fl-sum').innerHTML = (v.total || folders.length ? `${files.length === v.total ? `${v.total} קבצים` : `${v.list.length} מתוך ${v.total}`}${totalSize ? ` · ${ל.sizeText(totalSize)}` : ''}` : '')
     + (filtered ? ' · <button type="button" class="txt-btn" id="fl-clear">ניקוי סינון</button>' : '')
@@ -5307,12 +5332,12 @@ function renderFiles(){
   const shown = files.slice(0, flShow);
   $('fl-list').classList.toggle('grid', flGrid);
   $('fl-list').innerHTML = folders.map(d => `<div class="more-row fl-row fl-dir" role="button" tabindex="0" data-dir="${esc(d.path)}"><span class="i">${d.path === 'app:' ? '📎' : ל.fileRoot(d.path) === d.path ? (/emulated|sdcard/.test(d.path) ? '📱' : '💾') : '📁'}</span>
-      <span class="b"><span class="t" style="display:block">${esc(d.name)}</span><span class="s" style="display:block">${d.count} קבצים${d.size ? ' · ' + flSize(d.size) : ''}${d.latest ? ' · ' + esc(fullDate(ל.localDate(ל.toMs(d.latest)))) : ''}</span></span><span class="side">‹</span></div>`).join('')
+      <span class="b"><span class="t" style="display:block">${esc(d.name)}</span><span class="s" style="display:block">${d.count === 1 ? 'קובץ אחד' : d.count + ' קבצים'}${d.latest ? ' · עודכן ' + esc(fullDate(ל.localDate(ל.toMs(d.latest)))) : ''}</span></span>${d.size ? `<span class="fl-dsz">${flSize(d.size)}</span>` : ''}<span class="side">‹</span></div>`).join('')
     + shown.map(f => `<div class="more-row fl-row${flSel.has(f.path) ? ' sel' : ''}" role="button" tabindex="0" data-fl="${esc(f.path)}" aria-pressed="${flSel.has(f.path)}">
       <span class="i th" data-th="${(f.type === 'image' || (!f.app && f.type === 'video')) ? esc(f.path) : ''}">${ico[f.type] || '📄'}</span><span class="ck">✓</span>
-      <span class="b"><span class="t" style="display:block">${esc(f.name)}</span><span class="s" style="display:block">${f.app ? '📎' : '📁'} ${esc(f.srcName)}${f.date ? ' · ' + esc(fullDate(f.date)) : ''}${f.size ? ' · ' + flSize(f.size) : ''}</span></span>
+      <span class="b"><span class="t" style="display:block">${favs[f.path] ? '<span class="fl-star" aria-label="במועדפים">⭐</span> ' : ''}${esc(f.name)}</span><span class="s" style="display:block">${f.app ? '📎' : '📁'} ${esc(f.srcName)}${f.date ? ' · ' + esc(fullDate(f.date)) : ''}${f.size ? ' · ' + flSize(f.size) : ''}</span></span>
       <span class="acts"><button type="button" data-fmenu="${esc(f.path)}" aria-label="אפשרויות: ${esc(f.name)}">⋯</button></span></div>`).join('')
-    || `<div class="empty">${v.total ? 'אין קבצים שמתאימים לסינון' : dirs && flDir ? 'התיקייה ריקה' : ph ? (phState === 'ok' ? 'לא נמצאו קבצים' : '') : 'כאן יופיעו כל התמונות והקבצים של המסמכים. לוחצים + כדי להוסיף קובץ'}</div>`;
+    || `<div class="empty">${fav && !v.total ? 'אין עדיין מועדפים. ב־⋯ ליד קובץ: "⭐ הוספה למועדפים" (או מסמנים כמה ו־⭐)' : v.total ? 'אין קבצים שמתאימים לסינון' : dirs && flDir ? 'התיקייה ריקה' : ph ? (phState === 'ok' ? 'לא נמצאו קבצים' : '') : 'כאן יופיעו כל התמונות והקבצים של המסמכים. לוחצים + כדי להוסיף קובץ'}</div>`;
   $('fl-more').hidden = files.length <= flShow;
   $('fl-more-b').textContent = `הצגת עוד (${files.length - flShow})`;
   renderFlBar();
@@ -5332,11 +5357,11 @@ function flThumbs(){
   flObs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ flObs.unobserve(e.target); load(e.target); } }), {rootMargin: '300px'});
   els.forEach(el => flObs.observe(el));
 }
-const flSize = b => esc(ל.sizeText(b));
+const flSize = b => `<bdi>${esc(ל.sizeText(b))}</bdi>`;
 const flFind = path => (phRows || []).find(f => f.path === path) || appFiles().find(f => f.path === path);
 const flSet = o => { Object.assign(flF, o); flShow = 150; renderFiles(); };
 function flCd(d){ flDir = d; flShow = 150; renderFiles(); scrollTo(0, 0); }
-$('fl-tabs').onclick = e => { const b = e.target.closest('[data-flt]'); if(!b) return; flMode = b.dataset.flt; flShow = 150; renderFiles(); };
+$('fl-tabs').onclick = e => { const b = e.target.closest('[data-flt]'); if(!b) return; flMode = b.dataset.flt; flShow = 150; renderFiles(); scrollTo(0, 0); };
 $('fl-crumbs').onclick = e => { const b = e.target.closest('[data-cd]'); if(b) flCd(b.dataset.cd); };
 $('fl-gate').onclick = async e => {
   if(e.target.id === 'fl-retry') return phLoad(true);
@@ -5403,6 +5428,7 @@ function renderFlBar(){
   const sz = sel.reduce((a, f) => a + (+f.size || 0), 0), ph = sel.some(f => !f.app);
   $('fl-bar').innerHTML = `<span>${n === 1 ? 'קובץ אחד' : n + ' קבצים'}${sz ? ' · ' + flSize(sz) : ''}</span><button class="btn" type="button" data-fb="del" style="color:var(--red)">🗑 מחיקה</button>`
     + (ph ? '<button class="btn" type="button" data-fb="send">📤 שליחה</button><button class="btn" type="button" data-fb="move">📁 העברה</button>' : '')
+    + `<button class="btn" type="button" data-fb="fav">${sel.every(f => flFavs()[f.path]) ? '☆ הסרה ממועדפים' : '⭐ למועדפים'}</button>`
     + '<button class="btn" type="button" data-fb="all" aria-label="סימון הכול">☑️ הכול</button><button class="btn" type="button" data-fb="x" aria-label="ביטול הסימון">✕</button>';
 }
 function flToggle(p){ flSel.has(p) ? flSel.delete(p) : flSel.add(p); renderFiles(); }
@@ -5412,6 +5438,7 @@ $('fl-bar').onclick = async e => {
   if(k === 'x'){ flSel.clear(); return renderFiles(); }
   if(k === 'all'){ [...$('fl-list').querySelectorAll('[data-fl]')].forEach(el => flSel.add(el.dataset.fl)); return renderFiles(); }
   if(k === 'del'){ if(await delFiles(sel)){ flSel.clear(); renderFiles(); } return; }
+  if(k === 'fav'){ const on = !sel.every(f => flFavs()[f.path]); flFavSet(sel.map(f => f.path), on); flSel.clear(); toast(on ? `⭐ נוספו למועדפים (${sel.length})` : `הוסרו מהמועדפים (${sel.length})`); return renderFiles(); }
   const phs = sel.filter(f => !f.app);
   if(k === 'send') return flSend(phs);
   if(k === 'move') return flMove(phs);
@@ -5430,17 +5457,20 @@ function flMenu(f){
   sheet(f.name, [
     ['🗑 מחיקה', () => delFiles([f])],
     ['✏️ שינוי שם', () => flRename(f)],
+    flFavs()[f.path] ? ['☆ הסרה מהמועדפים', () => { flFavSet([f.path], false); toast('הוסר מהמועדפים'); renderFiles(); }]
+      : ['⭐ הוספה למועדפים', () => { flFavSet([f.path], true); toast('⭐ נוסף למועדפים'); renderFiles(); }],
     !f.app && ['📤 שליחה', () => flSend([f])],
     !f.app && ['📁 העברה לתיקייה אחרת', () => flMove([f])],
     !f.app && ['↗️ פתיחה באפליקציה אחרת', () => flExt(f)],
     f.app && f.src !== 'free' && ['📄 פתיחת המסמך', () => openDoc(f.src)],
-    !f.app && flMode === 'all' && ['📂 מעבר לתיקייה ' + f.path.replace(/\/[^/]*$/, '').split('/').pop(), () => { flMode = 'dirs'; flCd(f.path.replace(/\/[^/]*$/, '')); }],
+    !f.app && flMode !== 'dirs' && ['📂 מעבר לתיקייה ' + f.path.replace(/\/[^/]*$/, '').split('/').pop(), () => { flMode = 'dirs'; flCd(f.path.replace(/\/[^/]*$/, '')); }],
     ['☑️ סימון (ואז עוד)', () => flToggle(f.path)],
   ], '', [f.srcName, f.date && fullDate(f.date), f.size && ל.sizeText(f.size)].filter(Boolean).join(' · '));
 }
 async function flRename(f){
   const ext = (/\.[^.]{1,6}$/.exec(f.name) || [''])[0];
-  const [v] = await ask('שינוי שם', [{label: 'שם הקובץ', value: f.name, req: true}]) || [];
+  // השם (בלי הסיומת) מסומן: מקלידים ישר את השם החדש
+  const [v] = await ask('שינוי שם', [{label: 'שם הקובץ', value: f.name, req: true, sel: f.name.length - ext.length}]) || [];
   let name = (v || '').trim(); if(!name || name === f.name) return;
   if(/[\/\\]/.test(name) || name.startsWith('.')) return toast('שם לא תקין', {err: true});
   if(ext && !/\.[^.]{1,6}$/.test(name)) name += ext;   // בלי סיומת: נשארת הסיומת הקודמת
@@ -5452,6 +5482,7 @@ async function flRename(f){
   try{
     const r = await phApi().phoneRename({path: f.path, name});
     const o = flOpened(); if(o[f.path]){ o[r.path] = o[f.path]; delete o[f.path]; store(FL_OPENED, JSON.stringify(o)); }
+    flFavMove([[f.path, r.path]]);
     if(phThumbs[f.path]){ phThumbs[r.path] = phThumbs[f.path]; }
     if(flSel.delete(f.path)) flSel.add(r.path);
     Object.assign(f, {path: r.path, name}, {type: ל.fileType(Object.assign({}, f, {name}))});
@@ -5468,12 +5499,22 @@ function flSend(list){
 let fmDir = '', fmList = [], fmExtra = new Set();
 function flMove(list){
   if(!list.length) return;
-  fmList = list; fmDir = ל.fileRoot(list[0].path) || ''; fmExtra = new Set();
+  fmList = list; fmDir = ל.fileRoot(list[0].path) || ''; fmExtra = new Set(); $('fm-q').value = '';
   $('fm-title').textContent = `העברה של ${list.length === 1 ? list[0].name : list.length + ' קבצים'} אל`;
   renderFm(); $('dlg-flmove').showModal();
 }
 function renderFm(){
   const tree = new Set([...ל.folderTree(phRows || []), ...fmExtra]), roots = [...new Set([...tree].map(ל.fileRoot).filter(Boolean))];
+  const q = $('fm-q').value.trim().toLowerCase();
+  $('fm-crumbs').hidden = !!q;
+  if(q){   // חיפוש: כל התיקיות בטלפון שהשם שלהן מכיל את מה שהוקלד, עם המיקום שלהן
+    const hits = [...tree].filter(d => ל.fileRoot(d) !== d && d.split('/').pop().toLowerCase().includes(q))
+      .sort((a, b) => !a.split('/').pop().toLowerCase().startsWith(q) - !b.split('/').pop().toLowerCase().startsWith(q) || a.split('/').length - b.split('/').length || a.localeCompare(b, 'he')).slice(0, 80);
+    $('fm-list').innerHTML = hits.map(d => { const r = ל.fileRoot(d), up = d.slice(r.length).split('/').filter(Boolean).slice(0, -1);
+      return `<button type="button" class="more-row" data-fm="${esc(d)}" data-fmq="1"><span class="i">📁</span><span class="b"><span class="t" style="display:block">${esc(d.split('/').pop())}</span><span class="s" style="display:block">${esc([rootName(r), ...up].join(' › '))}</span></span><span class="side">‹</span></button>`; }).join('')
+      || '<div class="empty">לא נמצאה תיקייה בשם הזה</div>';
+    $('fm-ok').disabled = true; return;
+  }
   const kids = fmDir ? [...tree].filter(d => d.startsWith(fmDir + '/') && !d.slice(fmDir.length + 1).includes('/')) : roots;
   const r = ל.fileRoot(fmDir), segs = [['', '📁']];
   if(fmDir){ segs.push([r, rootName(r)]); let acc = r; for(const p of fmDir.slice(r.length).split('/').filter(Boolean)){ acc += '/' + p; segs.push([acc, p]); } }
@@ -5482,7 +5523,8 @@ function renderFm(){
     || '<div class="empty">אין כאן תיקיות. אפשר להעביר לכאן, או ליצור תיקייה חדשה</div>';
   $('fm-ok').disabled = !fmDir;
 }
-$('fm-crumbs').onclick = $('fm-list').onclick = e => { const b = e.target.closest('[data-fm]'); if(b){ fmDir = b.dataset.fm; renderFm(); } };
+$('fm-crumbs').onclick = $('fm-list').onclick = e => { const b = e.target.closest('[data-fm]'); if(b){ fmDir = b.dataset.fm; $('fm-q').value = ''; renderFm(); } };
+$('fm-q').addEventListener('input', renderFm);
 $('fm-cancel').onclick = () => $('dlg-flmove').close();
 $('fm-new').onclick = async () => {
   if(!fmDir) return toast('קודם בוחרים איפה', {err: true});
@@ -5500,6 +5542,7 @@ $('fm-ok').onclick = async () => {
       const dir = ל.phoneFolder(to); Object.assign(f, {path: to, name: to.split('/').pop(), src: dir, srcName: dir});
       if(flSel.delete(from)) flSel.add(to);
     }
+    flFavMove(r.moved || []);
     flSel.clear();
     toast(`📁 הועברו ${(r.moved || []).length}${r.failed ? `, ${r.failed} לא הועברו` : ''} אל ${dest.split('/').pop()}`); renderFiles();
   }catch(err){ toast('ההעברה נכשלה', {err: true}); }
