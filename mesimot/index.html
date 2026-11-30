@@ -272,6 +272,21 @@
   .cal .ds{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:36px}
   .cal .ds i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 
+  .by-row{display:flex;align-items:flex-start;gap:12px;background:var(--card);border-radius:16px;padding:12px;margin:8px 0;cursor:pointer}
+  .by-row.done .t{text-decoration:line-through;color:var(--muted)}
+  .by-row .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.by-row .t{font-weight:700;font-size:17px}.by-row .s{color:var(--muted);font-size:13px}
+  .by-th{width:56px;height:56px;border-radius:12px;background:var(--soft) center/cover no-repeat;flex:none;display:grid;place-items:center;font-size:26px}
+  .by-pl{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.by-pl button{border:0;background:var(--soft);color:inherit;border-radius:999px;padding:4px 10px;font-size:13px;min-height:30px}
+  .by-pl button.got{text-decoration:line-through;color:var(--muted)}.by-pl .more{font-size:13px;color:var(--muted);align-self:center}
+  .by-tx{font-size:13px;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}.by-tx a{color:var(--accent)}
+  .by-row .td-chk{margin-top:4px}
+  .by-gh{margin:18px 4px 4px;font-size:16px}.by-gh small{color:var(--muted);font-weight:400}
+  .by-sopts{margin-top:6px}
+  .by-prods{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+  .by-pr{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:10px;padding:2px 6px}.by-pr span{flex:1}
+  .by-pr button{border:0;background:transparent;color:inherit;min-width:36px;min-height:36px;font-size:18px}.by-pr .x{color:var(--red);font-size:15px}
+  .by-pr.got span{text-decoration:line-through;color:var(--muted)}
+  .by-padd{gap:6px}.by-padd input{flex:1;min-width:0}
   .doc-pics{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
   .doc-pics button{width:76px;height:76px;border-radius:12px;border:0;padding:0;background:var(--soft) center/cover no-repeat;font-size:12px;color:var(--muted)}
   .doc-pics .file{width:auto;min-width:76px;max-width:100%;height:auto;min-height:48px;padding:8px 10px;display:flex;align-items:center;gap:6px;
@@ -1226,6 +1241,25 @@
   <h1 class="hello">מסמכים</h1>
   <div id="doc-list" class="more-list"></div>
 </main>
+<main class="screen" id="scr-buy" hidden>
+  <h1 class="hello">לקנות</h1>
+  <div class="subtabs" id="by-tabs"><button type="button" data-by="open" class="on">🛍️ לקנות</button><button type="button" data-by="done">✓ נקנו</button></div>
+  <input type="search" id="by-q" class="fl-q" placeholder="🔍 חיפוש" aria-label="חיפוש">
+  <div class="chips fl-chips" id="by-stores" aria-label="לפי מקום"></div>
+  <div id="by-list"></div>
+</main>
+<dialog id="dlg-buy" aria-label="לקנות"><div class="dlg">
+  <h2 id="by-h">לקנות</h2>
+  <div class="field"><label for="by-name">מה לקנות (כותרת)</label><input type="text" id="by-name" placeholder="למשל: מדף לסלון" autocomplete="off"></div>
+  <div class="field"><label for="by-store">איפה קונים</label><input type="text" id="by-store" placeholder="איקאה, סטוק, סופר פארם..." autocomplete="off"><div class="opts by-sopts" id="by-sopts"></div></div>
+  <div class="field"><span class="lbl">מוצרים (לא חובה)</span><div id="by-prods" class="by-prods"></div>
+    <div class="row by-padd"><input type="text" id="by-pnew" placeholder="＋ מוצר (אפשר להדביק רשימה)" aria-label="מוצר חדש" autocomplete="off"><button class="btn" type="button" id="by-padd">הוספה</button></div></div>
+  <div class="field"><label for="by-text">טקסט / הערות / קישור</label><textarea id="by-text" placeholder="מידות, צבע, מחיר, קישור לאתר..."></textarea></div>
+  <div class="field"><span class="lbl">תמונות וקבצים</span><div class="doc-pics" id="by-pics"></div>
+    <div class="row"><label class="btn doc-add" for="by-file">📷 תמונה</label><label class="btn doc-add" for="by-att">📎 קובץ</label></div>
+    <input type="file" id="by-file" accept="image/*" multiple hidden><input type="file" id="by-att" multiple hidden></div>
+  <div class="btns"><button class="btn" id="by-del" type="button" style="color:var(--red)">מחיקה</button><button class="btn" id="by-cancel" type="button">ביטול</button><button class="btn primary" id="by-ok" type="button">שמירה</button></div>
+</div></dialog>
 <main class="screen" id="scr-files" hidden>
   <h1 class="hello">קבצים</h1>
   <div class="subtabs" id="fl-tabs"><button type="button" data-flt="all" class="on">📄 כל הקבצים</button><button type="button" data-flt="dirs">📁 תיקיות</button><button type="button" data-flt="fav">⭐ מועדפים</button></div>
@@ -1280,6 +1314,7 @@
   <button data-scr="notif"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="nb" id="nb-notif" hidden></i>התראות</button>
   <button data-scr="todo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>משימות</button>
   <button data-scr="shop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>קניות</button>
+  <button data-scr="buy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>לקנות</button>
   <button data-scr="recipes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.2-3.3 3.6-3.3 6.5V13H17"/></svg>מתכונים</button>
   <button data-scr="kcal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/><path d="M4.5 12.5h4l1.5-2.5 2.5 5 1.5-2.5h5.5"/></svg>בריאות</button>
   <button data-scr="meds"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.6 8.6l4.8 6.8"/></svg>תרופות</button>
@@ -1802,6 +1837,8 @@ const FILES = {
            merge: (a, b) => ל.mergeCaloriesFile(a, b), msg: 'עדכון קלוריות'},
   todos: {path: 'משימות/רשימת משימות.json', cache: 'משימות.רשימה', pending: 'משימות.רשימה.ממתין', sha: null,
            merge: (a, b) => ({v: 1, items: ל.mergeById(a?.items, b?.items)}), msg: 'עדכון רשימת משימות'},
+  buy:   {path: 'משימות/לקנות.json', cache: 'משימות.לקנות', pending: 'משימות.לקנות.ממתין', sha: null,
+           merge: (a, b) => ({v: 1, items: ל.mergeById(a?.items, b?.items)}), msg: 'עדכון לקנות'},
   timers: {path: 'משימות/טיימרים.json', cache: 'משימות.טיימרים', pending: 'משימות.טיימרים.ממתין', sha: null,
            merge: (a, b) => ל.mergeTimersFile(a, b), msg: 'טיימר'},
   recipes: {path: 'משימות/מתכונים.json', cache: 'משימות.מתכונים', pending: 'משימות.מתכונים.ממתין', sha: null,
@@ -1820,6 +1857,7 @@ const D = {
     shop: FILES.shop.merge(storeJson(FILES.shop.cache, null) || {items: []}, null),
     kcal: FILES.kcal.merge(storeJson(FILES.kcal.cache, null) || {}, null),
     todos: FILES.todos.merge(storeJson(FILES.todos.cache, null) || {}, null),
+    buy: FILES.buy.merge(storeJson(FILES.buy.cache, null) || {}, null),
     timers: FILES.timers.merge(storeJson(FILES.timers.cache, null) || {timers: []}, null),
     recipes: FILES.recipes.merge(storeJson(FILES.recipes.cache, null) || {recipes: []}, null),
   },
@@ -2675,9 +2713,9 @@ function show(s){
   if((s === 'shop' || s === 'recipes') && screen !== s) try{ clOpenDefault(s); }catch(e){}   // נפתחים על הרשימה המועדפת
   if(s === 'notif' && screen !== 'notif') ntTab = 'notif';
   screen = s;
-  for(const x of ['today', 'notif', 'todo', 'bills', 'shop', 'recipes', 'kcal', 'meds', 'upkeep', 'prefs', 'more', 'docs', 'files', 'calendar', 'history', 'calc']) $('scr-' + x).hidden = x !== s;
+  for(const x of ['today', 'notif', 'todo', 'bills', 'shop', 'buy', 'recipes', 'kcal', 'meds', 'upkeep', 'prefs', 'more', 'docs', 'files', 'calendar', 'history', 'calc']) $('scr-' + x).hidden = x !== s;
   $('fab').hidden = ['shop', 'more', 'kcal', 'meds', 'prefs', 'todo', 'bills', 'notif', 'calc'].includes(s);
-  $('fab').setAttribute('aria-label', {recipes: 'מתכון חדש', birthdays: 'יום מיוחד חדש', docs: 'מסמך חדש', files: 'הוספת קובץ', upkeep: 'פריט תחזוקה חדש'}[s] || 'משימה חדשה');
+  $('fab').setAttribute('aria-label', {recipes: 'מתכון חדש', birthdays: 'יום מיוחד חדש', docs: 'מסמך חדש', files: 'הוספת קובץ', buy: 'מה לקנות', upkeep: 'פריט תחזוקה חדש'}[s] || 'משימה חדשה');
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.scr === s));
   if(s === 'prefs') renderSettings();
   const on = document.querySelector('nav button.on');   // הסרגל נגלל: הכפתור הפעיל תמיד בתצוגה
@@ -2702,6 +2740,7 @@ function renderAll(){
   else if(screen === 'meds'){ window.medsRender?.(); }
   else if(screen === 'calc') renderCalcPad();
   else if(screen === 'docs') renderDocs();
+  else if(screen === 'buy') renderBuy();
   else if(screen === 'files'){ renderFiles(); phLoad(); }
   else renderHistory();
   if(!$('task-page').hidden) renderTaskPage();
@@ -5179,6 +5218,7 @@ $('doc-pics').onclick = async e => {
 };
 $('ph-close').onclick = () => $('dlg-photo').close();
 $('ph-del').onclick = async () => {
+  if(byPh != null){ const i = byPh; if(!await sure('למחוק את התמונה?')) return; await byRemoveFile(i); $('dlg-photo').close(); return; }
   if(phFile){ if(await delFile(phFile)) $('dlg-photo').close(); return; }
   if(!await sure('למחוק את התמונה?')) return;
   const p = docPics[phOpen];
@@ -5625,6 +5665,158 @@ $('fl-add').onchange = async e => {
   }
 };
 
+/* ---------- לשונית "לקנות": מה לקנות, איפה, עם תמונות וקבצים ---------- */
+// הנתונים: משימות/לקנות.json (ליבה: buyView). התמונות והקבצים: משימות/מסמכים/לקנות/<מזהה>/ (כמו במסמכים; בעצמאי: בטלפון).
+let byDone = false, byStore = 'all', byQ = '', byEdit = null, byFiles = [], byProds = [], byPh = null;
+const buyItems = () => (D.file.buy?.items || []).filter(x => !x.deleted);
+const buyById = id => buyItems().find(x => x.id === id);
+function saveBuy(x){ D.file.buy = {v: 1, items: ל.mergeById(D.file.buy?.items, [Object.assign({}, x, {updatedAt: nowIso()})])}; persist('buy', true); changed(); return x; }
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+function renderBuy(){
+  const v = ל.buyView(D.file.buy?.items, {done: byDone, store: byStore, q: byQ});
+  if(byStore !== 'all' && !v.stores.some(([s]) => s === byStore)){ byStore = 'all'; return renderBuy(); }
+  $('by-tabs').innerHTML = `<button type="button" data-by="open" class="${byDone ? '' : 'on'}">🛍️ לקנות${v.open ? ` (${v.open})` : ''}</button><button type="button" data-by="done" class="${byDone ? 'on' : ''}">✓ נקנו${v.done ? ` (${v.done})` : ''}</button>`;
+  if(document.activeElement !== $('by-q')) $('by-q').value = byQ;
+  $('by-stores').hidden = v.stores.length < 2;
+  $('by-stores').innerHTML = [['all', 'הכול', v.total], ...v.stores.map(([s, n]) => [s, s || 'בלי מקום', n])]
+    .map(([k, n, c]) => `<button type="button" class="chip${byStore === k ? ' on' : ''}" data-bs="${esc(k)}">${k === 'all' ? '' : '🏪 '}${esc(n)}<small>${c}</small></button>`).join('');
+  const row = x => { const pics = (x.files || []).filter(f => f.kind !== 'file'), att = (x.files || []).length - pics.length, pr = x.products || [], got = pr.filter(p => p.got).length;
+    return `<div class="by-row${x.bought ? ' done' : ''}" data-id="${esc(x.id)}" role="button" tabindex="0">
+      <span class="by-th" data-th="${pics[0] ? esc(pics[0].path) : ''}">${pics[0] ? '' : '🛍️'}</span>
+      <span class="b"><span class="t">${esc(x.title)}</span>
+        <span class="s">${[pr.length ? `${got ? got + '/' : ''}${pr.length} מוצרים` : '', pics.length ? '📷 ' + pics.length : '', att ? '📎 ' + att : '', byDone && x.boughtAt ? 'נקנה ' + esc(ל.shortDate(ל.localDate(Date.parse(x.boughtAt)))) : ''].filter(Boolean).join(' · ')}</span>
+        ${pr.length ? `<span class="by-pl">${pr.slice(0, 6).map((p, i) => `<button type="button" class="${p.got ? 'got' : ''}" data-pg="${i}">${p.got ? '☑' : '☐'} ${esc(p.name)}</button>`).join('')}${pr.length > 6 ? `<span class="more">ועוד ${pr.length - 6}</span>` : ''}</span>` : ''}
+        ${x.text ? `<span class="by-tx">${linkify(x.text.length > 140 ? x.text.slice(0, 138) + '…' : x.text)}</span>` : ''}</span>
+      <button type="button" class="td-chk" data-bdone="${esc(x.id)}" aria-label="${x.bought ? 'החזרה לרשימה' : 'קניתי'}">${x.bought ? '↺' : ''}</button></div>`; };
+  $('by-list').innerHTML = v.list.length ? v.groups.map(([s, xs]) => (byStore === 'all' && v.stores.length > 1 ? `<h3 class="by-gh">${s ? '🏪 ' + esc(s) : 'בלי מקום'} <small>${xs.length}</small></h3>` : '') + xs.map(row).join('')).join('')
+    : `<div class="empty">${byQ ? 'לא נמצא' : byDone ? 'עוד לא סימנת שקנית משהו' : 'מה צריך לקנות? לוחצים + ומוסיפים כותרת, איפה קונים (איקאה, סטוק, סופר פארם...), מוצרים, טקסט, תמונות וקבצים'}</div>`;
+  $('by-list').querySelectorAll('[data-th]').forEach(el => { const p = el.dataset.th; if(p) rawFile(p).then(u => { el.style.backgroundImage = `url('${u}')`; }).catch(() => { el.textContent = '📷'; }); });
+}
+$('by-tabs').onclick = e => { const b = e.target.closest('[data-by]'); if(b){ byDone = b.dataset.by === 'done'; byStore = 'all'; renderBuy(); scrollTo(0, 0); } };
+$('by-stores').onclick = e => { const b = e.target.closest('[data-bs]'); if(b){ byStore = b.dataset.bs; renderBuy(); } };
+$('by-q').addEventListener('input', () => { byQ = $('by-q').value; renderBuy(); });
+function buyBought(x, on){
+  saveBuy(Object.assign({}, x, {bought: on, boughtAt: on ? nowIso() : null}));
+  toast(on ? `✓ נקנה: ${x.title}` : 'חזר לרשימה', {undo: () => saveBuy(x)});
+}
+$('by-list').onclick = e => {
+  if(e.target.closest('a')) return;
+  const r = e.target.closest('[data-id]'); if(!r) return; const x = buyById(r.dataset.id); if(!x) return;
+  const d = e.target.closest('[data-bdone]'); if(d) return buyBought(x, !x.bought);
+  const p = e.target.closest('[data-pg]');
+  if(p){ const i = +p.dataset.pg; saveBuy(Object.assign({}, x, {products: x.products.map((q, j) => j === i ? Object.assign({}, q, {got: !q.got}) : q)})); return; }
+  openBuy(x.id);
+};
+$('by-list').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches('[data-id]')) e.target.click(); });
+onHold($('by-list'), '[data-id]', el => { const x = buyById(el.dataset.id); if(!x) return;
+  const open = (x.products || []).filter(p => !p.got);
+  sheet(x.title, [
+    ['✏️ עריכה', () => openBuy(x.id)],
+    x.bought ? ['↺ החזרה לרשימה', () => buyBought(x, false)] : ['✓ קניתי', () => buyBought(x, true)],
+    ['🏪 ' + (x.store ? 'שינוי מקום' : 'איפה קונים'), async () => { const [s] = await ask('איפה קונים', [{label: 'מקום', value: x.store || '', ph: 'איקאה, סטוק, סופר פארם...'}]) || []; if(s != null){ saveBuy(Object.assign({}, x, {store: s})); toast(s ? '🏪 ' + s : 'בלי מקום'); } }],
+    ['🛒 ' + (open.length ? `המוצרים לרשימת הקניות (${open.length})` : 'לרשימת הקניות'), () => { for(const n of open.length ? open.map(p => p.name) : [x.title]) shopAddName(n); toast('🛒 נוסף לרשימת הקניות'); }],
+    ['📤 שליחה', () => { const t = ל.buyText(x); navigator.share ? navigator.share({text: t}).catch(() => {}) : open1('https://wa.me/?text=' + encodeURIComponent(t)); }],
+    ['📋 העתקה', () => navigator.clipboard?.writeText(ל.buyText(x)).then(() => toast('✓ הועתק'), () => {})],
+    ['🗑 מחיקה', () => buyDelete(x)],
+  ], '', [x.store, x.createdAt && 'נוסף ' + ל.shortDate(ל.localDate(Date.parse(x.createdAt)))].filter(Boolean).join(' · '));
+});
+const open1 = u => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+async function buyDelete(x){
+  if(!await sure(`למחוק את "${x.title}"?`)) return false;
+  saveBuy(Object.assign({}, x, {deleted: true}));
+  toast('נמחק', {undo: () => saveBuy(Object.assign({}, x, {deleted: false}))});
+  return true;
+}
+// חלון: כותרת, מקום (עם הצעות), מוצרים, טקסט, תמונות וקבצים
+function openBuy(id){
+  byEdit = id ? buyById(id) : null;
+  byFiles = (byEdit?.files || []).slice(); byProds = (byEdit?.products || []).map(p => Object.assign({}, p));
+  byEdit = byEdit || {id: 'by' + uid(), isNew: true};
+  $('by-h').textContent = byEdit.isNew ? 'מה לקנות?' : 'עריכה';
+  $('by-name').value = byEdit.title || ''; $('by-store').value = byEdit.store ?? (byStore !== 'all' ? byStore : ''); $('by-text').value = byEdit.text || ''; $('by-pnew').value = '';
+  $('by-del').hidden = !!byEdit.isNew;
+  renderBySopts(); renderByProds(); renderByPics();
+  $('dlg-buy').showModal();
+  if(byEdit.isNew) setTimeout(() => $('by-name').focus(), 60);
+}
+function renderBySopts(){
+  const cur = $('by-store').value.trim();
+  $('by-sopts').innerHTML = ל.buyStores(D.file.buy?.items).slice(0, 12).map(s => `<button type="button" data-st="${esc(s)}" class="${cur === s ? 'on' : ''}">${esc(s)}</button>`).join('');
+}
+$('by-sopts').onclick = e => { const b = e.target.closest('[data-st]'); if(!b) return; $('by-store').value = $('by-store').value.trim() === b.dataset.st ? '' : b.dataset.st; renderBySopts(); };
+$('by-store').addEventListener('input', renderBySopts);
+function renderByProds(){
+  $('by-prods').innerHTML = byProds.map((p, i) => `<div class="by-pr${p.got ? ' got' : ''}"><button type="button" data-pt="${i}" aria-label="${p.got ? 'לא נקנה' : 'נקנה'}">${p.got ? '☑' : '☐'}</button><span>${esc(p.name)}</span><button type="button" class="x" data-px="${i}" aria-label="הסרה">✕</button></div>`).join('');
+}
+$('by-prods').onclick = e => {
+  const t = e.target.closest('[data-pt]'); if(t){ const p = byProds[+t.dataset.pt]; p.got = !p.got; return renderByProds(); }
+  const x = e.target.closest('[data-px]'); if(x){ byProds.splice(+x.dataset.px, 1); renderByProds(); }
+};
+function byAddProds(){
+  const names = ל.buyLines($('by-pnew').value); if(!names.length) return;
+  for(const n of names) if(!byProds.some(p => p.name === n)) byProds.push({name: n, got: false});
+  $('by-pnew').value = ''; renderByProds(); $('by-pnew').focus();
+}
+$('by-padd').onclick = byAddProds;
+$('by-pnew').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); byAddProds(); } });
+$('by-pnew').addEventListener('paste', e => { const t = e.clipboardData?.getData('text') || ''; if(/\n/.test(t.trim())){ e.preventDefault(); $('by-pnew').value = t; byAddProds(); } });
+function renderByPics(){
+  $('by-pics').innerHTML = byFiles.map((p, i) => p.kind === 'file'
+    ? `<button type="button" class="file" data-f="${i}" aria-label="פתיחת ${esc(p.name)}">${fileIcon(p.name)} <span>${esc(p.name.length > 22 ? p.name.slice(0, 20) + '…' : p.name)}</span><span class="x" data-del="${i}" aria-label="מחיקה">✕</span></button>`
+    : `<button type="button" data-i="${i}" aria-label="תמונה ${i + 1}">…</button>`).join('');
+  byFiles.forEach((p, i) => p.kind !== 'file' && rawFile(p.path).then(u => { const b = $('by-pics').querySelector(`[data-i="${i}"]`); if(b){ b.textContent = ''; b.style.backgroundImage = `url('${u}')`; } })
+    .catch(() => { const b = $('by-pics').querySelector(`[data-i="${i}"]`); if(b) b.textContent = 'בלי רשת'; }));
+}
+/** פריט שכבר שמור: התמונות והקבצים נשמרים מיד (גם בלי "שמירה"). */
+const byKeepFiles = () => { const x = buyById(byEdit.id); if(x) saveBuy(Object.assign({}, x, {files: byFiles})); };
+async function byUpload(files, asImage){
+  if(!token && !LOCAL) return toast('צריך חיבור לגיטהאב כדי לשמור קבצים', {err: true});
+  for(const f of files){
+    if(f.size > 15 * 1024 * 1024){ toast(`${f.name}: גדול מ-15MB`, {err: true}); continue; }
+    try{
+      toast('מעלה...', {ms: 15000});
+      const img = asImage || /^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type), blob = img ? await shrink(f) : f, id = uid();
+      const ext = img ? '.jpg' : (/\.[a-z0-9]{1,5}$/i.exec(f.name) || ['.bin'])[0].toLowerCase(), path = `משימות/מסמכים/לקנות/${byEdit.id}/${id}${ext}`;
+      await gh('PUT', path, {message: 'משימות: לקנות', branch: BRANCH, content: await blobTo64(blob)});
+      picCache[path] = URL.createObjectURL(blob);
+      byFiles.push(img ? {id, path, name: f.name.replace(/\.[^.]+$/, '') + '.jpg', mime: 'image/jpeg', size: blob.size, addedAt: nowIso()}
+        : {id, path, kind: 'file', name: f.name, mime: f.type || '', size: f.size, addedAt: nowIso()});
+      renderByPics(); toast('✓ נשמר');
+    }catch(err){ toast('השמירה נכשלה. צריך רשת', {err: true}); }
+  }
+  byKeepFiles();
+}
+$('by-file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; byUpload(f, true); };
+$('by-att').onchange = e => { const f = [...e.target.files]; e.target.value = ''; byUpload(f, false); };
+async function byRemoveFile(i){
+  const p = byFiles[i];
+  try{ const g = await gh('GET', p.path); if(g) await gh('DELETE', p.path, {message: 'משימות: מחיקה מלקנות', branch: BRANCH, sha: g.sha}); }catch(err){}
+  byFiles.splice(i, 1); renderByPics(); byKeepFiles();
+}
+$('by-pics').onclick = async e => {
+  const del = e.target.closest('[data-del]');
+  if(del){ e.stopPropagation(); if(await sure(`למחוק את ${byFiles[+del.dataset.del].name}?`)) byRemoveFile(+del.dataset.del); return; }
+  const fb = e.target.closest('[data-f]'); if(fb) return openDocFile(byFiles[+fb.dataset.f]);
+  const b = e.target.closest('[data-i]'); if(!b) return;
+  byPh = +b.dataset.i; phFile = null; phOpen = null;
+  $('ph-title').textContent = $('by-name').value || 'לקנות';
+  try{ $('ph-img').src = await rawFile(byFiles[byPh].path); }catch(err){ byPh = null; return toast('אין רשת', {err: true}); }
+  $('dlg-photo').showModal();
+};
+$('dlg-photo').addEventListener('close', () => { setTimeout(() => { byPh = null; }, 0); });
+$('by-cancel').onclick = () => $('dlg-buy').close();
+$('by-ok').onclick = () => {
+  if($('by-pnew').value.trim()) byAddProds();
+  const store = $('by-store').value.trim(), text = $('by-text').value.trim();
+  const title = $('by-name').value.trim() || (byProds.length === 1 ? byProds[0].name : '') || (store ? 'לקנות ב' + store : '');
+  if(!title && !byProds.length && !text && !byFiles.length) return toast('מה לקנות? כותבים כותרת', {err: true});
+  const {isNew, ...base} = byEdit;
+  saveBuy(Object.assign({}, base, {title: title || 'לקנות', store, text, products: byProds, files: byFiles, bought: !!base.bought, createdAt: base.createdAt || nowIso(), deleted: false}));
+  $('dlg-buy').close();
+  toast(isNew ? `🛍️ נוסף: ${title || 'לקנות'}${store ? ' · ' + store : ''}` : '✓ נשמר');
+};
+$('by-del').onclick = async () => { const x = buyById(byEdit.id); if(x && await buyDelete(x)) $('dlg-buy').close(); };
+
 /* ---------- פעולות על מופע ---------- */
 function resolve(occId, taskId){
   if(occId){ const f = ל.findOcc(data(), occId, Date.now()); if(f) return f; }
@@ -5961,7 +6153,7 @@ onHold(document.body, '#fab', () => sheet('מה להוסיף?', [
   ['📄 מסמך', () => openDoc()],
   ['🔧 פריט תחזוקה', () => openUpkeep()],
 ]));
-$('fab').onclick = () => screen === 'recipes' ? $('dlg-radd').showModal() : screen === 'docs' ? openDoc() : screen === 'files' ? $('fl-add').click() : screen === 'upkeep' ? openUpkeep() : openQuick();
+$('fab').onclick = () => screen === 'recipes' ? $('dlg-radd').showModal() : screen === 'docs' ? openDoc() : screen === 'files' ? $('fl-add').click() : screen === 'buy' ? openBuy() : screen === 'upkeep' ? openUpkeep() : openQuick();
 document.addEventListener('click', e => { const b = e.target.closest('[data-back]'); if(b) show(b.dataset.back); });
 /* ---------- יומן גוגל ---------- */
 // כפתור היומן מסמן את המשימה (calendar: true). המנוע בגוגל יוצר את האירוע ביומן הראשי, ורושם ב-משימות/יומן.json.
@@ -6214,7 +6406,7 @@ async function sync(){
     if(migrate()){ await syncFile('config'); await syncFile('tasks'); }
     await readCommands();
     await readPending();
-    await syncFile('occ'); if(!clActive('shop')) await syncFile('shop'); if(!clActive('recipes')) await syncFile('recipes'); await syncFile('timers'); await syncFile('kcal'); await syncFile('todos');
+    await syncFile('occ'); if(!clActive('shop')) await syncFile('shop'); if(!clActive('recipes')) await syncFile('recipes'); await syncFile('timers'); await syncFile('kcal'); await syncFile('todos'); await syncFile('buy');
     // המנות הקבועות של המשתמש נכנסות פעם אחת, רק אחרי שהקובץ מהמאגר נקרא (כדי לא להחזיר מה שנמחק)
     const ks = ל.kcalSeed(D.file.kcal, nowIso());
     if(ks){ D.file.kcal = ל.mergeCaloriesFile(D.file.kcal, ks); persist('kcal', true); await syncFile('kcal'); }
@@ -6657,7 +6849,7 @@ function onboard(step){
 }
 
 /* ---------- התקנה חדשה: גיבוי, כמה שאלות, והסבר קצר ---------- */
-const NAV_PICK = [['todo', '📝 משימות'], ['shop', '🛒 קניות'], ['recipes', '🍳 מתכונים'], ['kcal', '❤️ בריאות'], ['meds', '💊 תרופות'], ['upkeep', '🔧 תחזוקה'],
+const NAV_PICK = [['todo', '📝 משימות'], ['shop', '🛒 קניות'], ['buy', '🛍️ לקנות'], ['recipes', '🍳 מתכונים'], ['kcal', '❤️ בריאות'], ['meds', '💊 תרופות'], ['upkeep', '🔧 תחזוקה'],
   ['docs', '📄 מסמכים'], ['files', '📁 קבצים'], ['calendar', '📅 לוח שנה'], ['history', '🕘 היסטוריה'], ['bills', '🧾 חשבונות לדייר'], ['calc', '🧮 מחשבון']];
 let wz = {};
 function welcome(step){
