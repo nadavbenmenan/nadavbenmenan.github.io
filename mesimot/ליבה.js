@@ -1488,6 +1488,42 @@ function folderTree(list){
 }
 const sizeText = b => !(b > 0) ? '' : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : b < 1024 ** 3 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${(b / 1024 ** 3).toFixed(2)} GB`;
 
+/* ---------- לקנות: דברים לקנות, לפי המקום שבו קונים ---------- */
+// משימות/לקנות.json: {v, items: [{id, title, store, text, products: [{name, got}], files: [{id, path, kind, name, mime, size, addedAt}],
+//   bought, boughtAt, createdAt, updatedAt, deleted}]}. נכנס לפי id (מאוחר מנצח).
+const BUY_STORES = ['איקאה', 'סטוק', 'סופר פארם', 'ACE', 'הום סנטר', 'מקס סטוק', 'שופרסל', 'KSP', 'אמזון', 'עלי אקספרס'];
+/** המקומות להצעה: קודם מה שכבר בשימוש (הנפוץ קודם), ואז הרגילים. */
+function buyStores(items){
+  const m = new Map();
+  for(const x of items || []) if(!x.deleted && x.store) m.set(x.store, (m.get(x.store) || 0) + 1);
+  return [...[...m.entries()].sort((a, b) => b[1] - a[1]).map(([s]) => s), ...BUY_STORES.filter(s => !m.has(s))];
+}
+/** הרשימה: o = {done (נקנו), store ('all' / '' = בלי מקום / שם), q}. groups = [[מקום, פריטים]] (הגדול קודם, "בלי מקום" בסוף). */
+function buyView(items, o){
+  o = o || {};
+  const q = String(o.q || '').trim().toLowerCase(), live = (items || []).filter(x => !x.deleted);
+  const match = x => !q || [x.title, x.store, x.text, ...(x.products || []).map(p => p.name)].some(s => String(s || '').toLowerCase().includes(q));
+  const base = live.filter(x => !!x.bought === !!o.done).filter(match), counts = {};
+  for(const x of base) counts[x.store || ''] = (counts[x.store || ''] || 0) + 1;
+  const list = base.filter(x => !o.store || o.store === 'all' || (x.store || '') === o.store)
+    .sort((a, b) => o.done ? String(b.boughtAt || '').localeCompare(String(a.boughtAt || '')) : String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  const g = new Map();
+  for(const x of list){ const s = x.store || ''; if(!g.has(s)) g.set(s, []); g.get(s).push(x); }
+  const last = s => s === '' ? 1 : 0;
+  return {list, total: base.length, open: live.filter(x => !x.bought).length, done: live.filter(x => x.bought).length,
+    groups: [...g.entries()].sort((a, b) => last(a[0]) - last(b[0]) || b[1].length - a[1].length || a[0].localeCompare(b[0], 'he')),
+    stores: Object.entries(counts).sort((a, b) => last(a[0]) - last(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0], 'he'))};
+}
+/** מוצרים מטקסט שהודבק: שורה לכל מוצר (בלי תבליטים וכפולים). */
+function buyLines(text){
+  return [...new Set(String(text || '').split(/\r?\n/).map(s => s.replace(/^[\s•\-*·▪☐☑✓]+/, '').trim()).filter(Boolean))];
+}
+/** הטקסט לשליחה (וואטסאפ): הכותרת, המקום, המוצרים וההערות. */
+function buyText(x){
+  return [`🛍️ ${x.title}${x.store ? ` (${x.store})` : ''}`, ...(x.products || []).map(p => `${p.got ? '✓' : '•'} ${p.name}`), x.text ? '' : null, x.text || null]
+    .filter(s => s !== null).join('\n').trim();
+}
+
 /* ---------- חישוב קלוריות ---------- */
 // משימות/קלוריות.json: {v, foods, entries, acts, recipes, meals, weights, settings}. כל רשימה ממוזגת לפי id (מאוחר מנצח).
 // foods: מאכלים אישיים, וגם תיקון של מאכל מהמאגר (אותו id). entries: מה נאכל {date, meal, foodId, name, qty, unit, grams, kcal, manual}.
@@ -3057,7 +3093,7 @@ return {
   extractAmount, taskFromMail, newMailTasks,
   shortDate, longDate, describeRule, initialData,
   parseQuick, shopKey, shopId, shopAdd, shopBuy, shopSetCat, shopSuggest, shopQuick, SHOP_QUICK_MIN, shopUnit, shopQtyText, shopSetQty, SHOP_UNITS, SHOP_QTY_CHIPS, SHOP_QTY_STEP, shopList, shopGroups, shopText, shopInfo, shopMatch, sameWord, canonName, mergeShopFile,
-  SHOP_CATS, SHOP_CAT, shopSetCats, shopAddCat, shopNewCat, SHOP_CATALOG, shopRecord, shopAll, calendarUrl, calendarFor, FOODS, MEALS, addFoodDb, ACTIVITIES, CAL_DEFAULTS, mergeCaloriesFile, calFoods, foodGrams, foodKcal, foodSuggest, calSettings, weightOn, activityKcal, activityMinutes, calDay, calHistory, calEntry, recipeFood, kcalSeed, tenantCharge, tenantMsg, tenantBalance, parseTenantMsg, DOC_TYPES, OCCASIONS, occasionTitle, birthdayTask, docTask, birthdaysView, docsView, FILE_TIMES, FILE_TYPES, fileType, filesAll, filesView, filterFiles, FILE_SORTS, FILE_SIZES, fileRoot, folderView, sortDirs, folderTree, phoneFolder, phoneFilesRows, phoneFilesView, sizeText, upkeepTask, upkeepView, everyText, UPKEEP_EVERY, HE_MONTHS, RECIPE_CATS, mergeRecipesFile, guessRecipeCat, recipeCat, recipeKind, recipeImages, recipeImageGroup, imageOptions, imageTopics, topicImages, makeXlsx, zipStore, fmtQty, scaleLine, scaleServings, stepIngredients, sleepNights, idleGaps, napSuggest, stepsByDay, imageGroupOf, recipeEmojiOf, RECIPE_IMAGES, mergeTimersFile, liveTimers, timersDue, timerPayload, ingredientProduct, durationsIn, parseRecipeText, recipeText, cleanRecipe, calendarSpec, calendarDiff, mergeCalFile, REPEATS, repeatText, ruleFor, rruleOf, pushDue, pushKey, pushPayload, pruneSent, mergeSubsFile, liveSubs,
+  SHOP_CATS, SHOP_CAT, shopSetCats, shopAddCat, shopNewCat, SHOP_CATALOG, shopRecord, shopAll, calendarUrl, calendarFor, FOODS, MEALS, addFoodDb, ACTIVITIES, CAL_DEFAULTS, mergeCaloriesFile, calFoods, foodGrams, foodKcal, foodSuggest, calSettings, weightOn, activityKcal, activityMinutes, calDay, calHistory, calEntry, recipeFood, kcalSeed, tenantCharge, tenantMsg, tenantBalance, parseTenantMsg, DOC_TYPES, OCCASIONS, occasionTitle, birthdayTask, docTask, birthdaysView, docsView, FILE_TIMES, FILE_TYPES, fileType, filesAll, filesView, filterFiles, FILE_SORTS, FILE_SIZES, fileRoot, folderView, sortDirs, folderTree, BUY_STORES, buyStores, buyView, buyLines, buyText, phoneFolder, phoneFilesRows, phoneFilesView, sizeText, upkeepTask, upkeepView, everyText, UPKEEP_EVERY, HE_MONTHS, RECIPE_CATS, mergeRecipesFile, guessRecipeCat, recipeCat, recipeKind, recipeImages, recipeImageGroup, imageOptions, imageTopics, topicImages, makeXlsx, zipStore, fmtQty, scaleLine, scaleServings, stepIngredients, sleepNights, idleGaps, napSuggest, stepsByDay, imageGroupOf, recipeEmojiOf, RECIPE_IMAGES, mergeTimersFile, liveTimers, timersDue, timerPayload, ingredientProduct, durationsIn, parseRecipeText, recipeText, cleanRecipe, calendarSpec, calendarDiff, mergeCalFile, REPEATS, repeatText, ruleFor, rruleOf, pushDue, pushKey, pushPayload, pruneSent, mergeSubsFile, liveSubs,
   foodProt, entryProt, prot100Of, LEAVE_RULES, leaveItems, aiFoodRequest, aiFoodParse, aiFoodMatch, AI_FOOD_PROMPT, calcEval, docxText, pdfLines,
   WORKOUT_LEVELS, WORKOUT_SAFETY, workoutState, workoutAdvice, EX_INFO, WARMUP, COOLDOWN, exSeconds, workoutTimeline,
   TENANT_DEFAULT, tenantCfg, calcElec, calcWater, calcArnona, calcCharge, tenantText, money, migrate,
