@@ -2850,20 +2850,21 @@ function shopSuggest(items, query, limit){
     .map(x => ({name: x.name, catalog: true}));
   return past.concat(cat).slice(0, Math.max(limit || 12, past.filter(x => x.fav).length)).map(x => { const i = shopInfo(x); return Object.assign({}, x, {emoji: i.emoji, photo: i.photo, cat: i.cat}); });
 }
-/** הצעות בצד: תמיד 10 (כשיש מספיק). קודם מוצרים שהוספת לפחות 3 פעמים (או ⭐), הנפוצים קודם, ואחריהם
-    הפופולריים מהרשימה המובנית (לסירוגין בין מחלקות). בלי מה שבסל עכשיו ובלי מה שנמחק. */
-const SHOP_QUICK_MIN = 3, SHOP_QUICK_MAX = 10;
+/** הפס בצד (מ-v73): "מהעבר". כל מוצר שכבר היה בסל (פעם אחת מספיקה) או ⭐, עד 20: ⭐ קודם, הנפוץ קודם, ואז האחרון שנקנה.
+    אם יש פחות מ-10 מהעבר, משלימים ל-10 מהפופולריים ברשימה המובנית (catalog, בצבע אחר). בלי מה שבסל עכשיו ובלי מה שנמחק. */
+const SHOP_QUICK_MIN = 1, SHOP_QUICK_MAX = 10, SHOP_QUICK_PAST = 20;
 function shopQuick(items){
   const mine = (items || []).filter(x => !x.deleted), keyOf = x => shopStemKey(canonName(x.name));
   const byKey = new Map(mine.map(x => [keyOf(x), x])), seen = new Set(), out = [];
-  const push = x => { const k = keyOf(x); if(seen.has(k) || out.length >= SHOP_QUICK_MAX) return; seen.add(k); out.push(x); };
+  const push = (x, max) => { const k = keyOf(x); if(seen.has(k) || out.length >= max) return; seen.add(k); out.push(x); };
   mine.filter(x => !x.hidden && !x.active && ((+x.count || 0) >= SHOP_QUICK_MIN || x.fav))
-    .sort((a, b) => (b.count || 0) - (a.count || 0) || +!!b.fav - +!!a.fav || a.name.localeCompare(b.name)).forEach(push);
+    .sort((a, b) => +!!b.fav - +!!a.fav || (b.count || 0) - (a.count || 0) || (b.boughtAt || b.addedAt || '').localeCompare(a.boughtAt || a.addedAt || '') || a.name.localeCompare(b.name))
+    .forEach(x => push(Object.assign({}, x, {past: true}), SHOP_QUICK_PAST));
   for(const c of SHOP_CATALOG.slice().sort((a, b) => a.rank - b.rank || SHOP_CAT[a.cat].order - SHOP_CAT[b.cat].order)){
     if(out.length >= SHOP_QUICK_MAX) break;
     const r = byKey.get(keyOf(c));
     if(r && (r.active || r.hidden)) continue;
-    push(r || {name: c.name, catalog: true});
+    push(r || {name: c.name, catalog: true}, SHOP_QUICK_MAX);
   }
   return out.map(x => { const i = shopInfo(x); return Object.assign({}, x, {emoji: i.emoji, photo: i.photo, cat: i.cat}); });
 }
@@ -3092,7 +3093,7 @@ return {
   mergeById, mergeConfig, mergeTasksFile, mergeOccFile,
   extractAmount, taskFromMail, newMailTasks,
   shortDate, longDate, describeRule, initialData,
-  parseQuick, shopKey, shopId, shopAdd, shopBuy, shopSetCat, shopSuggest, shopQuick, SHOP_QUICK_MIN, shopUnit, shopQtyText, shopSetQty, SHOP_UNITS, SHOP_QTY_CHIPS, SHOP_QTY_STEP, shopList, shopGroups, shopText, shopInfo, shopMatch, sameWord, canonName, mergeShopFile,
+  parseQuick, shopKey, shopId, shopAdd, shopBuy, shopSetCat, shopSuggest, shopQuick, SHOP_QUICK_MIN, SHOP_QUICK_PAST, shopUnit, shopQtyText, shopSetQty, SHOP_UNITS, SHOP_QTY_CHIPS, SHOP_QTY_STEP, shopList, shopGroups, shopText, shopInfo, shopMatch, sameWord, canonName, mergeShopFile,
   SHOP_CATS, SHOP_CAT, shopSetCats, shopAddCat, shopNewCat, SHOP_CATALOG, shopRecord, shopAll, calendarUrl, calendarFor, FOODS, MEALS, addFoodDb, ACTIVITIES, CAL_DEFAULTS, mergeCaloriesFile, calFoods, foodGrams, foodKcal, foodSuggest, calSettings, weightOn, activityKcal, activityMinutes, calDay, calHistory, calEntry, recipeFood, kcalSeed, tenantCharge, tenantMsg, tenantBalance, parseTenantMsg, DOC_TYPES, OCCASIONS, occasionTitle, birthdayTask, docTask, birthdaysView, docsView, FILE_TIMES, FILE_TYPES, fileType, filesAll, filesView, filterFiles, FILE_SORTS, FILE_SIZES, fileRoot, folderView, sortDirs, folderTree, BUY_STORES, buyStores, buyView, buyLines, buyText, phoneFolder, phoneFilesRows, phoneFilesView, sizeText, upkeepTask, upkeepView, everyText, UPKEEP_EVERY, HE_MONTHS, RECIPE_CATS, mergeRecipesFile, guessRecipeCat, recipeCat, recipeKind, recipeImages, recipeImageGroup, imageOptions, imageTopics, topicImages, makeXlsx, zipStore, fmtQty, scaleLine, scaleServings, stepIngredients, sleepNights, idleGaps, napSuggest, stepsByDay, imageGroupOf, recipeEmojiOf, RECIPE_IMAGES, mergeTimersFile, liveTimers, timersDue, timerPayload, ingredientProduct, durationsIn, parseRecipeText, recipeText, cleanRecipe, calendarSpec, calendarDiff, mergeCalFile, REPEATS, repeatText, ruleFor, rruleOf, pushDue, pushKey, pushPayload, pruneSent, mergeSubsFile, liveSubs,
   foodProt, entryProt, prot100Of, LEAVE_RULES, leaveItems, aiFoodRequest, aiFoodParse, aiFoodMatch, AI_FOOD_PROMPT, calcEval, docxText, pdfLines,
   WORKOUT_LEVELS, WORKOUT_SAFETY, workoutState, workoutAdvice, EX_INFO, WARMUP, COOLDOWN, exSeconds, workoutTimeline,
