@@ -2,7 +2,7 @@
 // הדף נטען קודם מהרשת (הגרסה האחרונה), ובלי רשת מהמטמון. המפה, השטח והתמונות נשמרים כדי לעבוד בלי קליטה.
 // מפה טופוגרפית: רק אריחים שנצפו נשמרים (כללי OpenTopoMap/OSM אוסרים הורדה מראש של אזור).
 // מספר הבנייה (ski-vNN): האפליקציה משווה אותו לזה שבתוכה, וכשכאן גדול יותר מציעה עדכון.
-const מטמון = 'ski-v1';
+const מטמון = 'ski-v2';
 const קבצים = ['./', 'index.html', 'ליבה.js', 'מפה.js', 'שטח.js', 'שטח.jpg', 'תמונות/נוף.jpg', 'תמונות/גולש.jpg', 'fb-app.js', 'fb-auth.js', 'fb-store.js',
   'manifest.json', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
 const גופנים = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
