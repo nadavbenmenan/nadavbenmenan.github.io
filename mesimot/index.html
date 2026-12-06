@@ -839,7 +839,12 @@
   #shop-sug{margin-top:12px}
   /* הצעות: פס צר בצד (משמאל), לא בתוך הסל. נראה כהצעה: מקווקו, רקע אחר, קטן ושקוף-למחצה, ＋ על כל מוצר */
   .quick-rail{position:sticky;top:12px;float:left;margin:14px -8px 0 0;max-height:calc(100vh - var(--sb, 0px) - 110px);width:54px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;align-items:center;
-    padding:6px 2px;background:var(--bg);border:1.5px dashed var(--muted);border-radius:16px;z-index:4;opacity:.92}
+    padding:6px 2px;background:var(--qbg);border:1.5px dashed var(--qc);border-radius:16px;z-index:4;opacity:.95;--qc:#C98A12;--qbg:#FFF6E0}
+  :root[data-theme="dark"] .quick-rail{--qbg:#3A2F17;--qc:#E0A93B}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .quick-rail{--qbg:#3A2F17;--qc:#E0A93B}}
+  .quick-rail .qh{color:var(--qc)!important}
+  .quick-rail button.past{color:var(--qc)}
+  .quick-rail button.past::after{background:var(--qc)!important}
   .quick-rail[hidden]{display:none}
   .quick-rail .qh{font-size:10px;font-weight:700;color:var(--muted);line-height:1.1}
   .quick-rail button{position:relative;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;width:50px;padding:2px 0;cursor:pointer;color:var(--muted);-webkit-touch-callout:none;user-select:none}
@@ -2773,16 +2778,16 @@ function prodPic(x){
 function renderShop(){
   syncCats();
   const items = D.file.shop.items, q = $('shop-in').value, groups = ל.shopGroups(items);
-  // כשמקלידים: עד 10 הצעות להשלמה, מתחת לשורה. בלי הקלדה: אין הצעות בתוך הסל, רק הפס בצד (תמיד 10 הצעות)
-  // הפס בצד מופיע רק אם הדליקו אותו בהגדרות ← התנהגות (בדיפולט כבוי)
-  const sug = q ? ל.shopSuggest(items, q, 10) : [], quick = q || !D.config.shopQuick ? [] : ל.shopQuick(items);
+  // כשמקלידים: עד 10 הצעות להשלמה, מתחת לשורה. בלי הקלדה: אין הצעות בתוך הסל, רק הפס בצד "מהעבר"
+  // הפס בצד מופיע בדיפולט (מ-v73). אפשר לכבות בהגדרות ← התנהגות
+  const sug = q ? ל.shopSuggest(items, q, 10) : [], quick = q || !(D.config.shopQuick ?? true) ? [] : ל.shopQuick(items);
   $('shop-wa').hidden = !groups.length;
   $('shop-clear').hidden = !groups.length;
   $('shop-copy').hidden = !groups.length || !clCanCopy('shop');
   $('shop-sug-lbl').textContent = '';
   $('shop-sug-box').hidden = !sug.length;
   $('shop-quick').hidden = !quick.length; $('scr-shop').classList.toggle('has-quick', !!quick.length);
-  $('shop-quick').innerHTML = quick.length ? '<span class="qh">הצעות</span>' + quick.map(x => `<button type="button" data-n="${esc(x.name)}" aria-label="הצעה, להוסיף: ${esc(x.name)}">${x.photo
+  $('shop-quick').innerHTML = quick.length ? `<span class="qh">${quick.some(x => x.past) ? '🕘 מהעבר' : 'הצעות'}</span>` + quick.map(x => `<button type="button" class="${x.past ? 'past' : ''}" data-n="${esc(x.name)}" aria-label="${x.past ? 'מהעבר' : 'הצעה'}, להוסיף לסל: ${esc(x.name)}">${x.photo
     ? `<img src="${esc(x.photo)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=qe>${esc(x.emoji || '🛒')}</span>'">` : `<span class="qe">${x.emoji || '🛒'}</span>`}<small>${esc(x.name)}</small></button>`).join('') : '';
   $('shop-sug').innerHTML = sug.map(x => `<button type="button" data-n="${esc(x.name)}">${x.fav ? '⭐' : ''}${x.photo ? `<img class="chip-img" src="${esc(x.photo)}" alt="" loading="lazy" onerror="this.remove()">` : x.emoji ? x.emoji + ' ' : ''}${esc(x.name)}</button>`).join('');
   $('shop-list').innerHTML = groups.length ? groups.map(g => `<div class="sec"><h2>${catIco(ל.SHOP_CAT[g.cat] || g)} ${esc(g.name)} <b>${g.items.length}</b></h2>
@@ -9003,7 +9008,7 @@ function renderPrefs(){
 /* תתי נושאים בהגדרות: תפריט, וכל נושא בדף משלו (‹ הגדרות חוזר) */
 var pfPage = null;
 const PF_SHOP = ['shopQuick', 'haptics', 'askExit', 'timerSound', 'cookAwake'];   // ההתנהגות שרלוונטית לרשימת קניות
-const PF_TOGGLES = [['shopQuick', 'גישה מהירה בקניות', 'פס הצעות בצד מסך הקניות: לחיצה מוסיפה לסל', false],
+const PF_TOGGLES = [['shopQuick', 'מוצרים מהעבר בצד הקניות', 'פס צר בצד מסך הקניות עם מה שכבר קנית: לחיצה מוסיפה לסל', true],
   ['haptics', 'רטט בלחיצה ארוכה', 'רטט קצר כשמחזיקים משימה, מתכון או לשונית', true],
   ['askExit', 'לשאול לפני יציאה', 'כפתור "הקודם" במסך רגיל שואל "לצאת מהאפליקציה?"', true],
   ['timerSound', 'צליל בטיימר', 'כשטיימר מסתיים והאפליקציה פתוחה', true],
