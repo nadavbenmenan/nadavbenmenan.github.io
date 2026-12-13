@@ -1,7 +1,7 @@
 // עובד שירות של "כושר" (באתר בלבד. באפליקציה הקוד ארוז בתוך קובץ ההתקנה).
 // הדף נטען קודם מהרשת (הגרסה האחרונה), ובלי רשת מהמטמון.
 // מספר הבנייה (kosher-vNN): האפליקציה משווה אותו לזה שבתוכה, וכשכאן גדול יותר מציעה עדכון.
-const מטמון = 'kosher-v3';
+const מטמון = 'kosher-v4';
 const קבצים = ['./', 'index.html', 'ליבה.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
 const גופנים = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(מטמון).then(c => c.addAll(קבצים)).then(() => self.skipWaiting())); });
