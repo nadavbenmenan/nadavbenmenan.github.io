@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="system">
+<head>
+<!-- טעינה: עד שהקוד מסיים לא מציגים כלום, רק את הרקע. ליתר ביטחון: אחרי 3 שניות מציגים בכל מקרה -->
+<script>document.documentElement.classList.add('booting');
+  setTimeout(() => document.documentElement.classList.remove('booting'), 3000);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532D">
+<meta name="robots" content="noindex,nofollow">
+<title>חיפוש עבודה</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap">
+<style>
+:root{--accent:#F97316;--navy:#0B2E59;--bg:#EAF2FB;--card:#fff;--ink:#0F1B2D;--mute:#5F6B7A;--line:#DCE5EF;--soft:#F3F7FC;
+  --ok:#2E9E5B;--warn:#E8A317;--bad:#D32F2F;--cyan:#27C4F2;--z:1;--nav-h:64px;--r:18px;--sh:0 2px 10px rgba(16,42,80,.08)}
+[data-theme=dark]{--bg:#0B1320;--card:#141F30;--ink:#E8EEF6;--mute:#93A1B3;--line:#24324A;--soft:#18253A;--navy:#9CC4F5;--sh:0 2px 10px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){[data-theme=system]{--bg:#0B1320;--card:#141F30;--ink:#E8EEF6;--mute:#93A1B3;--line:#24324A;--soft:#18253A;--navy:#9CC4F5;--sh:0 2px 10px rgba(0,0,0,.35)}}
+html.booting body{visibility:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{zoom:var(--z)}
+body{margin:0;font-family:Rubik,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+bdi{unicode-bidi:isolate}
+[hidden]{display:none!important}
+.muted{color:var(--mute)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+/* ---------- שורה עליונה דקה: רק בלו"ז (התאריך, ⚙️ ו-📁). בשאר המסכים אין כותרת (בקשת נדב, 6.12.2026) ---------- */
+:root{--st:max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))}
+html.native{--st:max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px), 30px)}
+#hero{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 8px) 12px 4px}
+#hero .tb{flex:1;min-width:0}
+#hero .tb b{display:block;font-size:17px}
+#hero .tb small{color:var(--mute);font-size:12.5px}
+#hero .hero-btns{display:flex;gap:8px}
+#hero .hero-btns button{position:relative;width:42px;height:42px;border-radius:14px;border:0;background:var(--card);color:var(--accent);box-shadow:var(--sh);display:grid;place-items:center}
+[data-gear]{position:relative}.pf-top{display:flex;justify-content:flex-end;margin:0 0 8px}.pf-top .gear{border:0;background:var(--card);box-shadow:var(--sh);border-radius:14px;width:44px;height:44px;font-size:20px}
+#gear.upd::after,[data-gear].upd::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#FF3B30}
+html.chrome-off #hero{display:none}
+main.screen{padding:calc(var(--st) + 10px) 12px 0;position:relative}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;margin:10px 0}
+.card h2,.sec-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:17px;font-weight:600;color:var(--navy)}
+.card h2 .side{margin-inline-start:auto;font-size:13px;font-weight:400;color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:#E7F8EE;color:#13783F}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.plain::before{display:none}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.navy{background:linear-gradient(180deg,#123F7A,#0B2E59);border-color:#0B2E59;color:#fff}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.del{color:var(--bad)}
+.btn.wide{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns .btn{flex:1}
+.note{font-size:13px;color:var(--mute);margin:6px 0;white-space:pre-line}
+.empty{text-align:center;color:var(--mute);padding:18px 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px;white-space:nowrap}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tbl-wrap{overflow-x:auto}tr.best td:first-child::before{content:"★ ";color:#E8A317}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);margin:10px 0}
+.seg button{flex:1;border:0;background:none;border-radius:11px;padding:9px 6px;font-weight:500;color:var(--mute);display:flex;gap:6px;align-items:center;justify-content:center}
+.seg button.on{background:#DCEBFB;color:var(--accent)}
+[data-theme=dark] .seg button.on{background:#1C3557}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3FD0FF,#27C4F2)}
+.bar.dark{background:var(--soft)}
+/* כרטיס "עכשיו" עם תמונה */
+.now{position:relative;border-radius:var(--r);overflow:hidden;color:#fff;background:#0D47A1 url("תמונות/רוכב.jpg") left center/auto 100% no-repeat;box-shadow:var(--sh);padding:12px 14px;min-height:120px;margin:10px 0}
+.now::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#0B2E59 45%,rgba(11,46,89,.25) 100%)}
+.now > *{position:relative}
+.now .t{font-size:22px;font-weight:700;margin:6px 0 2px;display:flex;gap:8px;align-items:center}
+.now .s{font-size:13px;opacity:.9}
+.now .pct{position:absolute;left:12px;bottom:26px;font-size:12px;font-weight:600}
+.now .bar{margin-top:12px}
+/* ציר הזמן */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:28px 1fr 18px 44px;align-items:center;gap:8px;padding:6px 4px;border-radius:12px;position:relative;cursor:pointer}
+.tl li .i{font-size:16px;text-align:center}
+.tl li .t{font-size:14.5px}
+.tl li .t small{display:block;color:var(--mute);font-size:12px}
+.tl li .h{font-weight:600;font-variant-numeric:tabular-nums;text-align:left;direction:ltr}
+.tl li .d{width:14px;height:14px;border-radius:50%;border:2px solid #A9B7C8;background:var(--card);justify-self:center;z-index:1}
+.tl li:not(:last-child) .d::after{content:"";position:absolute;width:2px;height:calc(100% - 4px);background:#C9D4E1;transform:translate(4px,14px)}
+.tl li.past .d{border-color:var(--ok);background:var(--ok)}
+.tl li.past .t{color:var(--mute)}
+.tl li.cur{background:#DCEBFB}
+[data-theme=dark] .tl li.cur{background:#1C3557}
+.tl li.cur .d{border-color:var(--accent);box-shadow:0 0 0 3px rgba(21,101,192,.2)}
+.tl li.cur .t{font-weight:700}
+.tl li.cancelled .t{text-decoration:line-through;color:var(--mute)}
+.tl li .note-ic{font-size:11px;color:var(--accent)}
+.tl li.warn .h{color:var(--bad)}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.twin .card{margin:0;min-height:96px;position:relative;overflow:hidden}
+.twin h3{margin:0 0 6px;font-size:15px;color:var(--navy);display:flex;gap:6px;align-items:center}
+.twin .v{font-weight:700;font-size:15px}
+.twin small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+/* מזג אוויר */
+.wx{display:flex;align-items:center;gap:10px;cursor:pointer}
+.wx .ic{font-size:30px}
+.wx .tx{flex:1;font-size:13px}
+.wx .tx b{font-size:15px;color:var(--navy)}
+.wx .go{font-size:12px;color:var(--accent);white-space:nowrap}
+.wxd{display:grid;grid-template-columns:auto 34px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.wxd:last-child{border:0}
+.wxd .dn b{display:block;font-size:14px}
+.wxd .dn small{color:var(--mute);font-size:12px}
+.wxd .ic{font-size:26px;text-align:center}
+.wxd .tm{font-size:13px}
+.wxd .tm b{font-size:15px}
+.wxd .cond{font-size:12px;border-radius:10px;padding:5px 8px;max-width:130px;background:#E7F8EE;color:#13783F}
+.wxd .cond.warn{background:#FFF4DC;color:#8A5A00}.wxd .cond.bad{background:#FDE7E7;color:#A61B1B}.wxd .cond.ok{background:var(--soft);color:var(--mute)}
+.wxd.today{background:#EEF6FF;border-radius:12px;padding-inline:6px}
+[data-theme=dark] .wxd.today{background:#1C3557}
+/* ---------- סרגל תחתון ---------- */
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(16,42,80,.06)}
+#nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);padding:6px 14px;border-radius:14px;min-width:68px}
+#nav button svg{width:24px;height:24px}
+#nav button.on{background:#DCEBFB;color:var(--accent);font-weight:600}
+[data-theme=dark] #nav button.on{background:#1C3557}
+/* ---------- ביצועים ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:10px 10px 8px;cursor:default}
+.tile .k{font-size:12px;color:var(--mute);display:flex;gap:4px;align-items:center}
+.tile .v{font-size:19px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:12px;font-weight:500;color:var(--mute)}
+.tile.click{cursor:pointer;outline:1px solid transparent}
+.tile.click:active{outline-color:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-weight:500;color:var(--mute);font-size:12px;text-align:right;padding:4px 3px}
+.tbl td{padding:6px 3px;border-top:1px solid var(--line)}
+.tbl tr.click{cursor:pointer}
+.chart{width:100%;height:auto;display:block}
+.donut-wrap{display:flex;gap:12px;align-items:center}
+.donut-wrap ul{list-style:none;margin:0;padding:0;font-size:12.5px;flex:1}
+.donut-wrap li{display:flex;gap:6px;align-items:center;padding:2px 0}
+.donut-wrap li i{width:10px;height:10px;border-radius:3px}
+.donut-wrap li b{margin-inline-start:auto;font-weight:500}
+.dbadge{display:inline-grid;place-items:center;min-width:22px;height:18px;border-radius:6px;font-size:11px;color:#fff;font-weight:700;padding:0 4px}
+/* ---------- חימום ---------- */
+.wm-now{position:relative;border-radius:var(--r);overflow:hidden;color:#fff;background:linear-gradient(200deg,#1E5AA8,#0B2E59);box-shadow:var(--sh);padding:12px 14px;margin:10px 0;min-height:150px}
+.wm-now .fig{position:absolute;left:8px;bottom:6px;width:46%;color:#fff;opacity:.95}
+.wm-now .fig svg{width:100%;height:auto}
+.wm-now .nm{font-size:21px;font-weight:700;margin:8px 0 0;max-width:55%}
+.wm-now .clock{display:flex;align-items:center;gap:10px;margin-top:6px}
+.wm-now .clock b{font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.wm-now .clock small{display:block;font-size:12px;opacity:.85}
+.wm-now .ring{width:48px;height:48px}
+.wm-now .bar{margin-top:10px}
+.wm-next{display:flex;gap:8px;align-items:center;font-size:14px}
+.wm-next b{color:var(--navy)}
+.wm-list li{grid-template-columns:28px 1fr 18px 64px}
+.wm-ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin:10px 0}
+.wm-ctl .btn{padding:12px 6px}
+.exfig{display:block;width:100%;height:auto}
+.exfig.two{max-height:120px}
+/* ---------- הגדרות (כמו בתבנית) ---------- */
+.more-row{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:0;background:var(--card);border-radius:14px;padding:12px;margin:6px 0;box-shadow:var(--sh)}
+.more-row .i{font-size:22px;width:30px;text-align:center}
+.more-row .b{flex:1;display:flex;flex-direction:column}
+.more-row .t{font-weight:600}
+.more-row .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.more-row .side{color:var(--mute)}
+.more-row.upd .t::after{content:" 🔴"}
+.pf-pg label.tg,.pf-tg label{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line)}
+.pf-tg label span small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.pf-tg input[type=checkbox]{width:44px;height:24px;flex:0 0 auto;appearance:none;background:#C9D4E1;border-radius:99px;position:relative;border:0;padding:0;transition:.2s}
+.pf-tg input[type=checkbox]::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.pf-tg input[type=checkbox]:checked{background:var(--accent)}
+.pf-tg input[type=checkbox]:checked::after{right:23px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 11px;font-size:13px}
+.pl-icons{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:220px;overflow:auto}
+.pl-icons button{font-size:22px;line-height:1;padding:6px 0;border-radius:10px;border:1.5px solid transparent;background:var(--bg)}
+.pl-icons button.on{border-color:var(--accent);background:var(--card)}
+.pl-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.pl-row .i{font-size:24px}.pl-row .t{flex:1}
+.opts button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.field{margin:8px 0}
+.seg-t td:nth-child(2),.seg-t td:nth-child(3){white-space:nowrap}.seg-t .fast{color:#2E7D32;font-weight:600}.seg-t .slow{color:#C62828}.seg-t small{font-weight:400}.seg-row b{font-weight:700}
+.vol-row{display:flex;align-items:center;gap:8px}.vol-row input[type=range]{flex:1;accent-color:var(--accent,#2f80ed);height:28px}.vol-row .vs{font-size:18px}.vol-row .btn{min-width:44px}
+.muted-f .vol-row input{opacity:.4}
+.field label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+#pf-sw{margin:0 0 6px} #pf-q{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#pf-res .more-row .s{font-size:12px} .pf-none{padding:10px 4px;color:var(--mute)}
+.pf-flash{animation:pfFlash 2.4s ease-out} @keyframes pfFlash{0%,55%{background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:10px}100%{background:transparent}}
+.pf-back{border:0;background:none;color:var(--accent);font-weight:600;padding:14px 0 6px;display:block}
+.cl-req{display:flex;gap:8px;align-items:center;background:#FFF4DC;border-radius:12px;padding:8px 10px;margin:6px 0}
+.cl-req span{flex:1}
+.members{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.av{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:inline-grid;place-items:center;font-weight:700;background-size:cover;background-position:center;flex:0 0 auto}
+/* ---------- חלונות, הודעות ---------- */
+dialog{border:0;padding:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(94vw,520px);max-height:88vh;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(8,20,40,.45)}
+
+.crop-box{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto;border-radius:16px;overflow:hidden;background:#111;touch-action:none}
+.crop-box canvas{width:100%;height:100%;display:block;cursor:grab}
+#crop-z{width:100%;margin:6px 0}
+.prof-top{display:flex;gap:14px;align-items:center;margin:6px 0 12px}
+#prof-av .av{width:96px;height:96px;font-size:34px}
+.pf-prof{display:flex;gap:12px;align-items:center;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;font:inherit;color:inherit}
+.pf-prof .av{width:56px;height:56px;font-size:22px}.pf-prof b{display:block;font-size:16px}
+dialog.full{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;border-radius:0;margin:0}
+.dlg{padding:18px 16px 14px;position:relative}
+.dlg h2{margin:0 0 10px;font-size:18px;color:var(--navy);padding-left:34px}
+.dlg-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.dlg-head h2{flex:1;margin:0;font-size:17px;color:var(--navy)}
+.x-close{position:absolute;left:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:#FDE7E7;color:var(--bad);font-weight:700;z-index:3}
+.x-red{width:34px;height:34px;border-radius:50%;border:0!important;background:#FDE7E7!important;color:var(--bad)!important;font-weight:700;padding:0!important}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;background:#13233B;color:#fff;border-radius:14px;padding:11px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;font-size:14px}
+.toast.err{background:#A61B1B}
+.toast button{border:0;background:none;color:#7FD3FF;font-weight:700}
+#ks-body .btn{width:100%;margin:4px 0;justify-content:flex-start}
+#ks-body .btn .mi{width:24px;text-align:center}
+#fab{position:fixed;left:16px;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));z-index:15;width:54px;height:54px;border-radius:18px;border:0;background:var(--accent);color:#fff;font-size:28px;box-shadow:0 6px 18px rgba(21,101,192,.4)}
+/* מה מתנגן (בקשת נדב 12.12.2026): כרטיס כמו במסך הנעילה של הטלפון: העטיפה ברקע, שם השיר והאמן, פס התקדמות, ⏮ ⏯ ⏭.
+   לחיצה על הכרטיס (לא על כפתור) פותחת את הנגן. רק כשמשהו מתנגן */
+#music-bar{position:fixed;top:calc(var(--st) + 6px);left:50%;transform:translateX(-50%);z-index:59;width:min(96vw,460px);height:62px;box-sizing:border-box;border-radius:16px;overflow:hidden;color:#fff;
+  background:#202326;box-shadow:0 3px 12px #0005;cursor:pointer;user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:10px;padding:8px 10px;flex-wrap:wrap;align-content:center}
+/* פס דק בסגנון וויז (בחירת נדב 13.12.2026, אפשרות ב׳). לחיצה: נפתח בגדול לכמה שניות */
+#music-bar .art{width:46px;height:46px;border-radius:7px;flex:none;background:#1DB954 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:20px;color:#000}
+#music-bar .art.has{font-size:0}
+#music-bar .mt{flex:1;min-width:0;text-align:right}#music-bar .mt [dir]{text-align:right}
+#music-bar .mt b,#music-bar .mt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#music-bar .mt b{font-size:16px;line-height:1.25}#music-bar .mt small{font-size:13px;opacity:.7;margin-top:1px}
+#music-bar .mr{display:flex;align-items:center;gap:4px;direction:ltr;flex:none}
+#music-bar .mc{width:36px;height:40px;border:0;background:none;color:#fff;flex:none;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center}
+#music-bar .mp{width:44px;height:44px;border-radius:50%;border:0;padding:0;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;background:conic-gradient(#1DB954 calc(var(--p,0) * 1%),rgba(255,255,255,.22) 0)}
+#music-bar .mp::before{content:"";position:absolute;width:38px;height:38px;border-radius:50%;background:#202326}
+#music-bar .mp{position:relative}#music-bar .mp svg{position:relative}
+#music-bar .mc:active,#music-bar .mp:active{opacity:.7}
+#music-bar .pb{position:absolute;bottom:0;right:0;height:3px;background:#1DB954;width:0}
+#music-bar .mx{display:none;width:100%;align-items:center;gap:8px;direction:ltr;padding-top:6px}
+#music-bar .mx .sk{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}#music-bar .mx .sk i{display:block;height:100%;background:#1DB954;width:0}
+#music-bar .tm{font-size:12px;opacity:.75;min-width:32px;text-align:center;font-variant-numeric:tabular-nums}
+#music-bar .mo{display:none;width:100%;border:0;background:none;color:#1DB954;font:700 15px Rubik,sans-serif;text-align:right;padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.14)}
+#music-bar.big{height:auto;padding:12px 14px;border-radius:18px}#music-bar.big .mx{display:flex}#music-bar.big .mo{display:block}#music-bar.big .pb{display:none}
+#music-bar.big .art{width:62px;height:62px}#music-bar.big .mt b{font-size:19px}
+#music-bar.paused .pb{opacity:.6}
+html.has-timer #music-bar{top:calc(var(--st) + 46px)}
+html.has-music #hero,html.has-music main.screen{padding-top:calc(var(--st) + 74px)}
+html.has-music.has-timer #hero,html.has-music.has-timer main.screen{padding-top:calc(var(--st) + 114px)}
+html.has-music #map-wrap{top:calc(var(--st) + 72px)}
+html.has-music.has-timer #map-wrap{top:calc(var(--st) + 112px)}
+html.chrome-off #music-bar{display:none}html.chrome-off.has-music #map-wrap{top:0}
+/* אין גישה (13.12.2026): הסבר קצר למעלה עם כפתור, כדי שלא יצטרכו לחפש בהגדרות */
+#timer-bar{position:fixed;top:calc(var(--st) + 6px);left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:6px}
+#timer-bar .tm{background:#13233B;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;display:flex;gap:8px;cursor:pointer}
+#timer-bar .tm.done{background:var(--bad)}
+#timer-bar .m{opacity:.8;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dlg-timer.ringing .big{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-inline-end:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.big{font-size:54px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+.credit{font-size:11px;color:var(--mute);line-height:1.5}
+.sheet-list .btn{width:100%;margin:4px 0;justify-content:flex-start}
+.sheet-list .mi{width:24px;text-align:center}
+.map-pop .row .opts button{padding:4px 9px}
+html.has-timer #hero,html.has-timer main.screen{padding-top:calc(var(--st) + 44px)}
+textarea{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.rowdel{border:0;background:none;font-size:18px;padding:4px 6px;cursor:pointer;opacity:.75}
+
+/* =====================================================================
+   חיפוש עבודה: צבעים (ירוק כהה), סרגל של 7 לשוניות, משרות (שורות + טינדר), הגשות, מקורות, קו"ח, סוכן, סטטיסטיקה
+   ===================================================================== */
+:root{--accent:#14532D;--navy:#14532D;--bg:#EEF4F0;--soft:#F3F8F4;--line:#DCE8E0;--on:#DCFCE7}
+[data-theme=dark]{--navy:#86EFAC;--bg:#0B1510;--card:#13211A;--soft:#172A20;--line:#22382B;--on:#1B3A2A}
+@media (prefers-color-scheme:dark){[data-theme=system]{--navy:#86EFAC;--bg:#0B1510;--card:#13211A;--soft:#172A20;--line:#22382B;--on:#1B3A2A}}
+#nav{overflow-x:auto;scrollbar-width:none;justify-content:space-between;padding-inline:4px}
+#nav::-webkit-scrollbar{display:none}
+#nav button{min-width:52px;padding:6px 4px;font-size:11px;flex:1 0 auto;position:relative}
+#nav button svg{width:22px;height:22px}
+#nav button.on,[data-theme=dark] #nav button.on{background:var(--on)}
+.seg button.on,[data-theme=dark] .seg button.on{background:var(--on);color:var(--navy)}
+#nav .nb{position:absolute;top:2px;inset-inline-end:6px;min-width:17px;height:17px;border-radius:9px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.hello{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+.hello .tb{flex:1;min-width:0}
+.hello h1{margin:0;font-size:22px;font-weight:700;color:var(--navy);line-height:1.15}
+.hello small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.hbtn{border:0;background:var(--card);box-shadow:var(--sh);border-radius:14px;height:42px;padding:0 12px;font-size:14px;font-weight:600;color:var(--navy);display:inline-flex;align-items:center;gap:6px;flex:none}
+.hbtn.primary{background:var(--accent);color:#fff}
+.flag{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:10px 12px;margin:8px 0;font-size:13.5px;border-inline-start:4px solid var(--accent)}
+.flag b{color:var(--navy)}
+.flag.warn{border-color:#D97706}
+.flag .btns{margin-top:6px}
+/* ---------- משרות: שורות לפי תחום ---------- */
+.row-h{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 6px;font-size:15px}
+.row-h b{color:var(--navy)}
+.row-h button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13.5px;padding:4px}
+[data-theme=dark] .row-h button{color:var(--navy)}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.strip::-webkit-scrollbar{display:none}
+.mini{flex:0 0 152px;height:118px;border-radius:16px;padding:10px;color:#fff;display:flex;flex-direction:column;text-align:right;border:0;scroll-snap-align:start;box-shadow:var(--sh);position:relative;overflow:hidden}
+.mini .t{font-weight:600;font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini .c{font-size:12px;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .m{margin-top:auto;font-size:22px;font-weight:800;line-height:1}
+.mini .tag{position:absolute;bottom:8px;inset-inline-end:8px;background:#fff;color:#14201A;border-radius:10px;font-size:10.5px;font-weight:700;padding:2px 7px}
+.g85{background:linear-gradient(165deg,#166534,#052e16)}.g70{background:linear-gradient(165deg,#0F766E,#042f2e)}
+.g55{background:linear-gradient(165deg,#B45309,#451a03)}.g0{background:linear-gradient(165deg,#4B5563,#111827)}
+/* ---------- מצב טינדר: על כל המסך ---------- */
+#dlg-deck{background:var(--bg)}
+#dlg-deck .dlg-head{background:var(--bg);border:0;padding-bottom:0}
+.topcats{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;font-size:15px;white-space:nowrap;flex:1;padding:6px 2px}
+.topcats::-webkit-scrollbar{display:none}
+.topcats button{border:0;background:none;color:var(--mute);padding:4px 0;font-weight:500}
+.topcats button.on{color:var(--ink);font-weight:700;border-bottom:2px solid var(--accent)}
+.topcats button small{font-weight:400;opacity:.8}
+#dk-area{position:relative;height:calc(100dvh - 205px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:6px 12px 0;touch-action:none}
+.tcard{position:absolute;inset:0;border-radius:22px;overflow:hidden;color:#fff;padding:16px;display:flex;flex-direction:column;box-shadow:0 8px 22px #0003;user-select:none;will-change:transform}
+.tcard.back{transform:scale(.95) translateY(10px);opacity:.7;pointer-events:none}
+.tcard.fly{transition:transform .28s ease-in,opacity .28s}
+.tcard.home{transition:transform .2s}
+.tcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tcard .pct{font-size:46px;font-weight:800;line-height:1;text-align:left}
+.tcard .pct small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.tpill{background:#fff;color:#14201A;border:0;border-radius:18px;padding:7px 12px;font-size:12.5px;font-weight:700;box-shadow:0 2px 8px #0003;text-align:right;max-width:70%}
+.tcard .tt{font-size:25px;font-weight:800;line-height:1.15;margin-top:auto}
+.tcard .co{font-size:15px;opacity:.9;margin:4px 0 10px}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts span{font-size:12.5px;background:#ffffff26;border-radius:12px;padding:4px 9px}
+.facts .ok{background:#22c55e45}.facts .no{background:#ef444460}
+.tcard .ft{display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.9;margin-top:12px}
+.tcard .lg{background:#ffffff30;border-radius:8px;padding:1px 7px}
+.stamp{position:absolute;top:70px;font-size:30px;font-weight:800;border:4px solid;border-radius:12px;padding:2px 12px;opacity:0;transform:rotate(-14deg);pointer-events:none}
+.stamp.yes{left:20px;color:#86EFAC}.stamp.nope{right:20px;color:#FCA5A5;transform:rotate(14deg)}.stamp.keep{left:50%;top:auto;bottom:140px;margin-left:-60px;color:#93C5FD;transform:none}
+.tacts{display:flex;justify-content:center;gap:12px;align-items:center;padding:12px 0 calc(10px + env(safe-area-inset-bottom))}
+.tacts button{width:52px;height:52px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;box-shadow:0 2px 8px #0002;padding:0}
+.tacts .big{width:64px;height:64px;font-size:27px}
+.tacts [data-dk=no]{color:#C2410C}.tacts [data-dk=yes]{color:#15803D}.tacts [data-dk=save]{color:#2563EB}
+.tacts button:disabled{opacity:.35}
+#dk-why{position:absolute;inset-inline:12px;bottom:84px;z-index:3;background:var(--card);border-radius:16px;box-shadow:0 6px 20px #0004;padding:10px}
+#dk-why .note{margin:0 0 6px}
+.dk-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px;border:2px dashed var(--line);border-radius:22px}
+/* ---------- פירוט משרה ---------- */
+.lang-tag{display:inline-block;border-radius:10px;padding:5px 12px;font-size:13px;font-weight:700;background:#DBEAFE;color:#1E40AF}
+.lang-tag.he{background:#DCFCE7;color:#166534}
+[data-theme=dark] .lang-tag{background:#1E3A5F;color:#BFDBFE}[data-theme=dark] .lang-tag.he{background:#14532D;color:#BBF7D0}
+.jd h3{margin:14px 0 4px;font-size:14.5px;color:var(--navy)}
+.jd p{margin:0;font-size:14px;line-height:1.55;white-space:pre-line}
+.jd .meta{color:var(--mute);font-size:13.5px;margin-top:2px}
+.jd h2{margin:8px 0 2px;font-size:20px}
+/* ---------- רשימות: הגשות, מקורות ---------- */
+.it{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:11px 12px;margin:6px 0;width:100%;border:0;text-align:right}
+.it .b{flex:1;min-width:0}
+.it .t{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .s{color:var(--mute);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;font-weight:600;border-radius:10px;padding:4px 9px;white-space:nowrap;background:#E0F2FE;color:#075985;border:0}
+.st.i{background:#FEF3C7;color:#92400E}.st.r{background:#FEE2E2;color:#991B1B}.st.g{background:#DCFCE7;color:#166534}
+[data-theme=dark] .st{background:#0C3B57;color:#BAE6FD}[data-theme=dark] .st.i{background:#4A3410;color:#FDE68A}[data-theme=dark] .st.r{background:#4C1D1D;color:#FECACA}[data-theme=dark] .st.g{background:#14532D;color:#BBF7D0}
+.st.done{background:#DCFCE7;color:#166534}
+.q{margin:4px 0 6px}
+/* ---------- קו"ח ---------- */
+.cvcat{background:var(--card);border-radius:16px;box-shadow:var(--sh);margin:8px 0;padding:12px}
+.cvcat .hd{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;text-align:right}
+.cvcat .ic{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px;flex:none}
+.cvcat .hd b{display:block;font-size:15px}
+.cvcat .hd small{color:var(--mute);font-size:12px}
+.lng{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lng > div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-weight:600}
+.lng .btns{justify-content:center;margin-top:6px;gap:6px}
+.lng .btn{padding:6px 10px;font-size:13px}
+/* ---------- סוכן ---------- */
+.qa{border-top:1px solid var(--line);padding:10px 0 4px;font-size:14px}
+.qa:first-of-type{border-top:0}
+.qa .ans{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qa .ans button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px}
+.lrn{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.lrn:first-of-type{border-top:0}
+.lrn span{flex:1}
+.lrn button{border:0;background:none;font-size:16px;padding:4px}
+/* ---------- סטטיסטיקה ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.kpi{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:10px;text-align:center}
+.kpi b{display:block;font-size:24px;color:var(--navy)}
+.kpi span{font-size:12px;color:var(--mute)}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--mute);margin-bottom:8px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
+.sr{display:grid;grid-template-columns:92px 1fr 34px;gap:8px;align-items:center;margin:7px 0;font-size:12.5px}
+.sr > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr > span:last-child{color:var(--mute);text-align:left}
+.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft)}
+.stk i{display:block;height:100%}
+.hb{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.hb i{display:block;height:100%;background:var(--accent);border-radius:6px}
+[data-theme=dark] .hb i{background:#22C55E}
+</style>
+</head>
+<body>
+<!-- ===== משרות ===== -->
+<main class="screen" id="scr-jobs">
+  <div class="hello"><div class="tb"><h1 id="jb-h">משרות</h1><small id="jb-sub"></small></div>
+    <button type="button" class="hbtn primary" id="jb-tinder" aria-label="מצב טינדר: כרטיס אחד על כל המסך">🃏 טינדר</button></div>
+  <div id="jb-flags"></div>
+  <div id="jb-body"></div>
+</main>
+
+<!-- ===== הגשות ===== -->
+<main class="screen" id="scr-subs" hidden>
+  <div class="hello"><div class="tb"><h1>📋 הגשות</h1><small id="sb-sub"></small></div></div>
+  <input id="sb-q" class="q" type="search" autocomplete="off" placeholder="🔍 חיפוש חברה, תפקיד או גרסה" aria-label="חיפוש בהגשות">
+  <div class="chips" id="sb-chips" aria-label="סטטוס"></div>
+  <div id="sb-hints"></div>
+  <div id="sb-list"></div>
+</main>
+
+<!-- ===== מקורות ===== -->
+<main class="screen" id="scr-src" hidden>
+  <div class="hello"><div class="tb"><h1>🌐 מקורות</h1><small id="sr-sub"></small></div></div>
+  <div class="seg" id="sr-tabs" role="tablist"><button type="button" data-st="me" class="on">👤 צריך לעבור</button><button type="button" data-st="agent">🤖 הסוכן קורא</button></div>
+  <div id="sr-body"></div>
+</main>
+
+<!-- ===== קו"ח ===== -->
+<main class="screen" id="scr-cv" hidden>
+  <div class="hello"><div class="tb"><h1>📄 קורות חיים</h1><small id="cv-sub"></small></div><button type="button" class="hbtn" id="cv-reload" aria-label="רענון">🔄</button></div>
+  <div id="cv-body"></div>
+  <div class="card"><h2><span>📝</span><span>הערה כללית לסוכן</span><span class="side" id="cv-gen-st"></span></h2>
+    <textarea id="cv-gen" rows="3" placeholder="מה חשוב לך בגרסאות, מה להבליט, מה להוריד. הסוכן קורא בכל ריצה"></textarea></div>
+</main>
+
+<!-- ===== סוכן ===== -->
+<main class="screen" id="scr-agent" hidden>
+  <div class="hello"><div class="tb"><h1>🤖 הסוכן</h1><small id="ag-sub"></small></div><button type="button" class="hbtn primary" id="ag-run">▶ הרץ עכשיו</button></div>
+  <div id="ag-body"></div>
+</main>
+
+<!-- ===== סטטיסטיקה ===== -->
+<main class="screen" id="scr-stats" hidden>
+  <div class="hello"><div class="tb"><h1>📊 סטטיסטיקה</h1><small id="ss-sub"></small></div></div>
+  <div class="seg" id="ss-tabs" role="tablist"><button type="button" data-ss="stage" class="on">שלב ההגשה</button><button type="button" data-ss="adv">שלב מתקדם</button></div>
+  <div id="ss-body"></div>
+</main>
+
+<!-- ===== הגדרות ===== -->
+<main class="screen" id="scr-prefs" hidden>
+  <button class="pf-back" type="button" id="pf-back">‹ הגדרות</button>
+  <h2 class="sec-h" id="pf-h" style="margin:6px 4px 8px">הגדרות</h2>
+  <div id="pf-sw"><input id="pf-q" type="search" autocomplete="off" placeholder="🔎 חיפוש בהגדרות (למשל: אסימון, לשוניות, גיבוי)" aria-label="חיפוש בהגדרות"><div id="pf-res"></div></div>
+  <div id="pf-menu"></div>
+  <div class="pf-pg card" data-pg="coach" id="pf-coach"></div>
+  <div class="pf-pg card pf-tg" data-pg="jobs" id="pf-jobs"></div>
+  <div class="pf-pg card" data-pg="look">
+    <div class="field"><label>מראה</label><div class="opts" id="pf-theme"></div></div>
+    <div class="field"><label>גודל תצוגה</label><div class="opts" id="pf-fs"></div><div class="note" id="pf-fs-n"></div></div>
+    <div class="field"><label for="s-accent">צבע ראשי</label><input type="color" id="s-accent" style="height:44px;padding:4px"></div>
+    <div class="field"><label>סדר הלשוניות והסתרה (משרות והגדרות תמיד מוצגות)</label><div id="pf-nav"></div></div>
+    <div class="field"><label for="pf-start">מסך פתיחה</label><select id="pf-start"></select></div>
+    <div class="field"><label for="pf-name">השם שלי</label><input id="pf-name" autocomplete="off"></div>
+  </div>
+  <div class="pf-pg card pf-tg" data-pg="behav" id="pf-behav"></div>
+  <div class="pf-pg card" data-pg="phone" id="pf-phone"></div>
+  <div class="pf-pg card" data-pg="data" id="pf-data"></div>
+  <div class="pf-pg card" data-pg="about" id="pf-about"></div>
+</main>
+
+<nav id="nav" aria-label="לשוניות">
+  <button type="button" data-scr="jobs" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>משרות</button>
+  <button type="button" data-scr="subs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>הגשות</button>
+  <button type="button" data-scr="src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/></svg>מקורות</button>
+  <button type="button" data-scr="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>קו״ח</button>
+  <button type="button" data-scr="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M9 13h.01M15 13h.01M9.5 16.5h5M2.5 13v2M21.5 13v2"/><circle cx="12" cy="4" r="1"/></svg>סוכן</button>
+  <button type="button" data-scr="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20v-6M12 20V8M18 20V4"/></svg>סטטיסטיקה</button>
+  <button type="button" data-scr="prefs" data-gear="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</button>
+</nav>
+<button id="fab" type="button" aria-label="הגשה חדשה">+</button>
+
+<!-- חלונות -->
+<dialog id="dlg-ksheet" aria-label="אפשרויות"><div class="dlg">
+  <h2 id="ks-title"></h2><div id="ks-sub" class="note" hidden></div><div class="sheet-list" id="ks-body"></div></div></dialog>
+<dialog id="dlg-deck" class="full" aria-label="מצב טינדר"><div class="dlg-head"><button class="btn" type="button" id="dk-close">סגירה</button><div class="topcats" id="dk-cats"></div></div>
+  <div id="dk-area"></div>
+  <div id="dk-why" hidden></div>
+  <div class="tacts"><button type="button" data-dk="undo" aria-label="הקודם">↩</button><button type="button" class="big" data-dk="no" aria-label="לא רלוונטי">✕</button><button type="button" data-dk="save" aria-label="שמירה להמשך">🔖</button><button type="button" class="big" data-dk="yes" aria-label="להגשה">✓</button><button type="button" data-dk="skip" aria-label="דילוג">⏭</button></div>
+</dialog>
+<dialog id="dlg-job" aria-label="פירוט משרה"><div class="dlg jd" id="jd-body"></div></dialog>
+<dialog id="dlg-sub" aria-label="הגשה"><div class="dlg">
+  <h2 id="sd-h">הגשה</h2>
+  <div class="field"><label for="sd-co">חברה</label><input id="sd-co" autocomplete="off"><div class="note" id="sd-warn" hidden></div></div>
+  <div class="field"><label for="sd-role">תפקיד</label><input id="sd-role" autocomplete="off"></div>
+  <div class="field"><label for="sd-cv">גרסת קו״ח</label><select id="sd-cv"></select></div>
+  <div class="field"><label>שפה</label><div class="opts" id="sd-lang"></div></div>
+  <div class="field"><label>סטטוס</label><div class="opts" id="sd-status"></div></div>
+  <div class="field"><label for="sd-date">תאריך הגשה</label><input id="sd-date" type="date"></div>
+  <div class="field"><label for="sd-src">מקור</label><input id="sd-src" autocomplete="off" placeholder="למשל: LinkedIn, חברת השמה, חבר"></div>
+  <div class="field"><label for="sd-url">קישור</label><input id="sd-url" type="url" autocomplete="off" dir="ltr"></div>
+  <div class="field"><label for="sd-notes">הערות</label><textarea id="sd-notes" rows="2"></textarea></div>
+  <div class="btns"><button class="btn del" type="button" id="sd-del">🗑</button><button class="btn" type="button" id="sd-cancel">ביטול</button><button class="btn primary" type="button" id="sd-save">שמירה</button></div>
+</div></dialog>
+<dialog id="dlg-timer" aria-label="טיימר"><div class="dlg" style="text-align:center">
+  <div id="tmr-title" style="font-weight:600;font-size:17px"></div>
+  <div id="tmr-left" class="big">0:00</div>
+  <div id="tmr-note" class="note"></div>
+  <div class="btns"><button class="btn del" id="tmr-cancel" type="button">ביטול הטיימר</button><button class="btn" id="tmr-plus" type="button">+1 דקה</button><button class="btn primary" id="tmr-close" type="button">סגירה</button></div>
+</div></dialog>
+<dialog id="dlg-onboard" class="full" aria-label="התחלה"><div class="dlg" id="o-body"></div></dialog>
+<script src="ליבה.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   חיפוש עבודה: סוכן Claude מחפש משרות כל בוקר ב-05:00 (מאגר פרטי avoda-data), ואני מחליט בהחלקה.
+   הלשוניות: משרות, הגשות, מקורות, קו"ח, סוכן, סטטיסטיקה, הגדרות. בנוי לפי /apprules, מהתשתית של "כושר" (שמבוסס על "ניהול שיגרה").
+   כל החישובים ב-ליבה.js (ל.xxx). כאן רק תצוגה, אירועים ושמירה. אין כאן שום נתון אישי.
+   ===================================================================== */
+const ל = window.ליבה;
+const NATIVE = !!window.Capacitor?.isNativePlatform?.();
+if(NATIVE) document.documentElement.classList.add('native');
+const LOCAL = NATIVE && !!window.LOCAL_APP;
+const APP_NAME = 'חיפוש עבודה', APP_ID = 'avoda', APP_VER = '1.0';
+const APK_URL = 'https://nadavbenmenan.github.io/avoda/avoda.apk?v=1.0';
+const NPhone = NATIVE ? window.Capacitor.Plugins.Phone : null;
+const NAlarm = NATIVE ? window.Capacitor.Plugins.Alarm : null, NLN = NATIVE ? window.Capacitor.Plugins.LocalNotifications : null;
+/* ---------- עזר ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowIso = () => new Date().toISOString();
+const today = () => ל.todayIL(Date.now());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const live = l => ל.live(l);
+const P2 = ל.pad;
+function store(k, v){
+  try{
+    if(v === undefined) return localStorage.getItem(k);
+    if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+  }catch(e){ return null; }
+}
+const storeJson = (k, def) => { try{ return JSON.parse(store(k) || '') ?? def; }catch(e){ return def; } };
+const hm = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 3600) + ':' + P2(Math.floor(s % 3600 / 60)) + ':' + P2(s % 60); };
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return P2(Math.floor(s / 60)) + ':' + P2(s % 60); };
+const bdi = s => `<bdi>${esc(s)}</bdi>`;
+const clockAt = (ms, tz) => { const p = ל.localParts(ms, tz || ל.TZ_IL); return p.time || (P2(p.h) + ':' + P2(p.m)); };
+
+/* ---------- עצמאי: עותק של כל הנתונים בקובץ בטלפון (נכנס לגיבוי של גוגל) ---------- */
+const PFX = 'עבודה.';
+let mirrorReady = !LOCAL || !!localStorage.getItem(PFX + 'תצורה'), mirrorT = null;
+try{ if(LOCAL && !localStorage.getItem(PFX + 'תצורה') && !localStorage.getItem(PFX + 'הוכנס')) localStorage.setItem(PFX + 'משתמש-חדש', '1'); }catch(e){}
+let NEW_USER = (() => { try{ return !!localStorage.getItem(PFX + 'משתמש-חדש'); }catch(e){ return false; } })();
+function mirrorData(){
+  const o = {};
+  for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith(PFX) && k !== PFX + 'אסימון') o[k] = localStorage.getItem(k); }
+  return o;
+}
+const mirrorText = () => JSON.stringify({app: APP_ID, v: 1, at: new Date().toISOString(), data: mirrorData()});
+async function mirrorNow(){ if(!LOCAL || !mirrorReady) return; clearTimeout(mirrorT); try{ await NPhone.write({name: 'mirror', text: mirrorText()}); }catch(e){} }
+function mirrorSoon(){ if(!LOCAL || !mirrorReady) return; clearTimeout(mirrorT); mirrorT = setTimeout(mirrorNow, 1500); }
+if(LOCAL){
+  const si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+  Storage.prototype.setItem = function(k, v){ si.call(this, k, v); if(this === localStorage) mirrorSoon(); };
+  Storage.prototype.removeItem = function(k){ ri.call(this, k); if(this === localStorage) mirrorSoon(); };
+  if(!mirrorReady) NPhone.read({name: 'mirror'}).then(r => {
+    const m = r && r.text ? JSON.parse(r.text) : null;
+    if(m && m.data && m.data[PFX + 'תצורה']){ localStorage.clear(); for(const [k, v] of Object.entries(m.data)) localStorage.setItem(k, v); location.reload(); }
+    else mirrorReady = true;
+  }).catch(() => { mirrorReady = true; });
+}
+
+let toastTimer = null;
+const topLayer = () => { const d = [...document.querySelectorAll('dialog[open]')]; return d[d.length - 1] || document.body; };
+function toast(text, opts){
+  opts = opts || {};
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  clearTimeout(toastTimer);
+  const t = document.createElement('div');
+  t.className = 'toast' + (opts.err ? ' err' : '');
+  t.setAttribute('role', 'status');
+  t.innerHTML = `<span>${esc(text)}</span>` + (opts.undo ? `<button type="button">${esc(opts.btn || 'ביטול')}</button>` : '');
+  if(opts.undo) t.querySelector('button').onclick = () => { t.remove(); opts.undo(); };
+  topLayer().appendChild(t);
+  toastTimer = setTimeout(() => { t.remove(); opts.after?.(); }, opts.ms || (opts.undo ? 5000 : 2600));
+}
+
+/* ---------- חלונות: ✕ אדום בכל חלון, שאלות בחלון של האפליקציה, וכפתור "הקודם" ---------- */
+function ask(title, fields, o){
+  fields = fields || []; o = o || {};
+  return new Promise(res => {
+    const d = document.createElement('dialog'); d.className = 'ask';
+    d.innerHTML = `<div class="dlg"><h2>${esc(title)}</h2>${o.note ? `<div class="note" style="margin:0 0 6px">${esc(o.note)}</div>` : ''}
+      ${o.html || ''}${fields.map((f, i) => `<div class="field"><label for="ask-${i}">${esc(f.label)}</label><input type="${f.type || 'text'}" id="ask-${i}"${f.num ? ' inputmode="decimal"' : ''} value="${esc(f.value ?? '')}" placeholder="${esc(f.ph || '')}" autocomplete="off"></div>`).join('')}
+      <div class="btns"><button class="btn" type="button" data-no>${esc(o.no || 'ביטול')}</button><button class="btn primary${o.danger ? ' danger' : ''}" type="button" data-ok>${esc(o.ok || 'אישור')}</button></div></div>`;
+    document.body.appendChild(d);
+    let done = false;
+    const fin = v => { if(done) return; done = true; if(d.open) d.close(); setTimeout(() => d.remove(), 50); res(v); };
+    d.querySelector('[data-no]').onclick = () => fin(null);
+    d.querySelector('[data-ok]').onclick = () => {
+      const v = fields.map((f, i) => d.querySelector('#ask-' + i).value.trim());
+      const bad = fields.findIndex((f, i) => (f.req && !v[i]) || (f.num && v[i] && !isFinite(+v[i].replace(',', '.'))));
+      if(bad >= 0){ d.querySelector('#ask-' + bad).focus(); return; }
+      fin(fields.length ? v.map((x, i) => fields[i].num && x ? +x.replace(',', '.') : x) : (o.read ? o.read(d) : true));
+    };
+    d.addEventListener('close', () => fin(null));
+    d.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); d.querySelector('[data-ok]').click(); } });
+    if(o.init) o.init(d);
+    d.showModal(); if(fields.length) setTimeout(() => { const i = d.querySelector('input'); i?.focus(); if(i && fields[0].sel != null) i.setSelectionRange(0, fields[0].sel); }, 60);
+  });
+}
+/** לחיצה ארוכה על אלמנט: fn(el). הלחיצה הרגילה שאחריה לא נספרת. */
+function onHold(root, sel, fn){
+  let t = null, held = false;
+  root.addEventListener('pointerdown', e => { held = false; const el = e.target.closest(sel); if(!el) return; clearTimeout(t);
+    t = setTimeout(() => { held = true; navigator.vibrate?.(30); fn(el); }, 550); });
+  for(const ev of ['pointerup', 'pointercancel', 'pointerleave']) root.addEventListener(ev, () => clearTimeout(t));
+  root.addEventListener('pointermove', e => { if(Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(t); });
+  root.addEventListener('click', e => { if(held){ held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  root.addEventListener('contextmenu', e => { if(e.target.closest(sel)) e.preventDefault(); });
+}
+const sure = (msg, ok, o) => ask(msg, [], Object.assign({ok: ok || 'מחיקה', danger: !ok || /מחק|מחיקה|ניתוק|להפסיק/.test(ok)}, o)).then(v => !!v);
+{ const orig = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function(){
+    if(!this.dataset.x){
+      this.dataset.x = '1';
+      const head = this.querySelector(':scope > .dlg-head');
+      if(head){ const c = head.querySelector('button'); if(c && /ביטול|סגירה/.test(c.textContent)){ c.setAttribute('aria-label', c.textContent.trim()); c.textContent = '✕'; c.classList.add('x-red'); } }
+      else if(this.id !== 'dlg-onboard'){ const b = document.createElement('button'); b.type = 'button'; b.className = 'x-close'; b.textContent = '✕'; b.setAttribute('aria-label', 'סגירה');
+        b.onclick = () => closeTop(this); this.prepend(b); }
+    }
+    return orig.call(this);
+  };
+}
+function closeTop(d){
+  const head = d.querySelector(':scope > .dlg-head .x-red');
+  if(head){ head.click(); return; }
+  const ev = new Event('cancel', {cancelable: true});
+  if(d.dispatchEvent(ev)) d.close();
+}
+function sheet(title, items, note, sub){
+  items = items.filter(Boolean);
+  $('ks-title').textContent = title;
+  $('ks-sub').hidden = !sub; $('ks-sub').textContent = sub || '';
+  const row = t => { const m = /^(\p{Extended_Pictographic}️?|[✓✕↺★+⋯☑⧉⏹▶«»]️?)\s*/u.exec(t);
+    return m ? `<span class="mi">${esc(m[1])}</span> ${esc(t.slice(m[0].length))}` : esc(t); };
+  $('ks-body').innerHTML = (note ? `<div class="note">${esc(note)}</div>` : '') + items.map(([t], i) => `<button class="btn${/^🗑/.test(t) ? ' del' : ''}" type="button" data-i="${i}">${row(t)}</button>`).join('') + '<button class="btn" type="button" data-x="1">סגירה</button>';
+  $('ks-body').onclick = e => { const b = e.target.closest('button'); if(!b) return; $('dlg-ksheet').close(); if(b.dataset.i != null) items[+b.dataset.i][1](); };
+  $('dlg-ksheet').showModal();
+}
+let backAsking = false, backExit = false;
+function onBack(){
+  const open = [...document.querySelectorAll('dialog[open]')];
+  if(open.length){ closeTop(open[open.length - 1]); return; }
+  if(screen === 'prefs' && pfPage){ pfGo(null); return; }
+  if($('dk-why') && !$('dk-why').hidden){ $('dk-why').hidden = true; return; }
+  if(screen === 'prefs'){ show(HOME_SCR); return; }
+  if(screen !== HOME_SCR){ show(HOME_SCR); return; }
+  if(D.config.askExit === false){ if(NATIVE) NAlarm.exit().catch(() => {}); else{ backExit = true; history.go(-2); } return; }
+  if(backAsking) return;
+  backAsking = true;
+  sure('לצאת מהאפליקציה?', 'יציאה', {no: 'להישאר'}).then(y => {
+    backAsking = false;
+    if(!y) return;
+    if(NATIVE) NAlarm.exit().catch(() => {}); else{ backExit = true; history.go(-2); }
+  });
+}
+window.onNativeBack = onBack;
+if(!NATIVE){
+  history.pushState({g: 1}, '');
+  addEventListener('popstate', () => { if(backExit || location.hash) return; history.pushState({g: 1}, ''); onBack(); });
+}
+
+/* ---------- נתונים במכשיר ----------
+   כל סוג נתונים הוא "קובץ" ב-localStorage, {v: 1, items: [...]}, ומיזוג לפי updatedAt (ליבה.mergeById).
+   הטלפון כותב (ועולה למאגר הפרטי): הגשות, החלטות על משרות, מהטלפון (תשובות, פידבק, הערות לקו"ח, "עברתי", איחוד חברות).
+   הסוכן כותב (הטלפון קורא ושומר לעבודה בלי רשת): משרות, סוכן, מקורות. טיימרים: רק בטלפון. */
+const mergeItems = (a, b) => ({v: 1, items: ל.mergeById(a?.items, b?.items)});
+const FILES = {
+  subs: {cache: PFX + 'הגשות', path: 'הגשות.json', merge: mergeItems},
+  decs: {cache: PFX + 'החלטות', path: 'החלטות.json', merge: mergeItems},
+  notes: {cache: PFX + 'מהטלפון', path: 'מהטלפון.json', merge: mergeItems},
+  timers: {cache: PFX + 'טיימרים', merge: (a, b) => ({v: 1, timers: ל.mergeById(a?.timers, b?.timers)})},
+};
+const D = {
+  file: {
+    subs: FILES.subs.merge(storeJson(FILES.subs.cache, null) || {items: []}, null),
+    decs: FILES.decs.merge(storeJson(FILES.decs.cache, null) || {items: []}, null),
+    notes: FILES.notes.merge(storeJson(FILES.notes.cache, null) || {items: []}, null),
+    timers: FILES.timers.merge(storeJson(FILES.timers.cache, null) || {timers: []}, null),
+  },
+  config: storeJson(PFX + 'תצורה', null) || {},
+};
+const pref = k => ל.pref(D.config, k);
+function persist(name){ store(FILES[name].cache, JSON.stringify(D.file[name])); }
+function saveItems(name, recs){
+  if(!recs || !recs.length) return;
+  const t = nowIso();
+  recs = recs.map(r => Object.assign({}, r, {updatedAt: t}));
+  D.file[name] = {v: 1, items: ל.mergeById(D.file[name].items, recs)};
+  persist(name); changed();
+}
+function saveConfig(c){
+  D.config = Object.assign({}, D.config, c, {updatedAt: nowIso()});
+  store(PFX + 'תצורה', JSON.stringify(D.config)); applyTheme(); changed();
+}
+function changed(){ renderAll(); afterChangeNative(); }
+function saveRecs(name, recs){ saveItems(name, recs); syncSoon(); }
+const whenText = iso => { const t = Date.parse(iso); if(!t) return ''; const p = ל.localParts(t, ל.TZ_IL); return (p.date === today() ? 'היום' : p.date === ל.addDays(today(), -1) ? 'אתמול' : ל.dayShort(p.date)) + ' ב-' + p.time; };
+const dShort = d => { if(!d) return ''; const [, m, x] = d.split('-').map(Number); return x + '.' + m; };
+
+/* ---------- מה שהסוכן כותב: משרות, סוכן (שאלות, מה למדתי, הצעות), מקורות. וקו"ח מהמאגר cv ---------- */
+const TOK_KEY = PFX + 'אסימון', SYNC_KEY = PFX + 'סנכרון', UNDO_KEY = PFX + 'ביטול';
+var JOBS = ל.jobsClean(storeJson(PFX + 'משרות', null)) || {v: 1, items: [], run: null};
+var AGENT = ל.agentClean(storeJson(PFX + 'סוכן', null));
+var SRC = ל.sourcesClean(storeJson(PFX + 'מקורות', null));
+var CVS = storeJson(PFX + 'קוח', null);   // {at, roles: [...], dates: {role: iso}}
+const SUBS = () => D.file.subs.items, DECS = () => D.file.decs.items, NOTES = () => D.file.notes.items;
+const noteGet = id => live(NOTES()).find(n => n.id === id) || null;
+function saveNote(rec){ saveRecs('notes', [Object.assign({deleted: false, at: nowIso()}, rec)]); }
+/** הקשר לבדיקת "כבר הגשת": כינויים פעילים ו"לא אותה חברה", מחושב פעם אחת לכל ציור */
+function coCtx(){
+  const aliases = ל.aliasesActive(AGENT, NOTES());
+  return {aliases, root: ל.aliasRoot(aliases), notSame: new Set(ל.notesOf(NOTES(), 'notsame').map(n => n.jobId))};
+}
+const appliedFor = (job, ctx) => ל.appliedTo(SUBS(), job.company, ctx.aliases, {root: ctx.root, notSame: ctx.notSame, jobId: job.id});
+
+/* =====================================================================
+   משרות: שורות לפי תחום (בית), ומצב טינדר על כל המסך
+   ===================================================================== */
+var UNDO = storeJson(UNDO_KEY, []);
+const saveUndo = () => store(UNDO_KEY, JSON.stringify(UNDO.slice(-3000)));
+const jobById = id => JOBS.items.find(j => j.id === id) || null;
+/** החלטה על משרה (✓ ✕ 🔖 ⏭), נכנסת לערימת "הקודם". ✓ "הגשתי" יוצרת גם הגשה */
+function act(job, a, extra){
+  const r = ל.decide(DECS(), job.id, a, extra);
+  if(a === 'apply'){ const s = ל.subFromJob(job); if(!live(SUBS()).some(x => x.id === s.id)){ saveItems('subs', [s]); r.undo.sub = s.id; } }
+  UNDO.push(r.undo); saveUndo();
+  saveRecs('decs', [r.rec]);
+}
+/** "הקודם": בלי הגבלה, עד הפעולה הראשונה */
+function undoLast(){
+  const u = UNDO.pop(); saveUndo();
+  if(!u){ toast('אין עוד מה לבטל'); return null; }
+  if(u.sub){ const s = SUBS().find(x => x.id === u.sub); if(s) saveItems('subs', [Object.assign({}, s, {deleted: true})]); }
+  saveRecs('decs', [ל.undoRec(u)]);
+  return u;
+}
+function miniHtml(j, ctx){
+  const ap = appliedFor(j, ctx).length;
+  return `<button type="button" class="mini ${ל.bandOf(j.match).k}" data-job="${esc(j.id)}"><span class="t" dir="auto">${esc(j.titleHe || j.title)}</span><span class="c" dir="auto">${esc(j.company)}</span><span class="m">${j.match}%</span>${ap ? '<span class="tag">📮 הגשת</span>' : ''}</button>`;
+}
+function renderJobs(){
+  const rows = ל.homeRows(JOBS.items, DECS()), all = ל.deckView(JOBS.items, DECS(), {domain: 'all'}), ctx = coCtx(), run = JOBS.run || AGENT.run;
+  const nm = D.config.userName ? ', ' + D.config.userName : '';
+  const h = ל.localParts(Date.now(), ל.TZ_IL).h;
+  $('jb-h').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : 'ערב טוב') + nm;
+  $('jb-sub').textContent = all.length ? `${all.length} משרות מחכות` + (run?.at ? ' · סוכן ' + whenText(run.at) : '') : run?.at ? 'סוכן ' + whenText(run.at) : '';
+  $('jb-tinder').disabled = !all.length && !rows.length;
+  const qs = ל.openQuestions(AGENT, NOTES()).length;
+  $('jb-flags').innerHTML = (!tokenOk() ? `<div class="flag">🔗 <b>לחבר את הסוכן:</b> מדביקים אסימון אחד בהגדרות, והמשרות, ההגשות והמקורות מגיעים מהמאגר הפרטי.<div class="btns"><button class="btn primary" type="button" data-go="coach">🔗 לחיבור</button></div></div>` : '')
+    + (SYNC_ERR && tokenOk() ? `<div class="flag warn">⚠️ ${esc(SYNC_ERR)}</div>` : '')
+    + (run?.at && ל.localParts(Date.parse(run.at), ל.TZ_IL).date === today() && run.found != null ? `<div class="flag">🆕 הסוכן מצא <b>${run.found} משרות</b> ${esc(whenText(run.at))}${qs ? ` · <b>${qs === 1 ? 'שאלה אחת' : qs + ' שאלות'}</b> מחכות לך` : ''}</div>` : qs ? `<div class="flag" data-scr-go="agent" role="button">❓ <b>${qs === 1 ? 'שאלה אחת' : qs + ' שאלות'} מהסוכן</b> מחכות לך ›</div>` : '');
+  $('jb-body').innerHTML = rows.length ? rows.map(r => `<div class="row-h"><b>${r.ic} ${esc(r.name)}</b><button type="button" data-deck="${r.k}">${r.list.length} ›</button></div>
+    <div class="strip">${r.list.slice(0, 15).map(j => miniHtml(j, ctx)).join('')}</div>`).join('')
+    : `<div class="empty">${JOBS.items.length ? '✓ עברת על כל המשרות. הסוכן מחפש שוב מחר ב-05:00' : tokenOk() ? 'עוד אין משרות. הסוכן מחפש כל בוקר ב-05:00 (או ▶ הרץ עכשיו בלשונית סוכן)' : 'אחרי החיבור, המשרות שהסוכן מצא יופיעו כאן'}</div>`;
+}
+$('jb-tinder').onclick = () => openDeck(D.config.deckDomain || 'all');
+$('jb-body').addEventListener('click', e => {
+  const d = e.target.closest('[data-deck]'); if(d) return openDeck(d.dataset.deck);
+  const m = e.target.closest('[data-job]'); if(m){ const row = m.closest('.strip').previousElementSibling.querySelector('[data-deck]'); openDeck(row ? row.dataset.deck : 'all', m.dataset.job); }
+});
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if(g){ show('prefs'); pfGo(g.dataset.go); } const s = e.target.closest('[data-scr-go]'); if(s) show(s.dataset.scrGo); });
+onHold($('jb-body'), '.mini', el => jobSheet(jobById(el.dataset.job)));
+function jobSheet(j){
+  if(!j) return;
+  sheet(j.titleHe || j.title, [['ℹ️ פירוט מלא', () => openJob(j.id)], j.url && ['🔗 פתיחת הקישור להגשה', () => applyFlow(j)], ['🔖 שמירה להמשך', () => { act(j, 'save'); toast('🔖 נשמר להמשך', {undo: undoLast}); }],
+    ['✕ לא רלוונטי', () => { act(j, 'no'); toast('✕ הוסר', {undo: undoLast}); }], ['⏭ דילוג', () => { act(j, 'skip'); toast('⏭ דולג', {undo: undoLast}); }]], '', j.company);
+}
+
+/* ---------- מצב טינדר ---------- */
+var DK = {domain: 'all', front: null, pending: null};
+function deckList(){
+  let L = DK.domain === 'saved' ? ל.deckView(JOBS.items, DECS(), {saved: true}) : ל.deckView(JOBS.items, DECS(), {domain: DK.domain});
+  if(DK.pending) L = L.filter(j => j.id !== DK.pending);
+  const i = DK.front ? L.findIndex(j => j.id === DK.front) : -1;
+  if(i > 0) L = [L[i], ...L.slice(0, i), ...L.slice(i + 1)];
+  return L;
+}
+function openDeck(domain, front){
+  DK.domain = domain || 'all'; DK.front = front || null; saveConfigQuiet({deckDomain: DK.domain === 'saved' ? 'all' : DK.domain});
+  $('dk-why').hidden = true;
+  if(!$('dlg-deck').open) $('dlg-deck').showModal();
+  renderDeck();
+}
+function saveConfigQuiet(c){ D.config = Object.assign({}, D.config, c); store(PFX + 'תצורה', JSON.stringify(D.config)); }
+$('dk-close').onclick = () => $('dlg-deck').close();
+$('dlg-deck').addEventListener('close', () => { $('dk-why').hidden = true; renderAll(); });
+function cardHtml(j, ctx, back){
+  const ap = appliedFor(j, ctx)[0], e = j.exp, et = ל.expText(e);
+  const facts = [
+    (j.location || j.mode) && `<span>📍 ${esc([j.location, ל.modeName(j.mode)].filter(Boolean).join(' · '))}</span>`,
+    et && `<span class="${e.ok === true ? 'ok' : e.ok === false ? 'no' : ''}">🧭 ניסיון ${esc(et)}${e.ok === true ? ' ✓' : e.ok === false ? ' ✗' : ''}</span>`,
+    j.level && `<span>🎚️ ${esc(ל.levelName(j.level))}</span>`,
+    ...j.skills.map(s => `<span class="${s.ok ? 'ok' : 'no'}" dir="auto">${s.ok ? '✓' : '✗'} ${esc(s.n)}</span>`),
+    j.salary && `<span>💰 ${esc(j.salary)}</span>`,
+    j.cv && `<span>📄 ${esc(ל.cvShort(j.cv))}</span>`,
+  ].filter(Boolean).join('');
+  return `<div class="tcard ${ל.bandOf(j.match).k}${back ? ' back' : ''}" data-card="${esc(j.id)}">
+    <div class="stamp yes">הגשה</div><div class="stamp nope">לא</div><div class="stamp keep">שמירה</div>
+    <div class="top">${ap ? `<button type="button" class="tpill" data-ap="${esc(j.id)}">📮 הגשת כאן · ${esc(dShort(ap.date))}${ap.cv ? ' · ' + esc(ל.cvShort(ap.cv) || ap.cv.role) : ''}</button>` : '<span></span>'}<div class="pct">${j.match}%<small>התאמה</small></div></div>
+    <div class="tt" dir="auto">${esc(j.titleHe || j.title)}</div><div class="co" dir="auto">${esc(j.company)}</div>
+    <div class="facts">${facts}</div>
+    <div class="ft"><span dir="auto">${esc(j.source)}${j.postedAt || j.foundAt ? ' · ' + esc(ל.ago(j.postedAt || j.foundAt)) : ''}</span><span class="lg">${j.lang === 'en' ? '🌐 תורגם' : 'עברית'}</span></div></div>`;
+}
+function renderDeck(){
+  if(!$('dlg-deck').open) return;
+  const cnt = k => k === 'saved' ? ל.deckView(JOBS.items, DECS(), {saved: true}).length : ל.deckView(JOBS.items, DECS(), {domain: k}).length;
+  const cats = [{k: 'all', short: 'הכול'}, ...ל.DOMAINS, {k: 'saved', short: '🔖 שמורות'}].map(d => [d, cnt(d.k)]).filter(([d, n]) => n || d.k === DK.domain || d.k === 'all');
+  $('dk-cats').innerHTML = cats.map(([d, n]) => `<button type="button" data-dc="${d.k}" class="${d.k === DK.domain ? 'on' : ''}">${esc(d.short)} <small>${n}</small></button>`).join('');
+  const L = deckList(), ctx = coCtx();
+  $('dk-area').innerHTML = L.length ? (L[1] ? cardHtml(L[1], ctx, true) : '') + cardHtml(L[0], ctx)
+    : `<div class="dk-empty"><div>✓ אין עוד משרות ${DK.domain === 'all' ? '' : 'בתחום הזה'}<br><small>${UNDO.length ? '↩ מחזיר את הפעולה האחרונה' : 'הסוכן מחפש שוב מחר ב-05:00'}</small></div></div>`;
+  document.querySelectorAll('.tacts button').forEach(b => b.disabled = b.dataset.dk === 'undo' ? !UNDO.length : !L.length);
+  const top = $('dk-area').querySelector('.tcard:not(.back)'); if(top) bindDrag(top, L[0]);
+}
+$('dk-cats').onclick = e => { const b = e.target.closest('[data-dc]'); if(b){ DK.domain = b.dataset.dc; DK.front = null; saveConfigQuiet({deckDomain: DK.domain === 'saved' ? 'all' : DK.domain}); renderDeck(); } };
+/** גרירה: ימינה = הגשה, שמאלה = לא, למעלה = שמירה. נגיעה בלי תנועה = פירוט (או ההגשות הקודמות, על התג) */
+function bindDrag(el, job){
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, drag = false;
+  const st = c => el.querySelector('.stamp.' + c);
+  const paint = () => { el.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 18}deg)`; const W = el.offsetWidth || 300;
+    st('yes').style.opacity = Math.max(0, Math.min(1, dx / (W * .3))); st('nope').style.opacity = Math.max(0, Math.min(1, -dx / (W * .3)));
+    st('keep').style.opacity = Math.abs(dx) < W * .2 ? Math.max(0, Math.min(1, -dy / (el.offsetHeight * .22))) : 0; };
+  const reset = () => { dx = dy = 0; el.classList.add('home'); el.style.transform = ''; el.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0); };
+  el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; dx = dy = 0; drag = true; el.classList.remove('home'); try{ el.setPointerCapture(e.pointerId); }catch(err){} });
+  el.addEventListener('pointermove', e => { if(!drag) return; dx = e.clientX - x0; dy = e.clientY - y0; paint(); });
+  el.addEventListener('pointerup', e => {
+    if(!drag) return; drag = false;
+    const W = el.offsetWidth || 300, H = el.offsetHeight || 500;
+    if(Math.abs(dx) < 8 && Math.abs(dy) < 8){ reset(); const ap = e.target.closest('[data-ap]'); if(ap) showApplied(job); else openJob(job.id); return; }
+    if(dx > W * .3) return fly(el, 'yes');
+    if(dx < -W * .3) return fly(el, 'no');
+    if(dy < -H * .22 && Math.abs(dx) < W * .3) return fly(el, 'save');
+    reset();
+  });
+  el.addEventListener('pointercancel', () => { drag = false; reset(); });
+}
+function fly(el, a){
+  if(!el){ deckAct(a); return; }
+  el.classList.remove('home'); el.classList.add('fly');
+  el.style.transform = {yes: 'translate(140%,0) rotate(22deg)', no: 'translate(-140%,0) rotate(-22deg)', save: 'translate(0,-130%)', skip: 'translate(0,30%) scale(.85)'}[a] || '';
+  el.style.opacity = '0';
+  setTimeout(() => deckAct(a), 220);
+}
+function deckAct(a){
+  const j = deckList()[0]; if(!j) return;
+  DK.front = null; $('dk-why').hidden = true;
+  if(a === 'yes') return applyFlow(j);
+  if(a === 'no'){ act(j, 'no'); if(pref('noReason')) whyAsk(j); return; }
+  if(a === 'save'){ act(j, 'save'); toast('🔖 נשמר להמשך'); return; }
+  if(a === 'skip') act(j, 'skip');
+}
+document.querySelector('.tacts').addEventListener('click', e => {
+  const b = e.target.closest('[data-dk]'); if(!b || b.disabled) return;
+  const k = b.dataset.dk;
+  if(k === 'undo'){ const u = undoLast(); if(u){ DK.front = u.jobId; DK.pending = null; const j = jobById(u.jobId);
+    if(j && DK.domain !== 'all' && DK.domain !== 'saved' && j.domain !== DK.domain) DK.domain = 'all';
+    if(DK.domain === 'saved' && u.prev?.act !== 'save') DK.domain = 'all';
+    renderDeck(); toast('↩ ' + (ל.ACTS[u.act]?.name || '') + ' בוטל'); } return; }
+  fly($('dk-area').querySelector('.tcard:not(.back)'), k);
+});
+/** ✕: סיבה בלחיצה אחת (לא חובה). נעלם לבד אחרי 7 שניות */
+const WHY = ['📍 רחוק', '🧭 ניסיון לא מתאים', '🎯 לא התחום שלי', '🎚️ בכיר מדי', '🏢 החברה', '💰 שכר'];
+let whyT = null;
+function whyAsk(j){
+  const box = $('dk-why'); clearTimeout(whyT);
+  box.innerHTML = `<div class="note">✕ הוסר. למה? (לא חובה, הסוכן לומד מזה)</div><div class="chips">${WHY.map(w => `<button type="button" data-why="${esc(w)}">${esc(w)}</button>`).join('')}<button type="button" data-why="✏️">✏️ אחר</button></div>`;
+  box.hidden = false;
+  box.onclick = async e => {
+    const b = e.target.closest('[data-why]'); if(!b) return;
+    let w = b.dataset.why;
+    if(w === '✏️'){ const r = await ask('למה לא?', [{label: 'סיבה', req: true}], {ok: 'שמירה'}); if(!r) return; w = r[0]; }
+    const d = ל.decisionOf(DECS(), j.id); box.hidden = true; clearTimeout(whyT);
+    if(d) saveRecs('decs', [Object.assign({}, d, {reason: w.replace(/^\p{Extended_Pictographic}️?\s*/u, '')})]);
+    toast('✓ הסוכן יקבל את הסיבה');
+  };
+  whyT = setTimeout(() => { box.hidden = true; }, 7000);
+}
+/** ✓: פותחים את הקישור, וכשחוזרים לאפליקציה שואלים "הגשת?" */
+function applyFlow(j){
+  if(!pref('swipeAsk')){ act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); if(j.url) openUrl(j.url); return; }
+  act(j, 'open'); DK.pending = j.id; store(PFX + 'ממתין', j.id); renderDeck();
+  if(j.url){ openUrl(j.url); if(!NATIVE) setTimeout(() => askApplied(), 1200); }
+  else { toast('אין קישור למשרה הזו'); askApplied(); }
+}
+function openUrl(u){ if(NATIVE) NPhone.openUrl({url: u}).catch(() => window.open(u, '_blank')); else window.open(u, '_blank'); }
+function askApplied(){
+  const id = DK.pending || store(PFX + 'ממתין'); if(!id) return;
+  const j = jobById(id); DK.pending = null; store(PFX + 'ממתין', null);
+  if(!j || ל.decisionOf(DECS(), id)?.act !== 'open'){ renderDeck(); return; }
+  sheet(`הגשת ל${j.company ? '-' + j.company : 'משרה'}?`, [
+    ['✓ הגשתי', () => { act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); }],
+    ['🔖 עוד לא, לשמור להמשך', () => { act(j, 'save'); toast('🔖 נשמר להמשך'); }],
+    ['✕ לא מתאים', () => { act(j, 'no'); if($('dlg-deck').open && pref('noReason')) whyAsk(j); }],
+  ], '', j.titleHe || j.title);
+  renderDeck();
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden && (DK.pending || store(PFX + 'ממתין'))) setTimeout(askApplied, 400); });
+
+/* ---------- פירוט מלא, וההגשות הקודמות לחברה ---------- */
+var JD = null;
+function openJob(id){
+  const j = jobById(id); if(!j) return; JD = id;
+  const ctx = coCtx(), ap = appliedFor(j, ctx), e = j.exp, et = ל.expText(e), d = ל.decisionOf(DECS(), id);
+  $('jd-body').innerHTML = `<span class="lang-tag ${j.lang === 'en' ? '' : 'he'}">${j.lang === 'en' ? '🌐 תורגם מאנגלית' : '🇮🇱 במקור בעברית'}</span>
+    ${ap.length ? `<div style="margin-top:8px"><button type="button" class="tpill" data-ap="${esc(id)}" style="background:var(--on);color:var(--navy)">📮 הגשת לחברה הזו ${ap.length > 1 ? ap.length + ' פעמים' : ''} · ${esc(dShort(ap[0].date))} ›</button></div>` : ''}
+    <h2 dir="auto">${esc(j.titleHe || j.title)}</h2>${j.titleHe && j.title !== j.titleHe ? `<div class="meta" dir="ltr" style="text-align:right">${esc(j.title)}</div>` : ''}
+    <div class="meta">${[j.company, j.location, ל.modeName(j.mode), j.source, ל.ago(j.postedAt || j.foundAt)].filter(Boolean).map(esc).join(' · ')} · <b style="color:${ל.bandOf(j.match).c}">${j.match}%</b></div>
+    <div class="facts" style="margin-top:8px">${[et && `<span class="${e.ok === true ? 'ok' : e.ok === false ? 'no' : ''}">🧭 ניסיון ${esc(et)}</span>`, j.level && `<span>🎚️ ${esc(ל.levelName(j.level))}</span>`, j.salary && `<span>💰 ${esc(j.salary)}</span>`, ...j.skills.map(s => `<span class="${s.ok ? 'ok' : 'no'}">${s.ok ? '✓' : '✗'} ${esc(s.n)}</span>`)].filter(Boolean).join('')}</div>
+    ${j.why ? `<h3>למה זה מתאים לך</h3><p>${esc(j.why)}</p>` : ''}${j.missing ? `<h3>מה חסר</h3><p>${esc(j.missing)}</p>` : ''}
+    ${j.cv ? `<h3>📄 גרסה מומלצת</h3><p>${esc(j.cv.role)} ${ל.cvFlag(j.cv.lang)}</p>` : ''}
+    ${j.desc ? `<h3>תיאור המשרה</h3><p>${esc(j.desc)}</p>` : ''}${j.reqs.length ? `<h3>דרישות</h3><p>${j.reqs.map(r => '• ' + esc(r)).join('\n')}</p>` : ''}
+    ${d && d.act !== 'open' ? `<div class="note">סימנת: ${esc(ל.ACTS[d.act]?.name || d.act)}${d.reason ? ' (' + esc(d.reason) + ')' : ''}</div>` : ''}
+    <div class="btns"><button class="btn primary" type="button" data-jd="yes" style="flex:1">🔗 להגשה</button><button class="btn" type="button" data-jd="save">🔖</button><button class="btn del" type="button" data-jd="no">✕</button></div>`;
+  if(!$('dlg-job').open) $('dlg-job').showModal();
+}
+$('jd-body').addEventListener('click', e => {
+  if(e.target.closest('[data-ap]')){ showApplied(jobById(JD)); return; }
+  const b = e.target.closest('[data-jd]'); if(!b) return;
+  const j = jobById(JD); $('dlg-job').close(); if(!j) return;
+  const top = $('dlg-deck').open && deckList()[0]?.id === j.id ? $('dk-area').querySelector('.tcard:not(.back)') : null;
+  if(top) return fly(top, b.dataset.jd);
+  if(b.dataset.jd === 'yes') return applyFlow(j);
+  act(j, b.dataset.jd); toast(b.dataset.jd === 'save' ? '🔖 נשמר להמשך' : '✕ הוסר', {undo: undoLast});
+});
+function showApplied(j){
+  if(!j) return;
+  const L = appliedFor(j, coCtx());
+  sheet('📮 הגשות ל-' + (j.company || 'חברה'), [...L.map(s => [`📋 ${dShort(s.date)} · ${s.role || 'תפקיד'}${s.cv ? ' · ' + (ל.cvShort(s.cv) || s.cv.role) : ''} · ${ל.statusOf(s.status).name}`, () => openSub(s.id)]),
+    ['🚫 זו לא אותה חברה', () => { saveNote({id: 'ns:' + j.id, kind: 'notsame', jobId: j.id, company: j.company, other: L.map(s => s.company)}); toast('✓ התג הוסר. הסוכן ילמד מזה', {undo: () => saveNote({id: 'ns:' + j.id, kind: 'notsame', jobId: j.id, deleted: true})}); }]],
+    L.length > 1 ? `${L.length} הגשות לאותה חברה (כולל שמות אחרים ותרגומים)` : '');
+}
+onHold($('dlg-deck'), '[data-ap]', el => { const j = jobById(el.dataset.ap); if(j) sure('זו לא אותה חברה?', '🚫 לא אותה חברה', {danger: false, note: 'התג "הגשת כאן" יוסר מהמשרה הזו, והסוכן ילמד שזו חברה אחרת'}).then(y => { if(y) saveNote({id: 'ns:' + j.id, kind: 'notsame', jobId: j.id, company: j.company}); }); });
+
+/* =====================================================================
+   הגשות
+   ===================================================================== */
+var SB = {q: '', status: 'all'};
+function renderSubs(){
+  const L = ל.subsView(SUBS(), SB), all = live(SUBS());
+  $('sb-sub').textContent = all.length ? `${all.length} הגשות` : '';
+  $('sb-chips').innerHTML = [['all', 'הכול', all.length], ...ל.STATUSES.map(s => [s.k, s.name, all.filter(x => x.status === s.k).length])].filter(([k, , n]) => n || k === 'all' || k === SB.status)
+    .map(([k, n, c]) => `<button type="button" data-sb="${k}" class="${SB.status === k ? 'on' : ''}">${esc(n)} ${c}</button>`).join('');
+  const pend = ל.aliasPending(AGENT, NOTES()).map(x => ({sid: x.id, a: x.a, b: x.b, why: x.why, by: 'agent'}));
+  const local = ל.aliasHints(SUBS(), ל.aliasesActive(AGENT, NOTES())).filter(h => !ל.notesOf(NOTES(), 'alias').some(n => [n.a, n.b].sort().join('|') === [h.a, h.b].sort().join('|')))
+    .map(h => ({sid: 'local:' + [h.a, h.b].sort().join('|'), a: h.a, b: h.b, by: 'me'}));
+  $('sb-hints').innerHTML = [...pend, ...local].slice(0, 3).map(h => `<div class="flag">🔎 ${h.by === 'agent' ? 'הסוכן: ' : ''}"${esc(h.a)}" ו-"${esc(h.b)}" כנראה אותה חברה${h.why ? ` (${esc(h.why)})` : ''}. <b>לאחד?</b>
+    <div class="btns"><button class="btn primary" type="button" data-al="1" data-sid="${esc(h.sid)}" data-a="${esc(h.a)}" data-b="${esc(h.b)}">✓ לאחד</button><button class="btn" type="button" data-al="0" data-sid="${esc(h.sid)}" data-a="${esc(h.a)}" data-b="${esc(h.b)}">לא אותה חברה</button></div></div>`).join('');
+  $('sb-list').innerHTML = L.length ? L.map(s => { const st = ל.statusOf(s.status);
+    return `<button type="button" class="it" data-sid="${esc(s.id)}"><span class="b"><span class="t" dir="auto">${esc(s.company)}</span><span class="s" dir="auto">${[s.role, dShort(s.date), s.cv ? (ל.cvShort(s.cv) || s.cv.role) : ''].filter(Boolean).map(esc).join(' · ')}</span></span><span class="st ${st.cls}">${esc(st.name)}</span></button>`; }).join('')
+    : `<div class="empty">${all.length ? 'אין הגשות שמתאימות לחיפוש' : 'עוד אין הגשות. ✓ על משרה, או + להגשה ידנית'}</div>`;
+}
+$('sb-q').addEventListener('input', () => { SB.q = $('sb-q').value; renderSubs(); });
+$('sb-chips').onclick = e => { const b = e.target.closest('[data-sb]'); if(b){ SB.status = b.dataset.sb; renderSubs(); } };
+$('sb-hints').onclick = e => { const b = e.target.closest('[data-al]'); if(!b) return; const yes = b.dataset.al === '1';
+  saveNote({id: 'al:' + b.dataset.sid, kind: 'alias', sid: b.dataset.sid, a: b.dataset.a, b: b.dataset.b, no: !yes}); toast(yes ? '✓ אוחד: "כבר הגשת" יזהה את שני השמות' : '✓ נשמר: חברות שונות'); };
+$('sb-list').addEventListener('click', e => { const r = e.target.closest('[data-sid]'); if(r) openSub(r.dataset.sid); });
+onHold($('sb-list'), '[data-sid]', el => {
+  const s = SUBS().find(x => x.id === el.dataset.sid); if(!s) return;
+  sheet(s.company, [...ל.STATUSES.filter(x => x.k !== s.status).map(x => ['● ' + x.name, () => setStatus(s, x.k)]), ['✏️ עריכה', () => openSub(s.id)], s.url && ['🔗 פתיחת הקישור', () => openUrl(s.url)],
+    ['🗑 מחיקה', () => { saveRecs('subs', [Object.assign({}, s, {deleted: true})]); toast('ההגשה נמחקה', {undo: () => saveRecs('subs', [Object.assign({}, s, {deleted: false})])}); }]], '', [s.role, dShort(s.date)].filter(Boolean).join(' · '));
+});
+function setStatus(s, k){
+  const r = Object.assign({}, s, {status: k});
+  if(ל.responded(r) && !s.respAt) r.respAt = today();
+  saveRecs('subs', [r]); toast('✓ ' + ל.statusOf(k).name, {undo: () => saveRecs('subs', [s])});
+}
+var SD = null;
+function cvRoles(){ const s = new Set((CVS?.roles || []).map(r => r.role)); for(const x of live(SUBS())) if(x.cv?.role) s.add(x.cv.role); return [...s]; }
+function openSub(id, preset){
+  const s = id ? SUBS().find(x => x.id === id) : null;
+  SD = s ? Object.assign({}, s) : Object.assign({id: 'sub-' + uid(), company: '', role: '', cv: null, status: 'sent', date: today(), url: '', source: '', notes: '', deleted: false}, preset || {});
+  $('sd-h').textContent = s ? '📋 הגשה' : '➕ הגשה חדשה';
+  $('sd-co').value = SD.company; $('sd-role').value = SD.role; $('sd-date').value = SD.date || ''; $('sd-src').value = SD.source || ''; $('sd-url').value = SD.url || ''; $('sd-notes').value = SD.notes || '';
+  $('sd-cv').innerHTML = '<option value="">לא צוין</option>' + cvRoles().map(r => `<option${SD.cv?.role === r ? ' selected' : ''}>${esc(r)}</option>`).join('');
+  sdOpts(); sdWarn(); $('sd-del').hidden = !s;
+  $('dlg-sub').showModal();
+}
+function sdOpts(){
+  const lg = SD.cv?.lang || '';
+  $('sd-lang').innerHTML = [['he', '🇮🇱 עברית'], ['en', '🇺🇸 English'], ['', 'לא ידוע']].map(([k, n]) => `<button type="button" data-lg="${k}" class="${lg === k ? 'on' : ''}">${n}</button>`).join('');
+  $('sd-status').innerHTML = ל.STATUSES.map(x => `<button type="button" data-ss2="${x.k}" class="${SD.status === x.k ? 'on' : ''}">${esc(x.name)}</button>`).join('');
+}
+function sdWarn(){
+  const co = $('sd-co').value.trim(), w = $('sd-warn');
+  const prev = co ? ל.appliedTo(SUBS().filter(x => x.id !== SD.id), co, ל.aliasesActive(AGENT, NOTES())) : [];
+  w.hidden = !prev.length;
+  w.textContent = prev.length ? `⚠️ כבר הגשת לחברה הזו: ${prev.map(x => `${dShort(x.date)} · ${x.role || ''} · ${x.company}`).join(' | ')}` : '';
+}
+$('sd-co').addEventListener('input', sdWarn);
+$('sd-lang').onclick = e => { const b = e.target.closest('[data-lg]'); if(b){ SD.cv = Object.assign({role: $('sd-cv').value}, SD.cv || {}, {lang: b.dataset.lg}); sdOpts(); } };
+$('sd-status').onclick = e => { const b = e.target.closest('[data-ss2]'); if(b){ SD.status = b.dataset.ss2; sdOpts(); } };
+$('sd-cancel').onclick = () => $('dlg-sub').close();
+$('sd-del').onclick = () => { const s = SUBS().find(x => x.id === SD.id); $('dlg-sub').close(); if(s){ saveRecs('subs', [Object.assign({}, s, {deleted: true})]); toast('ההגשה נמחקה', {undo: () => saveRecs('subs', [Object.assign({}, s, {deleted: false})])}); } };
+$('sd-save').onclick = () => {
+  const co = $('sd-co').value.trim(); if(!co){ $('sd-co').focus(); return toast('צריך שם חברה', {err: true}); }
+  const role = $('sd-cv').value, old = SUBS().find(x => x.id === SD.id);
+  const r = Object.assign({}, SD, {company: co, role: $('sd-role').value.trim(), date: $('sd-date').value || today(), source: $('sd-src').value.trim(), url: $('sd-url').value.trim(), notes: $('sd-notes').value.trim(),
+    cv: role ? {role, lang: SD.cv?.lang || ''} : null, deleted: false});
+  r.domain = ל.domainOf(r.role + ' ' + (role || ''));
+  if(ל.responded(r) && !r.respAt) r.respAt = today();
+  $('dlg-sub').close(); saveRecs('subs', [r]); toast(old ? '✓ נשמר' : '✓ ההגשה נוספה');
+};
+
+/* =====================================================================
+   מקורות
+   ===================================================================== */
+var SR_TAB = 'me';
+const visitedMap = () => Object.fromEntries(ל.notesOf(NOTES(), 'visited').map(n => [n.sid, n.date]));
+function renderSrc(){
+  const vm = visitedMap(), me = SRC.items.filter(s => s.access === 'me'), ag = SRC.items.filter(s => s.access === 'agent');
+  document.querySelectorAll('#sr-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.st === SR_TAB); b.textContent = (b.dataset.st === 'me' ? '👤 צריך לעבור' : '🤖 הסוכן קורא') + ` (${b.dataset.st === 'me' ? me.length : ag.length})`; });
+  const doneToday = me.filter(s => vm[s.id] === today()).length;
+  $('sr-sub').textContent = me.length ? `עברת היום על ${doneToday} מתוך ${me.length}` : '';
+  if(!SRC.items.length){ $('sr-body').innerHTML = `<div class="empty">${tokenOk() ? 'עוד אין מקורות במאגר' : 'המקורות נמצאים במאגר הפרטי. מתחברים בהגדרות ← 🔗 חיבור לסוכן'}</div>`; return; }
+  const run = AGENT.run || JOBS.run, sites = run?.sites || [];
+  if(SR_TAB === 'me'){
+    $('sr-body').innerHTML = `<div class="note">אתרים וקבוצות שהסוכן לא יכול לקרוא. לחיצה פותחת, ✓ מסמן שעברת היום</div>` + ל.sourcesView(SRC.items, vm, 'me', today()).map(g => `<div class="row-h"><b>${g.name}</b><span class="muted">${g.list.length}</span></div>`
+      + g.list.map(s => `<div class="it" data-src="${esc(s.id)}" role="button"><span class="b"><span class="t" dir="auto">${esc(s.name)}</span><span class="s">${s.today ? '✓ עברת היום' : s.visited ? 'עברת ' + esc(ל.dayShort(s.visited)) : 'עוד לא'}${s.area ? ' · ' + esc(s.area) : ''}</span></span><button type="button" class="st${s.today ? ' done' : ''}" data-vis="${esc(s.id)}">${s.today ? '✓ עברתי' : '✓'}</button><span class="st">↗</span></div>`).join('')).join('');
+  } else {
+    $('sr-body').innerHTML = `<div class="note">${run?.at ? `🕔 ריצה אחרונה: ${esc(whenText(run.at))}` : 'הסוכן עוד לא רץ'}</div>` + ל.sourcesView(SRC.items, vm, 'agent', today()).map(g => `<div class="row-h"><b>${g.name}</b><span class="muted">${g.list.length}</span></div>`
+      + g.list.map(s => { const r = sites.find(x => x.name === s.name || x.id === s.id);
+        return `<div class="it" data-src="${esc(s.id)}" role="button"><span class="b"><span class="t" dir="auto">${esc(s.name)}</span><span class="s">${r ? (r.ok ? `✓ ${r.n ?? 0} משרות` : '✗ ' + esc(r.err || 'נכשל')) : 'עוד לא נבדק'}</span></span><span class="st${r && !r.ok ? ' r' : ''}">↗</span></div>`; }).join('')).join('');
+  }
+}
+$('sr-tabs').onclick = e => { const b = e.target.closest('[data-st]'); if(b){ SR_TAB = b.dataset.st; renderSrc(); } };
+$('sr-body').addEventListener('click', e => {
+  const v = e.target.closest('[data-vis]');
+  if(v){ const id = v.dataset.vis, cur = visitedMap()[id];
+    if(cur === today()) saveNote({id: 'v:' + id, kind: 'visited', sid: id, date: '', deleted: true});
+    else saveNote({id: 'v:' + id, kind: 'visited', sid: id, date: today()});
+    return; }
+  const r = e.target.closest('[data-src]'); if(!r) return;
+  const s = SRC.items.find(x => x.id === r.dataset.src); if(s?.url) openUrl(s.url); else toast('אין קישור למקור הזה');
+});
+
+/* =====================================================================
+   קו"ח: תפקיד ← עברית / English, מהמאגר הפרטי cv. הערה לסוכן לכל גרסה, והערה כללית
+   ===================================================================== */
+const CV_OPEN = new Set();
+let cvBusy = false, cvTry = 0;
+function renderCv(){
+  const roles = CVS?.roles || [];
+  $('cv-sub').textContent = roles.length ? `${roles.length} גרסאות · עברית ואנגלית` : '';
+  if(!roles.length){ $('cv-body').innerHTML = `<div class="empty">${!tokenOk() ? 'הקבצים במאגר הפרטי cv. מתחברים בהגדרות ← 🔗 חיבור לסוכן' : cvBusy ? 'טוען…' : 'לא נטען. 🔄 לרענון'}</div>`; }
+  else $('cv-body').innerHTML = roles.map(r => { const open = CV_OPEN.has(r.role), n = noteGet('cv:' + r.role), tips = AGENT.cvTips.filter(t => t.role === r.role), dt = CVS.dates?.[r.role];
+    return `<div class="cvcat"${open ? ' style="outline:2px solid var(--accent)"' : ''}><button type="button" class="hd" data-cvr="${esc(r.role)}"><span class="ic">${r.ic}</span><span style="flex:1"><b dir="ltr" style="text-align:right">${esc(r.role)}</b><small>${dt ? 'עודכן ' + esc(dShort(dt.slice(0, 10))) : ''}${n?.text ? ' · 📝 יש הערה' : ''}${tips.length ? ` · 💡 ${tips.length}` : ''}</small></span><span>${open ? '⌄' : '‹'}</span></button>
+      ${open ? `<div class="lng">${[['he', '🇮🇱 עברית'], ['en', '🇺🇸 English']].map(([lg, nm]) => r[lg] ? `<div>${nm}<div class="btns"><button class="btn" type="button" data-cvo="${esc(r.role)}" data-lg="${lg}">פתיחה</button><button class="btn" type="button" data-cvs="${esc(r.role)}" data-lg="${lg}">שליחה</button></div></div>` : `<div class="muted">${nm}<br><small>אין קובץ</small></div>`).join('')}</div>
+        <div class="field"><label for="cvn-${esc(r.role)}">📝 הערה לסוכן על הגרסה הזו</label><textarea rows="2" data-cvn="${esc(r.role)}" id="cvn-${esc(r.role)}" placeholder="למשל: להבליט יותר את האפיון">${esc(n?.text || '')}</textarea></div>
+        ${tips.map(t => `<div class="note">💡 הסוכן מציע: ${esc(t.text)}</div>`).join('')}` : ''}</div>`; }).join('')
+    + '<div class="note">ההצעות של הסוכן לא משנות קבצים. שינוי בקו״ח רק בצ׳אט: טלי ← אישור שלך ← סנכרון</div>';
+  const g = noteGet('cv:*');
+  if(document.activeElement !== $('cv-gen')) $('cv-gen').value = g?.text || '';
+  $('cv-gen-st').textContent = g?.text ? '✓ ' + whenText(g.updatedAt) : '';
+  if(tokenOk() && !cvBusy && Date.now() - cvTry > 60e3 && (!CVS || Date.now() - Date.parse(CVS.at || 0) > 6 * 3600e3)) cvLoad();   // ניסיון אוטומטי לכל היותר פעם בדקה
+}
+$('cv-body').addEventListener('click', e => {
+  const h = e.target.closest('[data-cvr]'); if(h){ const r = h.dataset.cvr; CV_OPEN.has(r) ? CV_OPEN.delete(r) : CV_OPEN.add(r); renderCv(); return; }
+  const o = e.target.closest('[data-cvo],[data-cvs]'); if(o) cvFile(o.dataset.cvo || o.dataset.cvs, o.dataset.lg, o.dataset.cvs ? 'share' : 'open');
+});
+$('cv-body').addEventListener('change', e => { const t = e.target.closest('[data-cvn]'); if(t){ saveNote({id: 'cv:' + t.dataset.cvn, kind: 'cvnote', role: t.dataset.cvn, text: t.value.trim()}); toast('✓ הסוכן יקרא בריצה הבאה'); } });
+$('cv-gen').addEventListener('change', () => { saveNote({id: 'cv:*', kind: 'cvnote', role: '*', text: $('cv-gen').value.trim()}); toast('✓ הסוכן יקרא בריצה הבאה'); });
+$('cv-reload').onclick = () => cvLoad(true);
+async function cvLoad(manual){
+  if(!tokenOk()){ if(manual) toast('קודם מתחברים (הגדרות ← 🔗 חיבור לסוכן)', {err: true}); return; }
+  if(cvBusy) return; cvBusy = true; cvTry = Date.now(); if(screen === 'cv') renderCv();
+  try{
+    const r = await gh('GET', `https://api.github.com/repos/${ל.CV_REPO.owner}/${ל.CV_REPO.name}/git/trees/${ל.CV_REPO.branch}?recursive=1`);
+    if(r.status === 401 || r.status === 403 || r.status === 404) throw new Error('אין לאסימון גישה למאגר cv (צריך הרשאת קריאה)');
+    if(r.status !== 200) throw new Error('שגיאה ' + r.status);
+    const roles = ל.cvList((r.data?.tree || []).filter(x => x.type === 'blob'));
+    const dates = Object.assign({}, CVS?.dates);
+    await Promise.all(roles.map(async x => { try{ const c = await gh('GET', `https://api.github.com/repos/${ל.CV_REPO.owner}/${ל.CV_REPO.name}/commits?per_page=1&path=${encodeURIComponent(ל.CV_ROOT + '/' + x.role)}`);
+      const at = c.data?.[0]?.commit?.committer?.date; if(at) dates[x.role] = at; }catch(e){} }));
+    CVS = {at: nowIso(), roles, dates}; store(PFX + 'קוח', JSON.stringify(CVS));
+    if(manual) toast('✓ ' + roles.length + ' גרסאות');
+  }catch(e){ if(manual) toast(e.message || String(e), {err: true}); }
+  finally{ cvBusy = false; if(screen === 'cv') renderCv(); }
+}
+async function cvFile(role, lg, mode){
+  const r = (CVS?.roles || []).find(x => x.role === role)?.[lg]; if(!r) return;
+  toast('מוריד…', {ms: 20000});
+  try{
+    const f = await gh('GET', ל.repoUrl(r.path, ל.CV_REPO) + '?ref=' + ל.CV_REPO.branch);
+    if(f.status !== 200 || !f.data?.content) throw new Error('ההורדה נכשלה (' + f.status + ')');
+    const b64 = String(f.data.content).replace(/\s/g, ''), name = r.name, path = `קוח/${role}/${name}`;
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    if(NATIVE){ await NPhone.writeFile({path, b64}); if(mode === 'share') await NPhone.shareFile({path, name, mime: 'application/pdf'}); else await NPhone.openFile({path, name, mime: 'application/pdf'}); return; }
+    const bin = atob(b64), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const blob = new Blob([u8], {type: 'application/pdf'}), file = new File([blob], name, {type: 'application/pdf'});
+    if(mode === 'share' && navigator.canShare?.({files: [file]})) return navigator.share({files: [file], title: name});
+    window.open(URL.createObjectURL(blob), '_blank');
+  }catch(e){ toast(e.message || String(e), {err: true}); }
+}
+
+/* =====================================================================
+   הסוכן: ▶ הרץ עכשיו, שאלות, מה למדתי, פידבק, הצעות לקו"ח
+   ===================================================================== */
+var RUN = storeJson(PFX + 'ריצה', {});
+function renderAgent(){
+  const run = AGENT.run || JOBS.run, qs = ל.openQuestions(AGENT, NOTES()), lr = ל.learnedView(AGENT, NOTES()), fb = ל.notesOf(NOTES(), 'feedback').sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  const running = RUN.status && RUN.status !== 'completed';
+  $('ag-sub').textContent = running ? '🔄 רץ עכשיו' : run?.at ? 'ריצה אחרונה ' + whenText(run.at) : 'ריצה קבועה כל בוקר ב-05:00';
+  $('ag-run').disabled = running; $('ag-run').textContent = running ? '🔄 רץ…' : '▶ הרץ עכשיו';
+  const sites = run?.sites || [], failed = sites.filter(s => !s.ok).length;
+  $('ag-body').innerHTML = `<div class="flag">🕔 ${run?.at ? `ריצה אחרונה: ${esc(whenText(run.at))} · ${sites.length} אתרים · ${run.found ?? 0} משרות${failed ? ` · ${failed} נכשלו` : ''}` : 'הסוכן עוד לא רץ'}${run?.text ? `<div class="note" style="margin-bottom:0">${esc(run.text)}</div>` : ''}${running ? `<div class="note" style="margin-bottom:0">🔄 ריצה יזומה התחילה ${esc(whenText(RUN.at))}. לוקח בערך 10–20 דקות</div>` : RUN.conclusion && RUN.conclusion !== 'success' ? `<div class="note" style="margin-bottom:0">⚠️ הריצה היזומה האחרונה ${RUN.conclusion === 'failure' ? 'נכשלה' : 'לא הסתיימה'} (${esc(whenText(RUN.at))})</div>` : ''}</div>
+    <div class="card"><h2><span>❓</span><span>שאלות ממני</span><span class="side">${qs.length || ''}</span></h2>${qs.length ? qs.map(q => `<div class="qa">${esc(q.q)}<div class="ans">${q.opts.map(o => `<button type="button" data-qa="${esc(q.id)}" data-a="${esc(o)}">${esc(o)}</button>`).join('')}<button type="button" data-qa="${esc(q.id)}" data-a="">✏️ תשובה</button></div></div>`).join('') : '<div class="note">אין שאלות פתוחות</div>'}</div>
+    <div class="card"><h2><span>💡</span><span>מה למדתי</span></h2>${lr.length ? lr.map(x => `<div class="lrn"><span>${esc(x.text)}</span><button type="button" data-fg="${esc(x.id)}" aria-label="לשכוח">🗑</button></div>`).join('') : '<div class="note">עוד לא. הסוכן לומד ממה שמסמנים ✕ ו-✓ ומהתשובות</div>'}</div>
+    <div class="card"><h2><span>✉️</span><span>פידבק לסוכן</span></h2><textarea id="ag-fb" rows="3" placeholder="מה לשנות בחיפוש? למשל: רק מרכז, בלי משמרות, יותר BA"></textarea>
+      <div class="btns"><button class="btn primary" type="button" id="ag-send">📨 שליחה</button></div>
+      ${fb.slice(0, 8).map(n => `<div class="lrn"><span><small class="muted">${esc(whenText(n.at))}</small><br>${esc(n.text)}</span><button type="button" data-fbd="${esc(n.id)}" aria-label="מחיקה">🗑</button></div>`).join('')}</div>
+    ${AGENT.cvTips.length ? `<div class="card"><h2><span>📄</span><span>הצעות לקו״ח</span></h2>${AGENT.cvTips.map(t => `<div class="lrn"><span><b dir="ltr">${esc(t.role)}</b>: ${esc(t.text)}</span></div>`).join('')}<div class="note">הצעות בלבד. שינוי בקובץ רק אחרי אישור שלך בצ׳אט</div></div>` : ''}
+    ${AGENT.runs.length ? `<div class="card"><h2><span>🕘</span><span>ריצות אחרונות</span></h2>${AGENT.runs.slice(-6).reverse().map(r => `<div class="lrn"><span>${esc(whenText(r.at))} · ${r.found ?? 0} משרות${r.text ? ' · ' + esc(r.text) : ''}</span></div>`).join('')}</div>` : ''}`;
+  if(running && Date.now() - (RUN.checked || 0) > 30e3) runCheck();
+}
+$('ag-body').addEventListener('click', async e => {
+  const q = e.target.closest('[data-qa]');
+  if(q){ let a = q.dataset.a; const qq = AGENT.questions.find(x => x.id === q.dataset.qa);
+    if(!a){ const r = await ask(qq?.q || 'תשובה', [{label: 'התשובה שלי', req: true}], {ok: 'שליחה'}); if(!r) return; a = r[0]; }
+    saveNote({id: 'ans:' + q.dataset.qa, kind: 'answer', qid: q.dataset.qa, q: qq?.q || '', a}); toast('✓ הסוכן יקבל בריצה הבאה'); return; }
+  const f = e.target.closest('[data-fg]');
+  if(f){ const x = AGENT.learned.find(y => y.id === f.dataset.fg); saveNote({id: 'fg:' + f.dataset.fg, kind: 'forget', lid: f.dataset.fg, text: x?.text || ''});
+    toast('🗑 הסוכן ישכח את זה', {undo: () => saveNote({id: 'fg:' + f.dataset.fg, kind: 'forget', lid: f.dataset.fg, deleted: true})}); return; }
+  const d = e.target.closest('[data-fbd]'); if(d){ const n = noteGet(d.dataset.fbd); if(n){ saveRecs('notes', [Object.assign({}, n, {deleted: true})]); toast('נמחק', {undo: () => saveRecs('notes', [Object.assign({}, n, {deleted: false})])}); } return; }
+  if(e.target.closest('#ag-send')){ const t = $('ag-fb').value.trim(); if(!t) return toast('כותבים משהו קודם', {err: true}); saveNote({id: 'fb:' + uid(), kind: 'feedback', text: t}); toast('📨 נשלח. הסוכן קורא בריצה הבאה'); }
+});
+const ACT_URL = p => `https://api.github.com/repos/${ל.REPO.owner}/${ל.REPO.name}/actions/${p}`;
+$('ag-run').onclick = async () => {
+  if(!tokenOk()) return toast('קודם מתחברים (הגדרות ← 🔗 חיבור לסוכן)', {err: true});
+  if(!await sure('להריץ את הסוכן עכשיו?', '▶ הרצה', {danger: false, note: 'הוא עובר על האתרים, קורא את מה שסימנת ואת הפידבק, ומעדכן את המשרות. בערך 10–20 דקות'})) return;
+  try{
+    await syncNow();
+    const r = await gh('POST', ACT_URL('workflows/agent.yml/dispatches'), {ref: ל.REPO.branch});
+    if(r.status === 404) throw new Error('אין עדיין תהליך הרצה במאגר, או שלאסימון אין הרשאת Actions');
+    if(r.status === 401 || r.status === 403) throw new Error('לאסימון אין הרשאת Actions (קריאה וכתיבה) על avoda-data');
+    if(r.status !== 204 && r.status !== 200) throw new Error('ההרצה לא התחילה (' + r.status + ')');
+    RUN = {at: nowIso(), status: 'queued'}; store(PFX + 'ריצה', JSON.stringify(RUN)); toast('▶ הסוכן התחיל. אפשר לסגור את האפליקציה'); renderAll();
+  }catch(e){ toast(e.message || String(e), {err: true, ms: 7000}); }
+};
+async function runCheck(){
+  if(!tokenOk() || !RUN.at) return;
+  RUN.checked = Date.now();
+  try{
+    const r = await gh('GET', ACT_URL('runs?per_page=1&event=workflow_dispatch'));
+    const x = r.data?.workflow_runs?.[0];
+    if(x && Date.parse(x.created_at) >= Date.parse(RUN.at) - 120e3){ const was = RUN.status; RUN = Object.assign({}, RUN, {status: x.status, conclusion: x.conclusion, checked: Date.now()});
+      if(was !== 'completed' && x.status === 'completed'){ await syncNow(); if(x.conclusion === 'success') toast('🤖 הסוכן סיים'); } }
+    else if(Date.now() - Date.parse(RUN.at) > 3600e3) RUN.status = 'completed';
+  }catch(e){}
+  store(PFX + 'ריצה', JSON.stringify(RUN)); if(screen === 'agent') renderAgent();
+}
+setInterval(() => { if(!document.hidden && RUN.status && RUN.status !== 'completed') runCheck(); }, 60e3);
+
+/* =====================================================================
+   סטטיסטיקה: שלב ההגשה (ברירת מחדל) ושלב מתקדם
+   ===================================================================== */
+var SS = {tab: 'stage', by: 'domain', abyKey: 'cv'};
+const STAGE_COLORS = {apply: ['#15803D', 'הוגש'], no: ['#C2410C', 'הוסר'], skip: ['#94A3B8', 'דולג'], save: ['#2563EB', 'נשמר'], ignored: ['#D1D5DB', 'התעלמות']};
+function renderStats(){
+  document.querySelectorAll('#ss-tabs button').forEach(b => b.classList.toggle('on', b.dataset.ss === SS.tab));
+  if(SS.tab === 'stage'){
+    const S = ל.stageStats(JOBS.items, DECS(), SS.by, Date.now(), +pref('ignoreDays'));
+    $('ss-sub').textContent = `מכל ${S.tot.found} המשרות שהסוכן מצא`;
+    $('ss-body').innerHTML = `<div class="kpis"><div class="kpi"><b>${S.tot.found}</b><span>נמצאו</span></div><div class="kpi"><b>${S.tot.apply}</b><span>הוגשו</span></div><div class="kpi"><b>${S.tot.no}</b><span>הוסרו</span></div></div>
+      <div class="chips">${Object.entries(ל.STAT_BY).map(([k, x]) => `<button type="button" data-by="${k}" class="${SS.by === k ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
+      <div class="card"><h2>לפי ${esc(ל.STAT_BY[SS.by].name)}</h2><div class="leg">${Object.values(STAGE_COLORS).map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
+      ${S.rows.length ? S.rows.map(r => `<div class="sr"><span dir="auto">${esc(r.label)}</span><div class="stk">${ל.STAGE_KEYS.map(k => r[k] ? `<i style="width:${(r[k] / r.n * 100).toFixed(1)}%;background:${STAGE_COLORS[k][0]}" title="${STAGE_COLORS[k][1]} ${r[k]}"></i>` : '').join('')}</div><span>${r.n}</span></div>`).join('') : '<div class="note">עוד אין החלטות. ✓ ✕ 🔖 ⏭ על משרות, וכאן יופיע מה עובד</div>'}
+      <div class="note">התעלמות = משרה שלא נגעת בה ${pref('ignoreDays')} יום${S.tot.new ? ` · ${S.tot.new} חדשות עוד לא נספרות` : ''}</div></div>`;
+  } else {
+    const A = ל.advStats(SUBS(), SS.abyKey);
+    $('ss-sub').textContent = `מכל ${A.tot.n} ההגשות`;
+    $('ss-body').innerHTML = `<div class="kpis"><div class="kpi"><b>${A.tot.resp}</b><span>תגובות</span></div><div class="kpi"><b>${A.tot.interview}</b><span>ראיונות</span></div><div class="kpi"><b>${A.tot.days ?? '–'}</b><span>ימים לתגובה</span></div></div>
+      <div class="chips">${Object.entries(ל.ADV_BY).map(([k, x]) => `<button type="button" data-aby="${k}" class="${SS.abyKey === k ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
+      <div class="card"><h2>תגובה לפי ${esc(ל.ADV_BY[SS.abyKey].name)}</h2>${A.rows.length ? A.rows.map(r => `<div class="sr"><span dir="auto">${esc(r.label)}</span><div class="hb"><i style="width:${r.n ? (r.resp / r.n * 100).toFixed(1) : 0}%"></i></div><span>${r.resp}/${r.n}</span></div>`).join('') : '<div class="note">עוד אין הגשות</div>'}
+      <div class="note">תגובה = ראיון, נדחה או התקבל${A.tot.offer ? ` · 🎉 ${A.tot.offer} הצעות` : ''}${A.tot.rejected ? ` · ${A.tot.rejected} נדחו` : ''}</div></div>`;
+  }
+}
+$('ss-tabs').onclick = e => { const b = e.target.closest('[data-ss]'); if(b){ SS.tab = b.dataset.ss; renderStats(); } };
+$('ss-body').addEventListener('click', e => { const b = e.target.closest('[data-by]'); if(b){ SS.by = b.dataset.by; renderStats(); } const a = e.target.closest('[data-aby]'); if(a){ SS.abyKey = a.dataset.aby; renderStats(); } });
+
+/* =====================================================================
+   סנכרון עם המאגר הפרטי avoda-data (GitHub). האסימון רק בטלפון: לא במראה, לא בגיבוי
+   ===================================================================== */
+let SYNC = storeJson(SYNC_KEY, {}), syncBusy = false, syncT = null, SYNC_ERR = '';
+const tokenOk = () => !!store(TOK_KEY);
+async function gh(method, path, body){
+  const tok = store(TOK_KEY); if(!tok) throw new Error('אין אסימון');
+  const url = /^https:/.test(path) ? path : ל.repoUrl(path) + (method === 'GET' ? '?ref=' + ל.REPO.branch + '&t=' + Date.now() : '');
+  const headers = {Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28'};
+  const H = NATIVE ? window.Capacitor?.Plugins?.CapacitorHttp : null;
+  if(H){ const r = await H.request({url, method, headers, data: body}); let d = r.data; if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){} } return {status: r.status, data: d}; }
+  const r = await fetch(url, {method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  return {status: r.status, data: await r.json().catch(() => null)};
+}
+async function ghGet(path){
+  const r = await gh('GET', path);
+  if(r.status === 404) return null;
+  if(r.status === 401 || r.status === 403) throw Object.assign(new Error('האסימון לא תקין, פג או בלי הרשאה למאגר avoda-data'), {auth: true});
+  if(r.status !== 200 || !r.data) throw new Error('שגיאה ' + r.status);
+  return {text: ל.b64decode(r.data.content), sha: r.data.sha};
+}
+async function ghPut(path, text, sha, msg){
+  const r = await gh('PUT', path, {message: msg, content: ל.b64encode(text), sha: sha || undefined, branch: ל.REPO.branch});
+  if(r.status === 409 || r.status === 422) throw Object.assign(new Error('התנגשות'), {conflict: true});
+  if(r.status !== 200 && r.status !== 201) throw new Error('שמירה נכשלה: ' + r.status);
+  return r.data?.content?.sha;
+}
+/** מה שהסוכן כותב: [מפתח, קובץ במאגר, ניקוי, שמירה] */
+const AGENT_FILES = [
+  ['jobsSha', 'משרות.json', ל.jobsClean, (c, t) => { JOBS = c; store(PFX + 'משרות', t); }],
+  ['agentSha', 'סוכן.json', ל.agentClean, (c, t) => { AGENT = c; store(PFX + 'סוכן', t); }],
+  ['srcSha', 'מקורות.json', ל.sourcesClean, (c, t) => { SRC = c; store(PFX + 'מקורות', t); }],
+];
+const PHONE_FILES = [['subs', 'הגשות מהטלפון'], ['decs', 'החלטות על משרות מהטלפון'], ['notes', 'תשובות ופידבק מהטלפון']];
+function syncSoon(){ clearTimeout(syncT); if(tokenOk()) syncT = setTimeout(() => syncNow(), 4000); }
+async function syncNow(manual){
+  if(!tokenOk()){ if(manual) toast('קודם מדביקים אסימון (הגדרות ← 🔗 חיבור לסוכן)', {err: true}); return; }
+  if(syncBusy) return; syncBusy = true;
+  try{
+    for(const [k, path, clean, set] of AGENT_FILES){
+      const f = await ghGet(path); if(!f || f.sha === SYNC[k]) continue;
+      let raw = null; try{ raw = JSON.parse(f.text); }catch(e){}
+      const c = clean(raw); if(c){ set(c, f.text); SYNC[k] = f.sha; }
+    }
+    for(const [name, msg] of PHONE_FILES){
+      for(let tries = 0; tries < 3; tries++){
+        try{
+          const F = FILES[name], f = await ghGet(F.path); let remote = null; try{ remote = f ? JSON.parse(f.text) : null; }catch(e){}
+          const merged = ל.mergeById(D.file[name].items, remote && remote.items), key = x => JSON.stringify(ל.fileOut(x, 0).items);
+          if(key(merged) !== key(D.file[name].items)){ D.file[name] = {v: 1, items: merged}; persist(name); }
+          if(!remote || key(merged) !== key(remote.items || [])) await ghPut(F.path, JSON.stringify(ל.fileOut(merged), null, 1), f?.sha, msg);
+          break;
+        }catch(e){ if(!e.conflict || tries === 2) throw e; }
+      }
+    }
+    SYNC.at = nowIso(); SYNC_ERR = ''; store(SYNC_KEY, JSON.stringify(SYNC));
+    if(manual) toast('✓ מסונכרן עם הסוכן');
+    renderAll(); nativeSchedule();
+  }catch(e){
+    SYNC_ERR = e.message || String(e);
+    if(manual || e.auth) toast((e.auth ? '🔑 ' : '') + (navigator.onLine === false ? 'אין רשת. יסתנכרן כשיחזור החיבור' : SYNC_ERR), {err: true, ms: 6000});
+    renderAll();
+  }finally{ syncBusy = false; }
+}
+function syncAuto(){ if(tokenOk() && Date.now() - Date.parse(SYNC.at || 0) > 60e3) syncNow(); }
+function renderPfCoach(){
+  $('pf-coach').innerHTML = `<div class="note" style="margin-top:0">המשרות, ההגשות והמקורות נמצאים במאגר פרטי (${esc(ל.REPO.name)}). כל בוקר ב-05:00 הסוכן (Claude) עובר על האתרים, קורא את מה שסימנת, את התשובות ואת הפידבק, וכותב משרות חדשות.</div>
+    <div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">${tokenOk() ? '🟢' : '⚪'}</span><span class="b"><span class="t">${tokenOk() ? 'מחובר' : 'לא מחובר'}</span><span class="s">${esc(SYNC_ERR ? '⚠️ ' + SYNC_ERR : SYNC.at ? 'סנכרון אחרון: ' + whenText(SYNC.at) : 'עוד לא סונכרן')}</span></span></div>
+    <div class="field"><label for="co-tok">אסימון גישה (נשמר רק בטלפון, לא בגיבוי)</label><input id="co-tok" type="password" autocomplete="off" placeholder="${tokenOk() ? '•••••••• (מחובר)' : 'github_pat_…'}"></div>
+    <div class="btns"><button class="btn primary" type="button" data-co="save">🔗 חיבור</button><button class="btn" type="button" data-co="sync"${tokenOk() ? '' : ' disabled'}>🔄 סנכרון עכשיו</button>${tokenOk() ? '<button class="btn del" type="button" data-co="out">ניתוק</button>' : ''}</div>
+    <div class="note">אסימון אחד (Fine-grained) עם הרשאות: ${esc(ל.REPO.name)}: Contents קריאה וכתיבה + Actions קריאה וכתיבה (ל-▶ הרץ עכשיו). ${esc(ל.CV_REPO.name)}: Contents קריאה (לקו״ח).</div>`;
+}
+$('pf-coach').addEventListener('click', async e => {
+  const b = e.target.closest('[data-co]'); if(!b) return;
+  const k = b.dataset.co;
+  if(k === 'save'){ const t = $('co-tok').value.trim(); if(!t) return toast('מדביקים את האסימון בשדה', {err: true}); store(TOK_KEY, t); SYNC = {}; store(SYNC_KEY, '{}'); await syncNow(true); cvLoad(); renderPrefs(); }
+  if(k === 'sync') syncNow(true);
+  if(k === 'out' && await sure('לנתק? כל מה שבטלפון נשאר', 'ניתוק')){ store(TOK_KEY, null); SYNC_ERR = ''; renderPrefs(); }
+});
+
+/* ---------- ערכת צבעים וגודל תצוגה (מהתבנית) ---------- */
+const accentNow = () => D.config.accent || '#14532D';
+const FS_ZOOM = {xs: .84, s: .92, m: 1, l: 1.1, xl: 1.22};
+const FS_NAMES = [['auto', 'לפי הטלפון'], ['xs', 'קטן מאוד'], ['s', 'קטן'], ['m', 'רגיל'], ['l', 'גדול'], ['xl', 'גדול מאוד']];
+const fsNow = () => store(PFX + 'גודל') || 'auto';
+function autoZoom(){
+  let tf = 1;
+  try{ const t = document.createElement('span'); t.style.cssText = 'position:absolute;visibility:hidden;font-size:20px;line-height:1;white-space:nowrap'; t.textContent = 'אבג';
+    document.body.appendChild(t); tf = (t.getBoundingClientRect().height || 20) / 20; t.remove(); }catch(e){}
+  const z = Math.min(1, (innerWidth || 380) / 380) / Math.max(1, tf);
+  return Math.round(Math.max(.75, Math.min(1, z)) * 100) / 100;
+}
+addEventListener('resize', () => { if(fsNow() === 'auto') document.documentElement.style.setProperty('--z', String(autoZoom())); });
+function applyTheme(){
+  document.documentElement.dataset.theme = D.config.theme || 'system';
+  const fs = fsNow(); document.documentElement.dataset.fs = fs;
+  document.documentElement.style.setProperty('--z', String(fs === 'auto' ? autoZoom() : FS_ZOOM[fs] || 1));
+  document.documentElement.style.setProperty('--accent', accentNow());
+}
+
+/* ---------- ניווט בין המסכים ---------- */
+var screen = 'jobs';
+const SCREENS = ['jobs', 'subs', 'src', 'cv', 'agent', 'stats', 'prefs'];
+const HOME_SCR = 'jobs';
+function show(s){
+  if(!SCREENS.includes(s)) s = HOME_SCR;
+  if(s === 'prefs' && screen !== 'prefs') pfPage = null;
+  screen = s;
+  for(const x of SCREENS) $('scr-' + x).hidden = x !== s;
+  $('fab').hidden = !['jobs', 'subs'].includes(s);
+  $('fab').setAttribute('aria-label', {jobs: 'הוספה', subs: 'הגשה חדשה'}[s] || '');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.scr === s));
+  renderAll(); scrollTo(0, 0);
+}
+function renderAll(){
+  applyNav(); updBadge(); navBadges();
+  try{
+    if(screen === 'jobs') renderJobs();
+    else if(screen === 'subs') renderSubs();
+    else if(screen === 'src') renderSrc();
+    else if(screen === 'cv') renderCv();
+    else if(screen === 'agent') renderAgent();
+    else if(screen === 'stats') renderStats();
+    else if(screen === 'prefs') renderPrefs();
+    if($('dlg-deck').open) renderDeck();
+  }catch(e){ console.error(e); toast('שגיאה בתצוגה: ' + (e.message || e), {err: true}); }
+}
+/** מספר אדום על הלשונית: משרות שמחכות, שאלות מהסוכן */
+function navBadges(){
+  const n = {jobs: ל.deckView(JOBS.items, DECS(), {domain: 'all'}).length, agent: ל.openQuestions(AGENT, NOTES()).length};
+  for(const [k, v] of Object.entries(n)){
+    const b = document.querySelector(`#nav button[data-scr="${k}"]`); if(!b) continue;
+    let i = b.querySelector('.nb'); if(!v){ if(i) i.remove(); continue; }
+    if(!i){ i = document.createElement('span'); i.className = 'nb'; b.appendChild(i); }
+    i.textContent = v > 99 ? '99+' : v;
+  }
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button[data-scr]'); if(b) show(b.dataset.scr); });
+$('fab').onclick = () => {
+  if(screen === 'subs') return openSub(null);
+  sheet('➕ הוספה', [['📋 הגשה ידנית (לא מהאפליקציה)', () => openSub(null)], ['⏱ טיימר', () => newTimer()]]);
+};
+// חצות: היום מתחלף גם כשהאפליקציה פתוחה
+var DAY_NOW = today();
+setInterval(() => { if(document.hidden) return; if(today() !== DAY_NOW){ DAY_NOW = today(); renderAll(); nativeSchedule(); } }, 30000);
+
+/* ---------- סדר הלשוניות (בהגדרות ← תצוגה ולשוניות). משרות והגדרות תמיד מוצגות ---------- */
+const NAV_FIXED = ['jobs', 'prefs'];
+function navButtons(){ return [...document.querySelectorAll('#nav button[data-scr]')]; }
+function applyNav(){
+  const key = JSON.stringify([D.config.navOrder || [], D.config.navHidden || []]);
+  if(key === applyNav.k) return;
+  applyNav.k = key;
+  const nav = $('nav'), btns = navButtons(), order = D.config.navOrder || [], hidden = new Set(D.config.navHidden || []);
+  const idx = id => { const i = order.indexOf(id); return i < 0 ? 500 + btns.findIndex(b => b.dataset.scr === id) : i; };
+  btns.sort((a, b) => idx(a.dataset.scr) - idx(b.dataset.scr)).forEach(b => { b.hidden = hidden.has(b.dataset.scr) && !NAV_FIXED.includes(b.dataset.scr); nav.appendChild(b); });
+}
+const navName = b => [...b.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim();
+
+/* ---------- עדכון מתוך האפליקציה (מהתבנית) ---------- */
+const APP_BUILD = +window.APP_BUILD || 0, LIVE_SW = 'https://nadavbenmenan.github.io/avoda/sw.js';
+let updLive = +store(PFX + 'עדכון-באתר') || 0;
+const updAvail = () => !!(LOCAL && APP_BUILD && updLive > APP_BUILD);
+function updBadge(){ document.querySelectorAll('[data-gear]').forEach(b => b.classList.toggle('upd', updAvail())); }
+async function liveBuild(){
+  const u = LIVE_SW + '?t=' + Date.now(), H = window.Capacitor?.Plugins?.CapacitorHttp;
+  const t = H ? (await H.get({url: u, responseType: 'text'})).data : await (await fetch(u, {cache: 'no-store'})).text();
+  const m = String(t).match(/'avoda-v(\d+)'/); if(!m) throw new Error('no ver');
+  return +m[1];
+}
+async function checkUpdate(manual){
+  if(!LOCAL || !APP_BUILD) return;
+  if(!manual && Date.now() - (+store(PFX + 'עדכון-נבדק') || 0) < 6e4){ updBadge(); if(updAvail()) updOffer(); return; }
+  try{ updLive = await liveBuild(); store(PFX + 'עדכון-נבדק', String(Date.now())); store(PFX + 'עדכון-באתר', String(updLive)); }
+  catch(e){ if(manual) toast('אין חיבור. לנסות שוב אחר כך', {err: true}); return; }
+  updBadge();
+  if(screen === 'prefs') renderPrefs();
+  if(updAvail()) updOffer(manual); else if(manual) toast('✓ זו הגרסה הכי חדשה');
+}
+async function updOffer(manual){
+  if(!manual && store(PFX + 'עדכון-לא') === String(updLive)) return;
+  if(document.querySelector('dialog[open]') && !manual) return;
+  if(await sure(`יש גרסה חדשה של ${APP_NAME}. לעדכן עכשיו? כל הנתונים נשמרים`, '⬇️ עדכון', {no: 'אחר כך'})) doUpdate();
+  else { store(PFX + 'עדכון-לא', String(updLive)); toast('אפשר לעדכן מתי שרוצים: הגדרות ← גרסאות ← עדכון גרסה', {ms: 5000}); }
+}
+async function doUpdate(){
+  const u = APK_URL + '&b=' + (updLive || Date.now());
+  if(!NATIVE){ window.open(u, '_blank'); return; }
+  toast('מוריד את העדכון…', {ms: 90000});
+  try{
+    const r = await NPhone.installApk({url: u});
+    if(r?.needPermission){ toast('צריך לאשר פעם אחת "התקנת אפליקציות" ל' + APP_NAME + ', לחזור וללחוץ שוב על עדכון', {ms: 9000}); return; }
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+  }catch(e){ toast('ההורדה בתוך האפליקציה לא הצליחה. פותח בדפדפן', {err: true}); NPhone.openUrl({url: u}).catch(() => { location.href = u; }); }
+}
+
+/* ---------- גיבוי ושחזור (מהתבנית). האסימון למאגר לא נכנס לגיבוי ---------- */
+async function backupNow(manual){
+  if(!LOCAL) return;
+  try{
+    const r = await NPhone.backup({text: mirrorText(), file: `גיבוי-${today()}.json`});
+    store(PFX + 'גיבוי', nowIso());
+    if(manual === 'ui') toast('✓ גובה ' + (r.where || ''));
+  }catch(e){ if(manual) toast('הגיבוי נכשל: ' + (e.message || e), {err: true}); }
+}
+function backupDaily(){ const b = store(PFX + 'גיבוי'); if(LOCAL && (!b || b.slice(0, 10) !== new Date().toISOString().slice(0, 10))) backupNow(); }
+async function shareBackup(){ await backupNow(); try{ await NPhone.shareBackup({file: `גיבוי-חיפוש-עבודה-${today()}.json`}); }catch(e){ toast(e.message || String(e), {err: true}); } }
+function restoreBackup(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+  inp.onchange = async () => {
+    try{
+      const m = JSON.parse(await inp.files[0].text());
+      if(!m || m.app !== APP_ID || !m.data) return toast('זה לא קובץ גיבוי של חיפוש עבודה', {err: true});
+      if(!await sure(`לשחזר את הגיבוי מ-${String(m.at || '').slice(0, 10)}?`, 'שחזור', {note: 'מה שבטלפון עכשיו יוחלף במה שבגיבוי', danger: true})) return;
+      const keep = store(PFX + 'גיבוי'), tok = store(PFX + 'אסימון');
+      localStorage.clear(); for(const [k, v] of Object.entries(m.data)) localStorage.setItem(k, v);
+      if(keep) store(PFX + 'גיבוי', keep); if(tok) store(PFX + 'אסימון', tok);
+      await mirrorNow(); location.reload();
+    }catch(e){ toast('הקובץ לא נקרא', {err: true}); }
+  };
+  inp.click();
+}
+function exportText(name, text, mime){
+  const b64 = btoa(unescape(encodeURIComponent(text)));
+  if(NATIVE) return NPhone.exportFile({name, mime: mime || 'text/plain', b64}).then(r => toast(r?.downloads ? '✓ נשמר בהורדות' : '✓')).catch(e => toast(e.message || String(e), {err: true}));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: mime || 'text/plain'})); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- טיימר / שעון מעורר (מהתבנית): צלצול עד "עצור", גם כשהאפליקציה סגורה ---------- */
+const timerList = () => live(D.file.timers.timers).filter(t => !t.stopped || t.at > Date.now() - 6e4).filter(t => t.at > Date.now() - 3600e3);
+function saveTimers(list){
+  D.file.timers = FILES.timers.merge(D.file.timers, {timers: list});
+  store(FILES.timers.cache, JSON.stringify(D.file.timers)); renderTimers();
+  if(NATIVE) nativeSchedule();
+}
+async function newTimer(title, minutes, body){
+  if(minutes == null){ const r = await ask('⏱ טיימר', [{label: 'כמה דקות', value: '10', num: true, req: true}], {ok: 'הפעלה'}); if(!r) return; minutes = r[0]; }
+  if(!(minutes > 0)) return;
+  unlockAudio();
+  const t = {id: 'tm' + uid(), at: Date.now() + Math.round(minutes * 60) * 1000, title: title || 'טיימר', body: body || '', updatedAt: nowIso(), deleted: false};
+  saveTimers([t]); openTimer(t.id);
+}
+let audioCtx = null, alarm = null;
+const unlockAudio = () => { try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if(audioCtx.state === 'suspended') audioCtx.resume(); }catch(e){} };
+document.addEventListener('pointerdown', unlockAudio, {passive: true});
+function beepBurst(n, force){
+  if(!force && D.config.timerSound === false) return;
+  if(!audioCtx) return;
+  const t0 = audioCtx.currentTime;
+  for(let i = 0; i < (n || 4); i++) for(const [f, d] of [[1046, 0], [1318, .09]]){
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'square'; o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
+    const st = t0 + i * .25 + d; g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(.5, st + .01); g.gain.setValueAtTime(.5, st + .07); g.gain.linearRampToValueAtTime(0, st + .08);
+    o.start(st); o.stop(st + .09);
+  }
+}
+function startAlarm(t){
+  stopAlarm(false); unlockAudio();
+  if(NATIVE){ alarm = {id: t.id, iv: null}; openTimer(t.id); return; }
+  alarm = {id: t.id, iv: setInterval(() => { beepBurst(); navigator.vibrate?.([500, 200, 500]); }, 1600)};
+  beepBurst(); navigator.vibrate?.([500, 200, 500]);
+  openTimer(t.id);
+}
+function stopAlarm(mark){
+  const id = alarm?.id ?? (mark ? tmrOpen : null);
+  if(alarm){ clearInterval(alarm.iv); alarm = null; navigator.vibrate?.(0); }
+  if(NATIVE && id) NAlarm.cancel({id}).catch(() => {});
+  if(!mark || !id) return;
+  const t = D.file.timers.timers.find(x => x.id === id);
+  if(t && !t.stopped) saveTimers([Object.assign({}, t, {stopped: true, updatedAt: nowIso()})]);
+}
+let tmrOpen = null;
+function openTimer(id){ tmrOpen = id; renderTimerDlg(); if(!$('dlg-timer').open) $('dlg-timer').showModal(); }
+function renderTimerDlg(){
+  const t = D.file.timers.timers.find(x => x.id === tmrOpen);
+  if(!t || t.deleted){ if($('dlg-timer').open) $('dlg-timer').close(); return; }
+  const left = t.at - Date.now(), s = Math.max(0, Math.round(left / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  $('tmr-title').textContent = '⏱ ' + t.title;
+  $('tmr-left').textContent = left <= 0 ? 'הסתיים' : (h ? h + ':' + P2(m) : m) + ':' + P2(s % 60);
+  $('tmr-note').textContent = left <= 0 ? (t.stopped ? 'נעצר' : 'הזמן עבר') : `צלצול ב־${clockAt(t.at, Intl.DateTimeFormat().resolvedOptions().timeZone)}` + (NATIVE ? ', גם אם האפליקציה סגורה' : ', כל עוד האתר פתוח');
+  $('tmr-cancel').hidden = left <= 0 && !t.stopped;
+  $('tmr-cancel').textContent = left <= 0 ? 'הסרה' : 'ביטול הטיימר';
+  $('tmr-plus').hidden = !!t.stopped && left <= 0;
+  $('tmr-close').textContent = left <= 0 && !t.stopped ? '⏹ עצור' : 'סגירה';
+  $('dlg-timer').classList.toggle('ringing', left <= 0 && !t.stopped);
+}
+$('tmr-close').onclick = () => { const t = D.file.timers.timers.find(x => x.id === tmrOpen); if(t && t.at <= Date.now()) stopAlarm(true); $('dlg-timer').close(); };
+$('dlg-timer').addEventListener('cancel', () => { if(alarm) stopAlarm(true); });
+$('dlg-timer').addEventListener('close', () => renderTimers());
+$('tmr-plus').onclick = () => {
+  const t = D.file.timers.timers.find(x => x.id === tmrOpen); if(!t) return;
+  const now = Date.now();
+  if(t.at > now){ saveTimers([Object.assign({}, t, {at: t.at + 6e4, updatedAt: nowIso()})]); renderTimerDlg(); toast('+1 דקה'); return; }
+  if(alarm){ clearInterval(alarm.iv); alarm = null; navigator.vibrate?.(0); }
+  if(NATIVE) NAlarm.cancel({id: t.id}).catch(() => {});
+  const n = Object.assign({}, t, {id: 'tm' + uid(), at: now + 6e4, stopped: false, updatedAt: nowIso()});
+  saveTimers([Object.assign({}, t, {stopped: true, updatedAt: nowIso()}), n]);
+  openTimer(n.id); toast('עוד דקה');
+};
+$('tmr-cancel').onclick = () => {
+  const t = D.file.timers.timers.find(x => x.id === tmrOpen);
+  if(t) saveTimers([Object.assign({}, t, {deleted: true, updatedAt: nowIso()})]);
+  $('dlg-timer').close(); toast('הטיימר בוטל');
+};
+document.addEventListener('click', e => {
+  const item = e.target.closest?.('#timer-bar .tm'); if(!item) return;
+  openTimer(item.dataset.open);
+}, true);
+const announced = new Set(storeJson(PFX + 'טיימרים.הוכרזו', []));
+function renderTimers(){
+  let bar = $('timer-bar');
+  const list = timerList();
+  document.documentElement.classList.toggle('has-timer', !!list.length && !$('dlg-timer').open);
+  if(!list.length || $('dlg-timer').open){ if(bar) bar.remove(); return; }
+  if(!bar || bar.parentNode !== topLayer()){ if(bar) bar.remove(); bar = document.createElement('div'); bar.id = 'timer-bar'; topLayer().appendChild(bar); }
+  const now = Date.now(), fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + P2(m) : m) + ':' + P2(s % 60); };
+  const html = list.map(t => `<div class="tm${t.at <= now ? ' done' : ''}" data-open="${esc(t.id)}" role="button" tabindex="0" aria-label="טיימר: ${esc(t.title)}"><span>⏱ ${t.at <= now ? 'הסתיים' : fmt(t.at - now)}</span><span class="m">${esc(t.title)}</span></div>`).join('');
+  if(bar._h !== html){ bar._h = html; bar.innerHTML = html; }
+}
+setInterval(() => {
+  const list = timerList();
+  if(!list.length && !$('timer-bar') && !$('dlg-timer').open) return;
+  const now = Date.now();
+  for(const t of list.filter(x => x.at <= now && !x.stopped && !announced.has(x.id))){
+    announced.add(t.id); store(PFX + 'טיימרים.הוכרזו', JSON.stringify([...announced].slice(-50)));
+    startAlarm(t);
+  }
+  renderTimers(); if($('dlg-timer').open) renderTimerDlg();
+}, 1000);
+
+/* ---------- אפליקציית אנדרואיד: תזכורת בוקר, שעון מעורר (טיימר) ---------- */
+/** תזכורת בוקר ל-14 הימים הקרובים, בשעה שבהגדרות (אחרי ריצת הסוכן ב-05:00) */
+function reminders(now){
+  const out = [];
+  if(!pref('morningOn')) return out;
+  for(let k = 0; k < 14; k++){
+    const d = ל.addDays(today(), k), t = ל.zonedMs(d, pref('morningAt'), ל.TZ_IL);
+    if(t > now) out.push({id: 'm' + d, at: t, title: '💼 משרות מהבוקר', body: 'הסוכן עבר על האתרים ב-05:00. לעבור על הכרטיסים', scr: 'jobs'});
+  }
+  return out;
+}
+const intId = s => { let h = 0; for(const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) | 0; return Math.abs(h) % 2000000000 + 1; };
+let nativeTimer = null;
+function nativeSchedule(){ clearTimeout(nativeTimer); nativeTimer = setTimeout(nativeScheduleNow, 300); }
+async function nativeScheduleNow(){
+  if(!NATIVE) return;
+  const now = Date.now(), timers = D.file.timers.timers || [];
+  const want = timers.filter(t => !t.deleted && !t.stopped && t.at > now - 6e4);
+  const had = storeJson(PFX + 'שעונים', []);
+  for(const id of had) if(!want.some(t => t.id === id)) await NAlarm.cancel({id}).catch(() => {});
+  for(const t of want) if(t.at > now) await NAlarm.schedule({id: t.id, at: t.at, title: t.title, body: t.body || 'הזמן עבר'})
+    .catch(e => toast('השעון המעורר לא נקבע: ' + (e.message || e), {err: true, ms: 8000}));
+  store(PFX + 'שעונים', JSON.stringify(want.map(t => t.id)));
+  const list = reminders(now).map(n => Object.assign({channelId: 'day', extra: {u: '#' + (n.scr || 'jobs')}}, n, {id: intId(n.id)}));
+  const sig = JSON.stringify(list);
+  if(sig === store(PFX + 'מקומי')) return;
+  try{
+    const pend = await NLN.getPending();
+    if(pend?.notifications?.length) await NLN.cancel({notifications: pend.notifications.map(n => ({id: n.id}))});
+    if(list.length) await NLN.schedule({notifications: list.map(n => ({id: n.id, title: n.title, body: n.body, channelId: n.channelId,
+      smallIcon: 'ic_stat_notify', extra: n.extra, schedule: {at: new Date(n.at), allowWhileIdle: true}}))});
+    store(PFX + 'מקומי', sig);
+  }catch(e){ toast('התזכורות לא נקבעו בטלפון: ' + (e.message || e), {err: true, ms: 8000}); }
+}
+function notifyNow(title, body, ch){
+  if(NATIVE){ NLN.schedule({notifications: [{id: intId(title + body + Date.now()), title, body, channelId: ch || 'day', smallIcon: 'ic_stat_notify', schedule: {at: new Date(Date.now() + 500)}}]}).catch(() => {}); return; }
+  toast(title + ': ' + body, {ms: 7000});
+}
+async function nativeInit(){
+  if(!NATIVE) return;
+  document.documentElement.classList.add('native');
+  try{
+    await NLN.createChannel({id: 'day', name: 'תזכורת בוקר', description: 'לעבור על המשרות שהסוכן מצא', importance: 4, visibility: 1, vibration: true});
+    NLN.addListener('localNotificationActionPerformed', a => { const u = a?.notification?.extra?.u || ''; if(u.startsWith('#')) show(u.slice(1)); });
+  }catch(e){}
+  const events = async () => { try{ const ev = await NAlarm.takeEvents(); const ids = ev?.stopped || [];
+    const recs = ids.map(id => D.file.timers.timers.find(y => y.id === id)).filter(t => t && !t.stopped).map(t => Object.assign({}, t, {stopped: true, updatedAt: nowIso()}));
+    if(recs.length) saveTimers(recs); if(ev?.opened) openTimer(ev.opened); }catch(e){} };
+  await events();
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) events(); });
+  nativeSchedule();
+}
+function afterChangeNative(){ if(NATIVE) nativeSchedule(); }
+
+/* =====================================================================
+   הגדרות (מהתבנית): תפריט נושאים, וכל נושא בדף משלו. נוספו: חיבור לסוכן, משרות ותזכורות
+   ===================================================================== */
+var pfPage = null;
+const PF_TOGGLES = [['haptics', 'רטט בלחיצה ארוכה', 'רטט קצר כשמחזיקים משרה או הגשה', true],
+  ['askExit', 'לשאול לפני יציאה', 'כפתור "הקודם" במסך הראשי שואל "לצאת מהאפליקציה?"', true],
+  ['timerSound', 'צליל בטיימר', 'כשטיימר מסתיים והאפליקציה פתוחה', true]];
+const JOBS_PAGE = ['morningOn', 'morningAt', 'swipeAsk', 'noReason', 'ignoreDays'];
+function pfPages(){
+  return [['coach', '🔗', 'חיבור לסוכן', tokenOk() ? (SYNC_ERR ? '⚠️ ' + SYNC_ERR : SYNC.at ? 'מחובר · סנכרון ' + whenText(SYNC.at) : 'מחובר') : 'אסימון למאגר הפרטי: משרות, הגשות, מקורות'],
+    ['jobs', '💼', 'משרות ותזכורות', `בוקר ${pref('morningOn') ? pref('morningAt') : 'כבוי'} · "הגשת?" ${pref('swipeAsk') ? 'כן' : 'לא'}`],
+    ['look', '🎨', 'תצוגה ולשוניות', `${{system: 'לפי הטלפון', light: 'בהיר', dark: 'כהה'}[D.config.theme || 'system']} · גודל ${Object.fromEntries(FS_NAMES)[fsNow()]} · סדר הלשוניות`],
+    ['behav', '⚙️', 'התנהגות', 'רטט, שאלה לפני יציאה, צליל בטיימר'],
+    NATIVE && ['phone', '📱', 'טלפון והרשאות', 'התראות, שעון מעורר'],
+    ['data', '📤', 'ייצוא וגיבוי', 'גיבוי, שחזור, אקסל'],
+    ['about', 'ℹ️', 'גרסאות ואודות', updAvail() ? '🔴 יש גרסה חדשה: עדכון גרסה' : 'עדכון גרסה']].filter(Boolean);
+}
+// חיפוש בהגדרות (9.12.2026): מחפש בכל העמודים, לוחצים ← העמוד נפתח והשורה מהבהבת
+const PF_SEL = 'label, .field > label, button:not([data-volmute]):not([data-saytest]), h3';
+const PF_ALIAS = {'אסימון': 'סוכן', 'טוקן': 'סוכן', 'token': 'סוכן', 'סנכרון': 'סוכן', 'מאגר': 'סוכן', 'גיטהאב': 'סוכן', 'github': 'סוכן', 'חיבור': 'סוכן', 'לשונית': 'לשוניות', 'סרגל': 'לשוניות', 'סדר': 'לשוניות', 'תזכורת': 'תזכורת', 'בוקר': 'בוקר', 'התראה': 'התראות', 'גיבוי': 'גיבוי', 'backup': 'גיבוי', 'ערכת נושא': 'מראה', 'theme': 'מראה', 'עדכון': 'עדכון', 'גרסה': 'גרסה', 'גודל': 'גודל', 'כהה': 'מראה', 'לילה': 'מראה', 'אקסל': 'אקסל', 'excel': 'אקסל', 'החלקה': 'הגשת', 'טינדר': 'הגשת', 'סיבה': 'סיבה', 'התעלמות': 'התעלמות'};
+// חיפוש סלחני (בקשת נדב 9.12.2026): אותיות סופיות, ניקוד, גרשיים, כתיב מלא/חסר (ו/י), אות חסרה/מיותרת/מוחלפת
+const pfNorm = t => String(t).toLowerCase().replace(/[\u0591-\u05C7]/g, '').replace(/[ךםןףץ]/g, c => ({ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ'})[c])
+  .replace(/[״"׳'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const pfSkel = w => w.length > 2 ? w[0] + w.slice(1).replace(/[וי]/g, '') : w;
+function pfLev(a, b, max){
+  if(Math.abs(a.length - b.length) > max) return max + 1;
+  let p = Array.from({length: b.length + 1}, (_, i) => i);
+  for(let i = 1; i <= a.length; i++){ const c = [i]; let lo = i;
+    for(let j = 1; j <= b.length; j++){ c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); lo = Math.min(lo, c[j]); }
+    if(lo > max) return max + 1; p = c; }
+  return p[b.length];
+}
+/** מילה מהחיפוש (w) מול מילה מהטקסט (x): חלק מהמילה, או קרוב אליה (אות אחת במילה קצרה, שתיים בארוכה), גם בלי ו/י */
+function pfWord(w, x){
+  if(!w || !x) return false;
+  if(x.includes(w)) return true;
+  const sw = pfSkel(w), sx = pfSkel(x);
+  if(sw.length >= 3 && sx.includes(sw)) return true;   // כתיב חסר/מלא: "עצמה" = "עוצמה"
+  if(w.length < 4) return false;
+  const tol = w.length >= 7 ? 2 : 1;
+  if(pfLev(w, x, tol) <= tol) return true;   // אות חסרה, מיותרת או מוחלפת
+  return w.length >= 5 && x.length > w.length && pfLev(w, x.slice(0, w.length), tol) <= tol;   // תחילת מילה
+}
+function pfFind(q){
+  q = q.trim().toLowerCase(); if(!q) return [];
+  const qw = pfNorm(q).split(' ').filter(Boolean);
+  // לכל מילה בחיפוש: היא עצמה, או מילה נרדפת (ווליום ← עוצמה). כל מילה חייבת להימצא
+  const near = (w, k) => w === k || (w.length >= 4 && pfLev(w, k, w.length >= 7 ? 2 : 1) <= (w.length >= 7 ? 2 : 1));
+  const alts = qw.map(w => [w, ...Object.entries(PF_ALIAS).filter(([k]) => near(w, pfNorm(k))).map(([, b]) => pfNorm(b))]);
+  const hit = t => { const tw = pfNorm(t).split(' '); return alts.every(A => A.some(a => a.split(' ').every(w => tw.some(x => pfWord(w, x))))); }, out = [], seen = new Set();
+  for(const [k, i, t, sub] of pfPages()){
+    if(hit(t) || hit(sub || '')) out.push({k, i, t, idx: -1, txt: t, sub: sub || ''});
+    const box = document.querySelector(`.pf-pg[data-pg="${k}"]`); if(!box) continue;
+    box.querySelectorAll(PF_SEL).forEach((el, idx) => {
+      const all = el.textContent.replace(/\s+/g, ' ').trim(); if(!all || !hit(all)) return;
+      const main = ((el.querySelector('span') || el).childNodes[0]?.textContent || all).replace(/\s+/g, ' ').trim() || all;
+      const key = k + '|' + main; if(seen.has(key)) return; seen.add(key);
+      out.push({k, i, t, idx, txt: main.length > 70 ? main.slice(0, 68) + '…' : main, sub: 'הגדרות ← ' + t});
+    });
+  }
+  const ex = r => qw.every(w => pfNorm(r.txt + ' ' + r.sub).includes(w)) ? 0 : 1;
+  return out.map((r, i) => [ex(r), i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).slice(0, 40);
+}
+function pfSearch(){
+  const q = $('pf-q').value, r = pfFind(q);
+  $('pf-menu').hidden = !!q.trim() || !!pfPage;
+  $('pf-res').innerHTML = !q.trim() ? '' : r.length ? r.map(x => `<button type="button" class="more-row" data-sres="${x.k}" data-sidx="${x.idx}"><span class="i">${x.i}</span><span class="b"><span class="t">${esc(x.txt)}</span><span class="s">${esc(x.sub)}</span></span><span class="side">‹</span></button>`).join('')
+    : '<div class="pf-none">לא נמצא. נסו מילה אחרת (למשל: אסימון, לשוניות, גיבוי)</div>';
+}
+function pfJump(k, idx){
+  $('pf-q').value = ''; $('pf-res').innerHTML = ''; pfGo(k);
+  if(idx < 0) return;
+  requestAnimationFrame(() => { const el = document.querySelectorAll(`.pf-pg[data-pg="${k}"] ${PF_SEL.split(', ').join(`, .pf-pg[data-pg="${k}"] `)}`)[idx];
+    const row = el && (el.closest('label, .field') || el); if(!row) return;
+    row.scrollIntoView({block: 'center'}); row.classList.remove('pf-flash'); void row.offsetWidth; row.classList.add('pf-flash'); });
+}
+$('pf-q').addEventListener('input', pfSearch);
+$('pf-res').addEventListener('click', e => { const b = e.target.closest('[data-sres]'); if(b) pfJump(b.dataset.sres, +b.dataset.sidx); });
+function pfShow(){
+  const pages = pfPages(), cur = pages.find(p => p[0] === pfPage);
+  if(!cur) pfPage = null;
+  $('pf-menu').hidden = !!pfPage || !!$('pf-q').value.trim(); $('pf-sw').hidden = !!pfPage; $('pf-back').hidden = !pfPage;
+  $('pf-h').textContent = cur ? cur[1] + ' ' + cur[2] : '⚙️ הגדרות';
+  if(!pfPage) $('pf-menu').innerHTML = pages.map(([k, i, t, x]) => `<button type="button" class="more-row${k === 'about' && updAvail() ? ' upd' : ''}" data-pg="${k}"><span class="i">${i}</span><span class="b"><span class="t">${t}</span><span class="s">${esc(x)}</span></span><span class="side">‹</span></button>`).join('');
+  document.querySelectorAll('#scr-prefs .pf-pg').forEach(el => el.hidden = el.dataset.pg !== pfPage);
+}
+function pfGo(k){ pfPage = k; scrollTo(0, 0); renderPrefs(); }
+$('pf-menu').onclick = e => { const b = e.target.closest('[data-pg]'); if(b) pfGo(b.dataset.pg); };
+$('pf-back').onclick = () => pfGo(null);
+function prefRow(k){
+  const p = ל.PREFS.find(x => x.k === k), v = pref(k), note = p.note || '';
+  if(p.type === 'toggle') return `<label><span>${esc(p.label)}${note ? `<small>${esc(note)}</small>` : ''}</span><input type="checkbox" data-sp="${k}"${v ? ' checked' : ''}></label>`;
+  if(p.type === 'choice') return `<div class="field"><label>${esc(p.label)}</label><div class="opts">${p.options.map(([o, n]) => `<button type="button" data-sp="${k}" data-v="${esc(o)}" class="${String(v) === String(o) ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>${note ? `<div class="note">${esc(note)}</div>` : ''}</div>`;
+  return `<div class="field"><label for="sp-${k}">${esc(p.label)}</label><input id="sp-${k}" data-sp="${k}" type="${p.type === 'time' ? 'time' : 'number'}" value="${esc(v)}" inputmode="numeric">${note ? `<div class="note">${esc(note)}</div>` : ''}</div>`;
+}
+function renderPrefs(){
+  pfShow();
+  const btns = navButtons(), hidden = new Set(D.config.navHidden || []);
+  $('pf-nav').innerHTML = btns.map((b, i) => `<div class="ed-list" style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1${hidden.has(b.dataset.scr) ? ';opacity:.45' : ''}">${esc(navName(b))}</span>
+    ${NAV_FIXED.includes(b.dataset.scr) ? '' : `<button class="btn" type="button" data-hide="${b.dataset.scr}" aria-label="${hidden.has(b.dataset.scr) ? 'הצגה' : 'הסתרה'}">${hidden.has(b.dataset.scr) ? '👁' : '🙈'}</button>`}
+    <button class="btn" type="button" data-up="${i}" aria-label="ימינה"${i ? '' : ' disabled'}>▲</button><button class="btn" type="button" data-down="${i}" aria-label="שמאלה"${i < btns.length - 1 ? '' : ' disabled'}>▼</button></div>`).join('');
+  $('pf-theme').innerHTML = [['system', 'לפי הטלפון'], ['light', 'בהיר'], ['dark', 'כהה']].map(([k, n]) => `<button type="button" data-th="${k}" class="${(D.config.theme || 'system') === k ? 'on' : ''}">${n}</button>`).join('');
+  $('pf-start').innerHTML = btns.filter(b => !hidden.has(b.dataset.scr) && b.dataset.scr !== 'prefs').map(b => `<option value="${b.dataset.scr}"${(D.config.startScreen || HOME_SCR) === b.dataset.scr ? ' selected' : ''}>${esc(navName(b))}</option>`).join('');
+  if(document.activeElement !== $('pf-name')) $('pf-name').value = D.config.userName || '';
+  $('pf-fs').innerHTML = FS_NAMES.map(([k, n]) => `<button type="button" data-fs="${k}" class="${fsNow() === k ? 'on' : ''}">${n}</button>`).join('');
+  $('pf-fs-n').textContent = fsNow() === 'auto' ? `מותאם למסך ולגופן של הטלפון: ${Math.round(autoZoom() * 100)}%` : '';
+  $('s-accent').value = accentNow();
+  $('pf-behav').innerHTML = PF_TOGGLES.map(([k, t, sub, def]) => `<label><span>${t}<small>${sub}</small></span><input type="checkbox" data-tg="${k}"${(D.config[k] ?? def) ? ' checked' : ''}></label>`).join('');
+  $('pf-jobs').innerHTML = JOBS_PAGE.map(prefRow).join('') + `<div class="note">תזכורת הבוקר מזכירה לעבור על הכרטיסים אחרי ריצת הסוכן. היא לא בודקת בעצמה אם יש משרות חדשות.</div>`;
+  renderPfCoach();
+  if(pfPage === 'phone') renderPfPhone();
+  $('pf-data').innerHTML = `<div class="btns" style="flex-direction:column">
+    ${LOCAL ? `<button class="btn" type="button" data-dt="backup">💾 גיבוי עכשיו</button><button class="btn" type="button" data-dt="share">📤 שיתוף קובץ גיבוי</button>` : ''}
+    <button class="btn" type="button" data-dt="restore">📥 שחזור מגיבוי</button>
+    <button class="btn" type="button" data-dt="xsubs">📗 ההגשות לאקסל</button><button class="btn" type="button" data-dt="xjobs">📗 המשרות ומה עשיתי לאקסל</button></div>
+    <div class="note">${LOCAL ? 'גיבוי אוטומטי פעם ביום (בטלפון ובהורדות/' + APP_NAME + '). האסימון למאגר לא נכנס לגיבוי.' + (store(PFX + 'גיבוי') ? '\nאחרון: ' + store(PFX + 'גיבוי').slice(0, 16).replace('T', ' ') : '') : 'באתר הנתונים בדפדפן הזה בלבד.'}\nההגשות וההחלטות נשמרות גם במאגר הפרטי כשהסוכן מחובר.</div>`;
+  $('pf-about').innerHTML = `<h2 class="sec-h">${APP_NAME}</h2><div class="note">גרסה ${APP_VER}${APP_BUILD ? ` (${APP_BUILD})` : ''}${NATIVE ? ' · אנדרואיד' : ' · אתר'}${updAvail() ? `\n🆕 יש גרסה חדשה (${updLive})` : ''}
+משרות: ${JOBS.items.length} · הגשות: ${live(SUBS()).length} · מקורות: ${SRC.items.length}</div>
+    <div class="btns">${LOCAL && APP_BUILD ? `<button class="btn${updAvail() ? ' primary' : ''}" type="button" id="pf-updchk">${updAvail() ? '⬇️ עדכון גרסה' : '🔄 בדיקת עדכון'}</button>` : ''}<button class="btn" type="button" id="pf-upd">⬇️ התקנה מחדש</button></div>
+    <div class="note">העדכון יורד בתוך האפליקציה ונפתח מסך ההתקנה של אנדרואיד. כל הנתונים נשמרים.</div>
+    <div class="credit">גופן: Rubik (OFL)</div>`;
+  if($('pf-updchk')) $('pf-updchk').onclick = () => updAvail() ? doUpdate() : checkUpdate(true);
+  $('pf-upd').onclick = () => { if(NATIVE) NPhone.openUrl({url: APK_URL}).catch(() => { location.href = APK_URL; }); else window.open(APK_URL, '_blank'); };
+}
+async function renderPfPhone(box = $('pf-phone'), setup = false){
+  if(!NATIVE || !box) return;
+  let al = null, nt = '?';
+  try{ nt = (await NLN.checkPermissions())?.display || '?'; }catch(e){}
+  try{ al = await NAlarm.status(); }catch(e){}
+  box.innerHTML = `<div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">🔔</span><span class="b"><span class="t">התראות</span><span class="s">${nt === 'granted' ? '✓ מאושר · ' : ''}תזכורת בוקר, טיימר${al && al.exact === false ? '\n⚠️ שעון מעורר מדויק לא מאושר' : ''}</span></span><button class="btn" type="button" data-ph="notif">אישור</button></div>
+    ${setup ? '' : `<div class="btns"><button class="btn" type="button" data-ph="settings">⚙️ הגדרות האפליקציה</button><button class="btn" type="button" data-ph="test">🔔 התראת בדיקה</button></div>`}`;
+}
+const phClick = async e => {
+  const b = e.target.closest('[data-ph]'); if(!b) return;
+  const k = b.dataset.ph;
+  if(k === 'notif'){ try{ await NLN.requestPermissions(); }catch(e){} permRefresh(); }
+  if(k === 'settings') NAlarm.openSettings().catch(() => {});
+  if(k === 'test') notifyNow('💼 בדיקה', 'ככה נראית התראה', 'day');
+};
+$('pf-data').onclick = e => {
+  const b = e.target.closest('[data-dt]'); if(!b) return;
+  const k = b.dataset.dt;
+  if(k === 'backup') return backupNow('ui');
+  if(k === 'share') return shareBackup();
+  if(k === 'restore') return restoreBackup();
+  if(k === 'xsubs') return exportCsv('הגשות', ל.subsRows(SUBS()));
+  if(k === 'xjobs') return exportCsv('משרות', ל.jobsRows(JOBS.items, DECS(), Date.now(), +pref('ignoreDays')));
+};
+/** "לאקסל": CSV עם BOM (נפתח באקסל עם עברית תקינה) */
+function exportCsv(name, rows){
+  const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  exportText(`${name}-${today()}.csv`, '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv');
+}
+$('pf-fs').onclick = e => { const b = e.target.closest('[data-fs]'); if(b){ store(PFX + 'גודל', b.dataset.fs); applyTheme(); renderPrefs(); toast('✓ נשמר'); } };
+$('s-accent').onchange = () => { saveConfig({accent: $('s-accent').value}); toast('✓ נשמר'); };
+$('pf-behav').onchange = e => { const x = e.target.closest('[data-tg]'); if(x){ saveConfig({[x.dataset.tg]: x.checked}); toast('✓ נשמר'); } };
+if(navigator.vibrate){ const vib = navigator.vibrate.bind(navigator); navigator.vibrate = p => (typeof p === 'number' && p > 0 && p <= 30 && D.config.haptics === false) ? false : vib(p); }
+$('pf-nav').onclick = e => {
+  const ids = navButtons().map(b => b.dataset.scr);
+  const h = e.target.closest('[data-hide]'), u = e.target.closest('[data-up]'), d = e.target.closest('[data-down]');
+  if(h){ const set = new Set(D.config.navHidden || []); set.has(h.dataset.hide) ? set.delete(h.dataset.hide) : set.add(h.dataset.hide); saveConfig({navHidden: [...set]}); }
+  else if(u || d){ const i = +(u || d).dataset[u ? 'up' : 'down'], j = u ? i - 1 : i + 1; [ids[i], ids[j]] = [ids[j], ids[i]]; saveConfig({navOrder: ids}); }
+};
+$('pf-theme').onclick = e => { const b = e.target.closest('[data-th]'); if(b) saveConfig({theme: b.dataset.th}); };
+$('pf-name').onchange = () => { saveConfig({userName: $('pf-name').value.trim()}); toast('✓ נשמר'); };
+$('pf-start').onchange = () => { saveConfig({startScreen: $('pf-start').value}); toast('✓ מסך הפתיחה נשמר'); };
+function setPref(k, v){ saveConfig({[k]: v}); renderPrefs(); }
+$('scr-prefs').addEventListener('change', e => {
+  const x = e.target.closest('[data-sp]'); if(!x) return;
+  const p = ל.PREFS.find(y => y.k === x.dataset.sp);
+  if(x.type === 'checkbox') return setPref(p.k, x.checked);
+  if(p.type === 'time'){ if(ל.validTime(x.value)) setPref(p.k, x.value); return; }
+  if(p.type === 'number'){ const n = Math.round(+x.value); if(isFinite(n)) setPref(p.k, n); }
+});
+$('scr-prefs').addEventListener('click', e => {
+  const x = e.target.closest('button[data-sp]'); if(!x) return;
+  const p = ל.PREFS.find(y => y.k === x.dataset.sp);
+  setPref(p.k, typeof p.def === 'number' ? +x.dataset.v : x.dataset.v); toast('✓ נשמר');
+});
+$('pf-phone').onclick = phClick;
+/* ---------- הרשאות בהתחלה: פעם אחת אחרי ההתקנה. אחר כך: הגדרות ← טלפון והרשאות ---------- */
+function permRefresh(){ if(pfPage === 'phone') renderPfPhone(); if($('dlg-perms')?.open) renderPfPhone($('perm-rows'), true); }
+async function permsSetup(){
+  if(!NATIVE || store(PFX + 'הרשאות.הוצג')) return;
+  store(PFX + 'הרשאות.הוצג', nowIso());
+  let d = $('dlg-perms');
+  if(!d){ d = document.createElement('dialog'); d.id = 'dlg-perms'; d.setAttribute('aria-label', 'הרשאות'); document.body.appendChild(d); }
+  d.innerHTML = `<div class="dlg"><h2 style="padding:0 0 4px">🔐 הרשאות</h2><div class="note" style="margin:0 0 6px">פעם אחת, כדי שתזכורת הבוקר והטיימר יעבדו. אפשר לשנות אחר כך: הגדרות ← 📱 טלפון והרשאות</div>
+    <div id="perm-rows"></div><div class="btns"><button type="button" class="btn primary" id="perm-done">סיום</button></div></div>`;
+  d.onclick = phClick; $('perm-done').onclick = () => d.close();
+  d.showModal(); await renderPfPhone($('perm-rows'), true);
+  try{ await NLN.requestPermissions(); }catch(e){}
+  permRefresh();
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(permRefresh, 600); });
+
+/* ---------- התקנה חדשה: שם, או שחזור מגיבוי ---------- */
+function onboard(){
+  $('o-body').innerHTML = `<div style="text-align:center;padding-top:30px"><img src="icon-192.png" width="96" height="96" alt="" style="border-radius:22px">
+    <h2 style="padding:0;font-size:24px">💼 חיפוש עבודה</h2><div class="note">הסוכן מחפש כל בוקר, ואתה מחליט בהחלקה</div></div>
+    <div class="field"><label for="o-name">איך קוראים לך?</label><input id="o-name" autocomplete="off"></div>
+    <div class="note">• משרות: שורה לכל תחום, או 🃏 טינדר על כל המסך. ימינה = הגשה, שמאלה = לא, למעלה = שמירה, ↩ הקודם\n• הגשות: כל מה שהגשת, גם מחוץ לאפליקציה\n• מקורות: קבוצות ואתרים שצריך לעבור בעצמך\n• קו״ח: כל הגרסאות, עברית ואנגלית\n• סוכן: שאלות, פידבק, ▶ הרץ עכשיו\n• סטטיסטיקה: מה עובד\n🔗 בהגדרות מחברים את המאגר הפרטי עם אסימון אחד.</div>
+    <div class="btns"><button class="btn" type="button" id="o-restore">📥 שחזור מגיבוי</button><button class="btn primary" type="button" id="o-go">יאללה ›</button></div>`;
+  $('o-restore').onclick = restoreBackup;
+  $('o-go').onclick = () => { const n = $('o-name').value.trim(); if(n) saveConfig({userName: n}); store(PFX + 'הוכנס', nowIso()); store(PFX + 'משתמש-חדש', null); saveConfig({}); $('dlg-onboard').close(); NEW_USER = false; setTimeout(permsSetup, 400); };
+  $('dlg-onboard').addEventListener('cancel', e => e.preventDefault());
+  $('dlg-onboard').showModal();
+}
+
+/* ---------- אתחול ---------- */
+applyTheme();
+if(!store(PFX + 'תצורה')) store(PFX + 'תצורה', JSON.stringify(D.config));
+show(SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : D.config.startScreen || HOME_SCR);
+document.documentElement.classList.remove('booting');
+if(NEW_USER) onboard(); else setTimeout(permsSetup, 1500);
+nativeInit();
+setTimeout(() => { syncAuto(); if(store(PFX + 'ממתין')) askApplied(); }, 1200);
+if(LOCAL){
+  updBadge(); setTimeout(() => checkUpdate(), 2500); backupDaily();
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ mirrorNow(); return; } checkUpdate(); backupDaily(); });
+} else if(!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ renderAll(); renderTimers(); syncAuto(); if(RUN.status && RUN.status !== 'completed') runCheck(); } else { mirrorNow(); clearTimeout(syncT); if(tokenOk()) syncNow(); } });
+addEventListener('online', () => syncAuto());
+</script>
+</body>
+</html>
