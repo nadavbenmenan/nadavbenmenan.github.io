@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap">
 <style>
 :root{--accent:#F97316;--navy:#0B2E59;--bg:#EAF2FB;--card:#fff;--ink:#0F1B2D;--mute:#5F6B7A;--line:#DCE5EF;--soft:#F3F7FC;
-  --ok:#2E9E5B;--warn:#E8A317;--bad:#D32F2F;--cyan:#27C4F2;--z:1;--nav-h:64px;--r:18px;--sh:0 2px 10px rgba(16,42,80,.08)}
+  --ok:#2E9E5B;--warn:#E8A317;--bad:#D32F2F;--cyan:#27C4F2;--z:1;--nav-h:76px;--r:18px;--sh:0 2px 10px rgba(16,42,80,.08)}
 [data-theme=dark]{--bg:#0B1320;--card:#141F30;--ink:#E8EEF6;--mute:#93A1B3;--line:#24324A;--soft:#18253A;--navy:#9CC4F5;--sh:0 2px 10px rgba(0,0,0,.35)}
 @media (prefers-color-scheme:dark){[data-theme=system]{--bg:#0B1320;--card:#141F30;--ink:#E8EEF6;--mute:#93A1B3;--line:#24324A;--soft:#18253A;--navy:#9CC4F5;--sh:0 2px 10px rgba(0,0,0,.35)}}
 html.booting body{visibility:hidden}
@@ -275,8 +275,12 @@ textarea{font:inherit;color:var(--ink);background:var(--soft);border:1px solid v
 @media (prefers-color-scheme:dark){[data-theme=system]{--navy:#86EFAC;--bg:#0B1510;--card:#13211A;--soft:#172A20;--line:#22382B;--on:#1B3A2A}}
 #nav{overflow-x:auto;scrollbar-width:none;justify-content:space-between;padding-inline:4px}
 #nav::-webkit-scrollbar{display:none}
-#nav button{min-width:52px;padding:6px 4px;font-size:11px;flex:1 0 auto;position:relative}
-#nav button svg{width:22px;height:22px}
+#nav button{min-width:78px;padding:8px 6px;font-size:13px;flex:1 0 auto;position:relative}
+#nav{scroll-snap-type:x proximity}#nav button{scroll-snap-align:start}
+#nav.more-l{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 34px);mask-image:linear-gradient(to left,transparent 0,#000 34px)}
+#nav.more-r{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34px);mask-image:linear-gradient(to right,transparent 0,#000 34px)}
+#nav.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
+#nav button svg{width:26px;height:26px}
 #nav button.on,[data-theme=dark] #nav button.on{background:var(--on)}
 .seg button.on,[data-theme=dark] .seg button.on{background:var(--on);color:var(--navy)}
 #nav .nb{position:absolute;top:2px;inset-inline-end:6px;min-width:17px;height:17px;border-radius:9px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
@@ -349,7 +353,9 @@ textarea{font:inherit;color:var(--ink);background:var(--soft);border:1px solid v
 /* ---------- רשימות: הגשות, מקורות ---------- */
 .it{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:11px 12px;margin:6px 0;width:100%;border:0;text-align:right}
 .it .b{flex:1;min-width:0}
-.it .t{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .t{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .s{display:block}
+main.screen{overflow-x:clip}
 .it .s{color:var(--mute);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{font-size:12px;font-weight:600;border-radius:10px;padding:4px 9px;white-space:nowrap;background:#E0F2FE;color:#075985;border:0}
 .st.i{background:#FEF3C7;color:#92400E}.st.r{background:#FEE2E2;color:#991B1B}.st.g{background:#DCFCE7;color:#166534}
@@ -1291,6 +1297,7 @@ function show(s){
   $('fab').hidden = !['jobs', 'subs'].includes(s);
   $('fab').setAttribute('aria-label', {jobs: 'הוספה', subs: 'הגשה חדשה'}[s] || '');
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.scr === s));
+  document.querySelector(`#nav button[data-scr="${s}"]`)?.scrollIntoView({inline: 'nearest', block: 'nearest'}); setTimeout(navEdges, 350);
   renderAll(); scrollTo(0, 0);
 }
 function renderAll(){
@@ -1328,6 +1335,10 @@ setInterval(() => { if(document.hidden) return; if(today() !== DAY_NOW){ DAY_NOW
 /* ---------- סדר הלשוניות (בהגדרות ← תצוגה ולשוניות). משרות והגדרות תמיד מוצגות ---------- */
 const NAV_FIXED = ['jobs', 'prefs'];
 function navButtons(){ return [...document.querySelectorAll('#nav button[data-scr]')]; }
+/* הסרגל נגלל לצדדים: דהייה בצד שיש בו עוד לשוניות (RTL: scrollLeft שלילי כשגוללים שמאלה) */
+function navEdges(){ const n = $('nav'); if(!n) return; const max = n.scrollWidth - n.clientWidth, x = Math.abs(n.scrollLeft);
+  n.classList.toggle('more-l', max - x > 2); n.classList.toggle('more-r', x > 2); }
+$('nav').addEventListener('scroll', navEdges, {passive: true}); addEventListener('resize', navEdges); setTimeout(navEdges, 0);
 function applyNav(){
   const key = JSON.stringify([D.config.navOrder || [], D.config.navHidden || []]);
   if(key === applyNav.k) return;
