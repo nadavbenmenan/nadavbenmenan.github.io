@@ -462,6 +462,23 @@ function ridesParse(text) {
     id: String(r.id), date: r.date, km: Math.round((num(r.km) || 0) * 10) / 10, min: Math.round(num(r.min) || 0),
     rideMin: Math.round(num(r.rideMin) || 0), walkMin: Math.round(num(r.walkMin) || 0), climb: Math.round(num(r.climb) || 0), name: String(r.name || '')}));
 }
+/* ---------- כמה זמן ייקח (בקשת נדב 13.12.2026) ----------
+   תרגיל: כל חזרה כ-3 שניות (או sec), מנוחה אחרי כל סדרה, ו-20 שניות מעבר בין תרגילים. רכיבה/הליכה: target.min. סקי: יום שלם (null). */
+function exSeconds(e) { const sets = Math.max(1, num(e.sets) || 1), work = num(e.sec) || (num(e.reps) || 10) * 3; return sets * work + Math.max(0, sets - 1) * (num(e.rest) || 0) + 20; }
+function goalMinutes(g) {
+  if (!g || g.kind === 'rest') return 0;
+  if (g.kind === 'ski') return null;
+  if (Array.isArray(g.ex) && g.ex.length) return Math.max(5, Math.round(g.ex.reduce((t, e) => t + exSeconds(e), 0) / 60 / 5) * 5);
+  const t = g.target || {}; return num(t.min) || 0;
+}
+function dayMinutes(day) {
+  const gs = ((day && day.goals) || []).filter(g => g.kind !== 'rest');
+  if (gs.some(g => g.kind === 'ski')) return null;
+  return gs.reduce((t, g) => t + (goalMinutes(g) || 0), 0);
+}
+/** "45 דק׳" / "1:30 שע׳" / '' */
+function minutesText(m) { if (!m) return ''; m = Math.round(m); return m < 60 ? m + ' דק׳' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' שע׳'; }
+
 /** מחזיר רשומות יומן לעדכון (רק מה שחדש) */
 function ridesImport(plan, log, rides, at) {
   const seen = new Set(live(log).flatMap(e => Object.values(e.goals || {}).map(g => g && g.src).filter(Boolean)));
@@ -532,7 +549,7 @@ return {
   TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss,
   PREFS, pref, voiceVolume,
   KINDS, kindOf, EXERCISES, exOf,
-  planDays, planDay, dayNum, phaseOf, nextMilestone, isRestDay, targetText, exTargetText, planClean, planSetDay, planSwap, planMakeRest, planAddGoal, planRemoveGoal,
+  goalMinutes, dayMinutes, minutesText, planDays, planDay, dayNum, phaseOf, nextMilestone, isRestDay, targetText, exTargetText, planClean, planSetDay, planSwap, planMakeRest, planAddGoal, planRemoveGoal,
   logEntry, logSetGoal, logPatch, goalLog, dayStatus, dayPain, redFlags, PAIN_WARN, planOverlay, overridesPrune,
   wkStart, wkSetDone, wkNextPos, wkTick, wkPause, wkResume, wkSkipRest, wkJump, wkAddRest, wkView, wkSummary, wkIsTimed, restOf,
   weekStats, exProgress, painSeries, streak, totals,
