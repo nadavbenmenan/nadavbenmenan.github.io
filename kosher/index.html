@@ -1569,12 +1569,11 @@ document.addEventListener('click', e => {
   NPhone?.mediaCtl?.({act}).catch(() => {}); setTimeout(musicPoll, 500);
 }, true);
 /** בהגדרות (טלפון והרשאות): מה מתנגן, עם מצב האישור ושני כפתורים */
-function musicAccUi(){
+function musicAccUi(){   // מ-v3: בלי "גישה להתראות" (Play Protect חסם). הכפתורים עובדים בלי הרשאה, בלי שם השיר
   const els = document.querySelectorAll('.music-acc'); if(!els.length) return;
   if(!NATIVE){ els.forEach(el => el.innerHTML = ''); return; }
-  const ok = MUSIC_ACC === true, off = !pref('music');
-  els.forEach(el => el.innerHTML = `<div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">🎵</span><span class="b"><span class="t">מה מתנגן (ספוטיפיי)</span><span class="s">${off ? 'כבוי (הגדרות ← קול והקראה)' : ok ? '✓ מאושר' : 'צריך "גישה להתראות" (ההתראות עצמן לא נקראות). המתג אפור? לוחצים עליו פעם אחת, ואז 1 ← "אפשר הגדרות מוגבלות" (בתחתית, או ב-⋮ למעלה), ואז 2'}</span></span></div>`
-    + (ok || off ? '' : `<div class="btns" style="margin:0 0 6px"><button type="button" class="btn" data-muacc="info">1. פרטי האפליקציה</button><button type="button" class="btn navy" data-muacc="list">2. גישה להתראות ← אימון אופניים</button></div>`));
+  const off = !pref('music');
+  els.forEach(el => el.innerHTML = `<div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">🎵</span><span class="b"><span class="t">מה מתנגן (ספוטיפיי)</span><span class="s">${off ? 'כבוי (הגדרות ← קול והקראה)' : '✓ בלי הרשאה: כשמתנגנת מוזיקה מופיע פס עם הקודם / עצירה / הבא'}</span></span></div>`);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-muacc]'); if(!b) return;
