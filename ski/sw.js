@@ -2,8 +2,8 @@
 // הדף נטען קודם מהרשת (הגרסה האחרונה), ובלי רשת מהמטמון. המפה, השטח והתמונות נשמרים כדי לעבוד בלי קליטה.
 // רקע המפה (טופוגרפית, לוויין, רחובות): רק אריחים שנצפו נשמרים (הכללים של הספקים אוסרים הורדה מראש של אזור).
 // מספר הבנייה (ski-vNN): האפליקציה משווה אותו לזה שבתוכה, וכשכאן גדול יותר מציעה עדכון.
-const מטמון = 'ski-v27';
-const קבצים = ['./', 'index.html', 'ליבה.js', 'מפה.js', 'שטח.js', 'שטח.jpg', 'תמונות/נוף.jpg', 'תמונות/גולש.jpg', 'fb-app.js', 'fb-auth.js', 'fb-store.js',
+const מטמון = 'ski-v28';
+const קבצים = ['./', 'index.html', 'ליבה.js', 'מפה.js', 'שטח.js', 'שטח.jpg', 'תמונות/נוף.jpg', 'תמונות/גולש.jpg', 'resorts/resorts.js', 'resorts/sybelles-map.js', 'resorts/sybelles-terrain.js', 'resorts/sybelles-terrain.jpg', 'fb-app.js', 'fb-auth.js', 'fb-store.js',
   'manifest.json', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
 const גופנים = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(מטמון).then(c => c.addAll(קבצים)).then(() => self.skipWaiting())); });
