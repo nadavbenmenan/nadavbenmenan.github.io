@@ -678,7 +678,8 @@ function resText(r){
 function renderToday(){
   const d = today(), P = PLAN(), day = ל.planDay(P, d), n = ל.dayNum(P, d), ph = ל.phaseOf(P, d);
   $('td-h').textContent = n != null ? `יום ${n} · ${ל.dayShort(d)}` : ל.dayLong(d);
-  $('td-sub').textContent = [ph && 'שלב ' + ph.name, day.title].filter(Boolean).join(' · ') || (hasPlan() ? '' : 'עוד אין תוכנית');
+  const dm = ל.dayMinutes(day);
+  $('td-sub').textContent = [ph && 'שלב ' + ph.name, day.title, dm ? '⏱ כ-' + ל.minutesText(dm) : ''].filter(Boolean).join(' · ') || (hasPlan() ? '' : 'עוד אין תוכנית');
   const ms = (P.milestones || []).filter(m => m.date >= d).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 2), st = ל.streak(P, LOG(), d);
   $('td-mile').innerHTML = ms.map(m => { const k = ל.daysBetween(d, m.date); return `<span>${esc(m.icon || '📍')} ${esc(m.name)} ${k ? `בעוד <b>${k}</b> ימים` : '<b>היום</b>'}</span>`; }).join('') + (st > 1 ? `<span>🔥 רצף <b>${st}</b></span>` : '');
   const flags = [...new Set([...ל.redFlags(LOG(), ל.addDays(d, -1), P), ...ל.redFlags(LOG(), d, P)])];
@@ -698,7 +699,7 @@ function renderToday(){
 }
 function goalCard(date, g){
   const r = ל.goalLog(LOG(), date, g.id), done = !!(r && r.done), run = WK && WK.date === date && WK.goal === g.id && WK.st.phase !== 'done';
-  const sub = g.ex && g.ex.length ? g.ex.map(e => ל.exOf(e.id).name).join(' · ') : ל.targetText(g);
+  const sub = g.ex && g.ex.length ? '⏱ כ-' + ל.minutesText(ל.goalMinutes(g)) + ' · ' + g.ex.map(e => ל.exOf(e.id).name).join(' · ') : ל.targetText(g);
   return `<div class="card goal${done ? ' done' : ''}" data-goal="${esc(g.id)}" data-date="${date}" role="button" tabindex="0">
     <span class="ic">${goalIc(g)}</span>
     <span style="min-width:0"><div class="t">${esc(g.title)}</div><div class="s">${esc(sub)}</div>${g.note ? `<div class="s">💬 ${esc(g.note)}</div>` : ''}${r && (done || resText(r)) ? `<div class="res">${done ? '✓ ' : ''}${esc(resText(r) || 'בוצע')}</div>` : ''}</span>
@@ -956,7 +957,7 @@ function planRow(d, d0, P){
   return `<div class="prow${d.date === d0 ? ' today' : d.date < d0 ? ' past' : ''}" data-day="${d.date}" role="button" tabindex="0">
     <span class="st-dot st-${s}" title="${{done: 'בוצע', part: 'חלקי', miss: 'לא בוצע', today: 'היום', rest: 'מנוחה', future: ''}[s]}"></span>
     <span class="dn"><b>${esc(ל.dayShort(d.date).split(' ')[0])}</b>${esc(ל.dayShort(d.date).split(' ')[1])}<small>יום ${ל.dayNum(P, d.date) ?? ''}</small></span>
-    <span class="gs">${goals.length ? goals.map(goalIc).join(' ') + ' ' + esc(d.title || goals.map(g => g.title).join(' · ')) : '😴 ' + esc(d.title || 'מנוחה')}<small>${esc(goals.map(g => ל.targetText(g) || g.title).join(' · '))}</small></span>
+    <span class="gs">${goals.length ? goals.map(goalIc).join(' ') + ' ' + esc(d.title || goals.map(g => g.title).join(' · ')) : '😴 ' + esc(d.title || 'מנוחה')}<small>${ל.dayMinutes(d) ? '⏱ ' + esc(ל.minutesText(ל.dayMinutes(d))) + ' · ' : ''}${esc(goals.map(g => ל.targetText(g) || g.title).join(' · '))}</small></span>
     <span class="tg">${d.by === 'me' ? '✋' : recent ? '✏️' : ''}</span></div>`;
 }
 $('pl-phases').onclick = e => { const b = e.target.closest('[data-ph]'); if(b) $('ph-' + b.dataset.ph)?.scrollIntoView({block: 'start', behavior: 'smooth'}); };
