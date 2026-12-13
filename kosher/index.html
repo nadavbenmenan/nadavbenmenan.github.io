@@ -1183,7 +1183,7 @@ $('pf-coach').addEventListener('click', async e => {
 });
 
 /* =====================================================================
-   ייבוא רכיבות מאפליקציית האופניים: הורדות/אימון אופניים/רכיבות.json (צריך "גישה לכל הקבצים")
+   ייבוא רכיבות מאפליקציית האופניים: הורדות/אימון אופניים/רכיבות.json (תיקייה שנבחרה פעם אחת, בלי "גישה לכל הקבצים")
    ===================================================================== */
 const BIKE_FILE = 'אימון אופניים/רכיבות.json';
 let FILES_ACC = null;
@@ -1192,7 +1192,7 @@ async function importRides(manual){
   try{
     const r = await NPhone.readDownload({path: BIKE_FILE});
     if(r.granted !== FILES_ACC){ FILES_ACC = !!r.granted; permRefresh(); }
-    if(!r.granted){ if(manual) toast('צריך "גישה לקבצים" (הגדרות ← טלפון והרשאות)', {err: true}); return; }
+    if(!r.granted){ if(manual) toast('צריך לבחור את תיקיית הרכיבות (הגדרות ← טלפון והרשאות)', {err: true}); return; }
     if(!r.text){ if(manual) toast('עוד אין רכיבות מאפליקציית האופניים'); return; }
     const recs = ל.ridesImport(PLAN(), LOG(), ל.ridesParse(r.text), Date.now());
     if(recs.length){ saveLog(recs); toast('🚴 ' + (recs.length > 1 ? recs.length + ' ימים עם רכיבות יובאו' : 'רכיבה יובאה') + ' מאפליקציית האופניים', {ms: 4000}); }
@@ -1700,14 +1700,14 @@ const PF_TOGGLES = [['haptics', 'רטט בלחיצה ארוכה', 'רטט קצר
   ['timerSound', 'צליל בטיימר', 'כשטיימר מסתיים והאפליקציה פתוחה', true]];
 const WORKOUT_PAGE = ['restSec', 'wkBeep', 'morningOn', 'morningAt', 'eveningOn', 'eveningAt', 'rideImport'];
 const VOICE_PAGE = ['voice', 'voiceVol', 'voiceRate', 'voicePitch', 'voicePick', 'music', 'screenOn'];
-const SKI_NOTE = {rideImport: 'רכיבה שנשמרת באפליקציית האופניים נכנסת לבד למטרת הרכיבה של אותו יום (צריך "גישה לקבצים")', screenOn: 'במצב אימון המסך תמיד דולק'};
+const SKI_NOTE = {rideImport: 'רכיבה שנשמרת באפליקציית האופניים נכנסת לבד למטרת הרכיבה של אותו יום (בוחרים פעם אחת את התיקייה: הגדרות ← טלפון והרשאות)', screenOn: 'במצב אימון המסך תמיד דולק'};
 function pfPages(){
   return [['coach', '🧑‍🏫', 'המאמן', tokenOk() ? (SYNC_ERR ? '⚠️ ' + SYNC_ERR : SYNC.at ? 'מחובר · סנכרון ' + whenText(SYNC.at) : 'מחובר') : 'חיבור למאגר הפרטי: התוכנית מתעדכנת כל בוקר'],
     ['workout', '🏋️', 'אימון ותזכורות', `מנוחה ${pref('restSec')} שנ׳ · בוקר ${pref('morningOn') ? pref('morningAt') : 'כבוי'} · ערב ${pref('eveningOn') ? pref('eveningAt') : 'כבוי'}`],
     ['voice', '🔊', 'קול, מוזיקה ומסך', voiceSub()],
     ['look', '🎨', 'תצוגה ולשוניות', `${{system: 'לפי הטלפון', light: 'בהיר', dark: 'כהה'}[D.config.theme || 'system']} · גודל ${Object.fromEntries(FS_NAMES)[fsNow()]}`],
     ['behav', '⚙️', 'התנהגות', 'רטט, שאלה לפני יציאה, צליל בטיימר'],
-    NATIVE && ['phone', '📱', 'טלפון והרשאות', 'התראות, גישה לקבצים, מה מתנגן'],
+    NATIVE && ['phone', '📱', 'טלפון והרשאות', 'התראות, תיקיית הרכיבות, מה מתנגן'],
     ['data', '📤', 'ייצוא וגיבוי', 'גיבוי, שחזור, אקסל'],
     ['about', 'ℹ️', 'גרסאות ואודות', updAvail() ? '🔴 יש גרסה חדשה: עדכון גרסה' : 'עדכון גרסה']].filter(Boolean);
 }
@@ -1858,9 +1858,9 @@ async function renderPfPhone(box = $('pf-phone'), setup = false){
   let al = null, nt = '?', fa = null;
   try{ nt = (await NLN.checkPermissions())?.display || '?'; }catch(e){}
   try{ al = await NAlarm.status(); }catch(e){}
-  try{ fa = (await NPhone.filesOk())?.granted; FILES_ACC = !!fa; }catch(e){}
+  try{ fa = (await NPhone.filesAccess())?.granted; FILES_ACC = !!fa; }catch(e){}
   box.innerHTML = `<div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">🔔</span><span class="b"><span class="t">התראות</span><span class="s">${nt === 'granted' ? '✓ מאושר · ' : ''}תזכורת בוקר וערב, סוף מנוחה, תורים${al && al.exact === false ? '\n⚠️ שעון מעורר מדויק לא מאושר' : ''}</span></span><button class="btn" type="button" data-ph="notif">אישור</button></div>
-    <div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">📂</span><span class="b"><span class="t">גישה לקבצים</span><span class="s">${fa ? '✓ מאושר · ' : ''}כדי לקרוא את הרכיבות מאפליקציית האופניים (בהורדות)</span></span><button class="btn" type="button" data-ph="files">${fa ? 'פתיחה' : 'אישור'}</button></div>
+    <div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">📂</span><span class="b"><span class="t">תיקיית הרכיבות</span><span class="s">${fa ? '✓ נבחרה · ' : ''}בוחרים פעם אחת את התיקייה "אימון אופניים" שבהורדות ולוחצים "שימוש בתיקייה הזו"</span></span><button class="btn" type="button" data-ph="files">${fa ? 'החלפה' : 'בחירה'}</button></div>
     <div class="music-acc"></div>
     ${setup ? '' : `<div class="btns"><button class="btn" type="button" data-ph="settings">⚙️ הגדרות האפליקציה</button><button class="btn" type="button" data-ph="test">🔔 התראת בדיקה</button><button class="btn" type="button" data-ph="say">🗣️ בדיקת הקראה</button></div>`}`;
   musicAccUi();
@@ -1869,7 +1869,7 @@ const phClick = async e => {
   const b = e.target.closest('[data-ph]'); if(!b) return;
   const k = b.dataset.ph;
   if(k === 'notif'){ try{ await NLN.requestPermissions(); }catch(e){} permRefresh(); }
-  if(k === 'files'){ try{ await NPhone.filesAccess(); }catch(e){} }
+  if(k === 'files'){ try{ const r = await NPhone.filesAccessAsk(); if(r?.granted){ toast('✓ התיקייה נבחרה'); importRides(true); } }catch(e){} permRefresh(); }
   if(k === 'settings') NAlarm.openSettings().catch(() => {});
   if(k === 'test') notifyNow('💪 בדיקה', 'ככה נראית התראה', 'day');
   if(k === 'say'){ if(!pref('voice')) toast('הקול כבוי (הגדרות ← קול, מוזיקה ומסך)'); speak('בדיקה'); }
