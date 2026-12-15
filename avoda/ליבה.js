@@ -133,6 +133,46 @@ function domainOf(text) {
   if (/project|pmo|program|פרויקט|פרוייקט|תוכניות/.test(t)) return 'pm';
   return 'other';
 }
+/** תחום תקין מתוך הרשימה הנוכחית (גם כשהסוכן החליף את רשימת התחומים) */
+function domainFix(k, text) {
+  if (DOMAINS.some(d => d.k === k)) return k;
+  const g = domainOf(text);
+  return DOMAINS.some(d => d.k === g) ? g : DOMAINS[DOMAINS.length - 1].k;
+}
+/* ---------- הגדרות תצוגה שהסוכן משנה לפי בקשה בפידבק (סוכן.json ← app), מ-v3 ---------- */
+const APP_DEF = {freshDays: 7, oldDays: 21, lowMatch: 40, perDay: 1.5, hide: [], notice: '', domains: null};
+const CARD_FIELDS = ['location', 'exp', 'level', 'skills', 'salary', 'cv', 'source'];
+const DOMAINS0 = DOMAINS.map(d => Object.assign({}, d));
+let CFG = Object.assign({}, APP_DEF);
+function appCfgClean(a) {
+  a = a && typeof a === 'object' ? a : {};
+  const n = (v, lo, hi, d) => Number.isFinite(+v) && v !== '' && v !== null ? clamp(+v, lo, hi) : d;
+  const doms = (Array.isArray(a.domains) ? a.domains : []).filter(d => d && d.k && d.name).map(d => ({k: String(d.k), name: String(d.name), short: String(d.short || d.name), ic: String(d.ic || '💼')}));
+  return {
+    freshDays: n(a.freshDays, 0, 60, APP_DEF.freshDays), oldDays: n(a.oldDays, 1, 120, APP_DEF.oldDays),
+    lowMatch: n(a.lowMatch, 0, 100, APP_DEF.lowMatch), perDay: n(a.perDay, 0, 10, APP_DEF.perDay),
+    hide: (Array.isArray(a.hide) ? a.hide : []).filter(x => CARD_FIELDS.includes(x)), notice: String(a.notice || ''),
+    domains: doms.length >= 2 ? doms : null,
+  };
+}
+/** מחליף את ההגדרות הפעילות (ואת רשימת התחומים במקום, כי כולם מחזיקים את אותו מערך) */
+function setAppCfg(a) {
+  CFG = appCfgClean(a);
+  DOMAINS.splice(0, DOMAINS.length, ...(CFG.domains || DOMAINS0).map(d => Object.assign({}, d)));
+  return CFG;
+}
+const appCfg = () => CFG;
+/** גיל המשרה בימים: מתאריך הפרסום, ואם אין, ממתי שהסוכן מצא אותה */
+function jobAgeDays(j, now) {
+  const t = Date.parse(j.postedAt || j.foundAt || '');
+  return isNaN(t) ? 0 : Math.max(0, ((now == null ? Date.now() : now) - t) / DAY);
+}
+/** הדירוג: התאמה פחות קנס על כל יום אחרי freshDays. ישנה מ-oldDays או התאמה מתחת ל-lowMatch: בסוף */
+function jobRank(j, now, cfg) {
+  cfg = cfg || CFG;
+  const age = jobAgeDays(j, now);
+  return {tail: age > cfg.oldDays || j.match < cfg.lowMatch, score: j.match - Math.max(0, age - cfg.freshDays) * cfg.perDay, age};
+}
 /** צבע הכרטיס לפי אחוז התאמה (אושר בעיצוב): 85+ ירוק, 70–84 טורקיז, 55–69 ענבר, מתחת אפור */
 const BANDS = [
   {k: 'g85', min: 85, name: '85%+', c: '#166534'},
@@ -173,7 +213,7 @@ function jobsClean(raw) {
   const items = (Array.isArray(raw.items) ? raw.items : []).filter(j => j && j.id && (j.title || j.titleHe)).map(j => ({
     id: String(j.id), title: String(j.title || j.titleHe || ''), titleHe: j.titleHe ? String(j.titleHe) : '',
     company: String(j.company || ''), location: String(j.location || ''), mode: j.mode || '',
-    domain: DOMAINS.some(d => d.k === j.domain) ? j.domain : domainOf((j.title || '') + ' ' + (j.titleHe || '')),
+    domain: domainFix(j.domain, (j.title || '') + ' ' + (j.titleHe || '')),
     match: clamp(Math.round(+j.match || 0), 0, 100), exp: j.exp && typeof j.exp === 'object' ? j.exp : null, level: j.level || '',
     skills: (Array.isArray(j.skills) ? j.skills : []).filter(s => s && s.n).slice(0, 5).map(s => ({n: String(s.n), ok: !!s.ok})),
     salary: j.salary ? String(j.salary) : '', cv: j.cv && j.cv.role ? {role: String(j.cv.role), lang: j.cv.lang === 'en' ? 'en' : 'he'} : null,
@@ -188,7 +228,7 @@ function jobsClean(raw) {
 const ACTS = {apply: {ic: '✓', name: 'הוגש'}, no: {ic: '✕', name: 'הוסר'}, skip: {ic: '⏭', name: 'דולג'}, save: {ic: '🔖', name: 'נשמר'}, open: {ic: '↗', name: 'נפתח'}};
 const decisionOf = (decisions, jobId) => live(decisions).find(d => d.id === jobId) || null;
 function decMap(decisions) { const m = new Map(); for (const d of live(decisions)) m.set(d.id, d); return m; }
-/** החפיסה: משרות שעוד לא החלטתי עליהן (או שמורות, ב"שמורות"), בתחום, מהגבוהה לנמוכה */
+/** החפיסה: משרות שעוד לא החלטתי עליהן (או שמורות, ב"שמורות"), בתחום. מ-v3: לפי התאמה וגיל יחד (jobRank), ישנות ונמוכות בסוף */
 function deckView(jobs, decisions, o) {
   o = o || {};
   const dm = decMap(decisions);
@@ -197,12 +237,12 @@ function deckView(jobs, decisions, o) {
     if (o.saved) return d && d.act === 'save';
     if (d && d.act !== 'open') return false;
     return !o.domain || o.domain === 'all' || j.domain === o.domain;
-  }).sort((a, b) => b.match - a.match || (b.foundAt || '').localeCompare(a.foundAt || '') || (a.id < b.id ? -1 : 1));
+  }).map(j => [j, jobRank(j, o.now)]).sort(([a, ra], [b, rb]) => (ra.tail - rb.tail) || (rb.score - ra.score) || (ra.age - rb.age) || (a.id < b.id ? -1 : 1)).map(x => x[0]);
 }
 /** הבית במצב השורות: שורה לכל תחום שיש בו משרות, ואז "הכול" ו"שמורות להמשך" */
-function homeRows(jobs, decisions) {
-  const rows = DOMAINS.map(d => Object.assign({}, d, {list: deckView(jobs, decisions, {domain: d.k})})).filter(r => r.list.length);
-  const all = deckView(jobs, decisions, {domain: 'all'}), saved = deckView(jobs, decisions, {saved: true});
+function homeRows(jobs, decisions, now) {
+  const rows = DOMAINS.map(d => Object.assign({}, d, {list: deckView(jobs, decisions, {domain: d.k, now})})).filter(r => r.list.length);
+  const all = deckView(jobs, decisions, {domain: 'all', now}), saved = deckView(jobs, decisions, {saved: true, now});
   if (all.length && rows.length > 1) rows.push({k: 'all', name: 'הכול', short: 'הכול', ic: '🗃️', list: all});
   if (saved.length) rows.push({k: 'saved', name: 'שמורות להמשך', short: 'שמורות', ic: '🔖', list: saved});
   return rows;
@@ -353,10 +393,12 @@ function sourcesClean(raw) {
   }));
   return {v: 1, updatedAt: raw && raw.updatedAt || '', items};
 }
-/** קבוצות לפי סוג, עם "עברתי" לכל מקור (visited: {id: 'YYYY-MM-DD'}) */
-function sourcesView(src, visited, access, date) {
-  const g = new Map();
-  for (const s of (src || []).filter(x => x.access === access)) {
+/** מ-v3: "הסוכן קורא" = רק מקור שהסוכן באמת משך ממנו משרות בריצה האחרונה. כל השאר (גם מה שנפתח בלי משרות) = צריך לעבור */
+const srcAccess = s => s.access === 'agent' && s.last && s.last.ok && +s.last.n > 0 ? 'agent' : 'me';
+/** קבוצות לפי סוג, עם "עברתי" לכל מקור (visited: {id: 'YYYY-MM-DD'}). removed: מקורות שמחקתי */
+function sourcesView(src, visited, access, date, removed) {
+  const g = new Map(), rm = new Set(removed || []);
+  for (const s of (src || []).filter(x => srcAccess(x) === access && !rm.has(x.id))) {
     if (!g.has(s.kind)) g.set(s.kind, {kind: s.kind, name: SOURCE_KINDS[s.kind], list: []});
     const v = visited && visited[s.id];
     g.get(s.kind).list.push(Object.assign({}, s, {visited: v || '', today: v === date}));
@@ -389,7 +431,7 @@ function cvList(paths) {
    מהטלפון לסוכן (מהטלפון.json): תשובות לשאלות, פידבק, הערות לגרסאות, "שכח", איחוד חברות, "עברתי", "לא אותה חברה"
    כל רשומה עם id ו-updatedAt, ומיזוג רגיל. הסוכן רק קורא את הקובץ הזה.
    ===================================================================== */
-const NOTE_KINDS = ['answer', 'feedback', 'cvnote', 'forget', 'alias', 'visited', 'notsame'];
+const NOTE_KINDS = ['answer', 'feedback', 'cvnote', 'forget', 'alias', 'visited', 'notsame', 'srcdel'];
 const notesOf = (notes, kind) => live(notes).filter(n => n.kind === kind);
 /** הסוכן (סוכן.json): שאלות פתוחות = כאלה שעוד לא עניתי עליהן */
 function agentClean(raw) {
@@ -401,6 +443,8 @@ function agentClean(raw) {
     cvTips: arr('cvTips').map(x => ({id: String(x.id), role: String(x.role || ''), text: String(x.text || ''), at: x.at || ''})),
     aliases: arr('aliases').map(x => ({id: String(x.id), a: String(x.a || ''), b: String(x.b || ''), why: String(x.why || '')})),
     runs: arr('runs').slice(-20),
+    replies: arr('replies').map(x => ({id: String(x.id), fid: String(x.fid || ''), text: String(x.text || ''), done: x.done !== false, at: x.at || ''})),
+    app: appCfgClean(raw && raw.app),
   };
 }
 const openQuestions = (agent, notes) => (agent && agent.questions || []).filter(q => !live(notes).some(n => n.kind === 'answer' && n.qid === q.id));
@@ -468,12 +512,12 @@ return {
   SEC, MIN, HOUR, DAY, pad, clamp, uid, nowIso, stamp, num, mergeById, live,
   TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss,
   PREFS, pref,
-  DOMAINS, domainName, domainOf, BANDS, bandOf, LEVELS, levelName, expText, expBand, cvFlag, cvShort, MODES, modeName, SOURCE_KINDS,
+  DOMAINS, domainName, domainOf, domainFix, APP_DEF, CARD_FIELDS, appCfgClean, setAppCfg, appCfg, jobAgeDays, jobRank, BANDS, bandOf, LEVELS, levelName, expText, expBand, cvFlag, cvShort, MODES, modeName, SOURCE_KINDS,
   jobsClean, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
   companyKey, aliasRoot, appliedTo, aliasHints,
   STATUSES, statusOf, responded, subsView, migrateOld, subFromJob,
   jobOutcome, STAGE_KEYS, STAT_BY, stageStats, ADV_BY, advStats,
-  sourcesClean, sourcesView, CV_ROOT, CV_ICONS, cvList,
+  sourcesClean, srcAccess, sourcesView, CV_ROOT, CV_ICONS, cvList,
   NOTE_KINDS, notesOf, agentClean, openQuestions, learnedView, aliasesActive, aliasPending,
   subsRows, jobsRows, ago,
   REPO, CV_REPO, repoUrl, b64encode, b64decode, fileOut,
