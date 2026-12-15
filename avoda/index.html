@@ -273,13 +273,14 @@ textarea{font:inherit;color:var(--ink);background:var(--soft);border:1px solid v
 :root{--accent:#14532D;--navy:#14532D;--bg:#EEF4F0;--soft:#F3F8F4;--line:#DCE8E0;--on:#DCFCE7}
 [data-theme=dark]{--navy:#86EFAC;--bg:#0B1510;--card:#13211A;--soft:#172A20;--line:#22382B;--on:#1B3A2A}
 @media (prefers-color-scheme:dark){[data-theme=system]{--navy:#86EFAC;--bg:#0B1510;--card:#13211A;--soft:#172A20;--line:#22382B;--on:#1B3A2A}}
-#nav{overflow-x:auto;scrollbar-width:none;justify-content:space-between;padding-inline:4px}
-#nav::-webkit-scrollbar{display:none}
+#nav{padding-inline:0;display:block}
+#navs{display:flex;overflow-x:auto;scrollbar-width:none;justify-content:space-between;padding-inline:4px}
+#navs::-webkit-scrollbar{display:none}
 #nav button{min-width:78px;padding:8px 6px;font-size:13px;flex:1 0 auto;position:relative}
-#nav{scroll-snap-type:x proximity}#nav button{scroll-snap-align:start}
-#nav.more-l{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 34px);mask-image:linear-gradient(to left,transparent 0,#000 34px)}
-#nav.more-r{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34px);mask-image:linear-gradient(to right,transparent 0,#000 34px)}
-#nav.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
+#navs{scroll-snap-type:x proximity}#nav button{scroll-snap-align:start}
+#navs.more-l{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 34px);mask-image:linear-gradient(to left,transparent 0,#000 34px)}
+#navs.more-r{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34px);mask-image:linear-gradient(to right,transparent 0,#000 34px)}
+#navs.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
 #nav button svg{width:26px;height:26px}
 #nav button.on,[data-theme=dark] #nav button.on{background:var(--on)}
 .seg button.on,[data-theme=dark] .seg button.on{background:var(--on);color:var(--navy)}
@@ -380,6 +381,7 @@ main.screen{overflow-x:clip}
 .lrn{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .lrn:first-of-type{border-top:0}
 .lrn span{flex:1}
+.lrn small.ok{color:var(--ok)}
 .lrn button{border:0;background:none;font-size:16px;padding:4px}
 /* ---------- סטטיסטיקה ---------- */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
@@ -421,6 +423,7 @@ main.screen{overflow-x:clip}
   <div class="hello"><div class="tb"><h1>🌐 מקורות</h1><small id="sr-sub"></small></div></div>
   <div class="seg" id="sr-tabs" role="tablist"><button type="button" data-st="me" class="on">👤 צריך לעבור</button><button type="button" data-st="agent">🤖 הסוכן קורא</button></div>
   <div id="sr-body"></div>
+  <div class="btns"><button class="btn" type="button" id="sr-edit">✏️ עריכה: מחיקת מקורות</button></div>
 </main>
 
 <!-- ===== קו"ח ===== -->
@@ -466,7 +469,7 @@ main.screen{overflow-x:clip}
   <div class="pf-pg card" data-pg="about" id="pf-about"></div>
 </main>
 
-<nav id="nav" aria-label="לשוניות">
+<nav id="nav" aria-label="לשוניות"><div id="navs">
   <button type="button" data-scr="jobs" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>משרות</button>
   <button type="button" data-scr="subs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>הגשות</button>
   <button type="button" data-scr="src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/></svg>מקורות</button>
@@ -474,7 +477,7 @@ main.screen{overflow-x:clip}
   <button type="button" data-scr="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M9 13h.01M15 13h.01M9.5 16.5h5M2.5 13v2M21.5 13v2"/><circle cx="12" cy="4" r="1"/></svg>סוכן</button>
   <button type="button" data-scr="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20v-6M12 20V8M18 20V4"/></svg>סטטיסטיקה</button>
   <button type="button" data-scr="prefs" data-gear="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</button>
-</nav>
+</div></nav>
 <button id="fab" type="button" aria-label="הגשה חדשה">+</button>
 
 <!-- חלונות -->
@@ -710,6 +713,7 @@ const TOK_KEY = PFX + 'אסימון', SYNC_KEY = PFX + 'סנכרון', UNDO_KEY 
 var JOBS = ל.jobsClean(storeJson(PFX + 'משרות', null)) || {v: 1, items: [], run: null};
 var AGENT = ל.agentClean(storeJson(PFX + 'סוכן', null));
 var SRC = ל.sourcesClean(storeJson(PFX + 'מקורות', null));
+ל.setAppCfg(AGENT.app);
 var CVS = storeJson(PFX + 'קוח', null);   // {at, roles: [...], dates: {role: iso}}
 const SUBS = () => D.file.subs.items, DECS = () => D.file.decs.items, NOTES = () => D.file.notes.items;
 const noteGet = id => live(NOTES()).find(n => n.id === id) || null;
@@ -754,7 +758,7 @@ function renderJobs(){
   $('jb-sub').textContent = all.length ? `${all.length} משרות מחכות` + (run?.at ? ' · סוכן ' + whenText(run.at) : '') : run?.at ? 'סוכן ' + whenText(run.at) : '';
   $('jb-tinder').disabled = !all.length && !rows.length;
   const qs = ל.openQuestions(AGENT, NOTES()).length;
-  $('jb-flags').innerHTML = (!tokenOk() ? `<div class="flag">🔗 <b>לחבר את הסוכן:</b> מדביקים אסימון אחד בהגדרות, והמשרות, ההגשות והמקורות מגיעים מהמאגר הפרטי.<div class="btns"><button class="btn primary" type="button" data-go="coach">🔗 לחיבור</button></div></div>` : '')
+  $('jb-flags').innerHTML = (ל.appCfg().notice ? `<div class="flag">📌 ${esc(ל.appCfg().notice)}</div>` : '') + (!tokenOk() ? `<div class="flag">🔗 <b>לחבר את הסוכן:</b> מדביקים אסימון אחד בהגדרות, והמשרות, ההגשות והמקורות מגיעים מהמאגר הפרטי.<div class="btns"><button class="btn primary" type="button" data-go="coach">🔗 לחיבור</button></div></div>` : '')
     + (SYNC_ERR && tokenOk() ? `<div class="flag warn">⚠️ ${esc(SYNC_ERR)}</div>` : '')
     + (run?.at && ל.localParts(Date.parse(run.at), ל.TZ_IL).date === today() && run.found != null ? `<div class="flag">🆕 הסוכן מצא <b>${run.found} משרות</b> ${esc(whenText(run.at))}${qs ? ` · <b>${qs === 1 ? 'שאלה אחת' : qs + ' שאלות'}</b> מחכות לך` : ''}</div>` : qs ? `<div class="flag" data-scr-go="agent" role="button">❓ <b>${qs === 1 ? 'שאלה אחת' : qs + ' שאלות'} מהסוכן</b> מחכות לך ›</div>` : '');
   $('jb-body').innerHTML = rows.length ? rows.map(r => `<div class="row-h"><b>${r.ic} ${esc(r.name)}</b><button type="button" data-deck="${r.k}">${r.list.length} ›</button></div>
@@ -793,21 +797,21 @@ function saveConfigQuiet(c){ D.config = Object.assign({}, D.config, c); store(PF
 $('dk-close').onclick = () => $('dlg-deck').close();
 $('dlg-deck').addEventListener('close', () => { $('dk-why').hidden = true; renderAll(); });
 function cardHtml(j, ctx, back){
-  const ap = appliedFor(j, ctx)[0], e = j.exp, et = ל.expText(e);
+  const ap = appliedFor(j, ctx)[0], e = j.exp, hd = new Set(ל.appCfg().hide), et = hd.has('exp') ? '' : ל.expText(e);
   const facts = [
-    (j.location || j.mode) && `<span>📍 ${esc([j.location, ל.modeName(j.mode)].filter(Boolean).join(' · '))}</span>`,
+    !hd.has('location') && (j.location || j.mode) && `<span>📍 ${esc([j.location, ל.modeName(j.mode)].filter(Boolean).join(' · '))}</span>`,
     et && `<span class="${e.ok === true ? 'ok' : e.ok === false ? 'no' : ''}">🧭 ניסיון ${esc(et)}${e.ok === true ? ' ✓' : e.ok === false ? ' ✗' : ''}</span>`,
-    j.level && `<span>🎚️ ${esc(ל.levelName(j.level))}</span>`,
-    ...j.skills.map(s => `<span class="${s.ok ? 'ok' : 'no'}" dir="auto">${s.ok ? '✓' : '✗'} ${esc(s.n)}</span>`),
-    j.salary && `<span>💰 ${esc(j.salary)}</span>`,
-    j.cv && `<span>📄 ${esc(ל.cvShort(j.cv))}</span>`,
+    !hd.has('level') && j.level && `<span>🎚️ ${esc(ל.levelName(j.level))}</span>`,
+    ...(hd.has('skills') ? [] : j.skills).map(s => `<span class="${s.ok ? 'ok' : 'no'}" dir="auto">${s.ok ? '✓' : '✗'} ${esc(s.n)}</span>`),
+    !hd.has('salary') && j.salary && `<span>💰 ${esc(j.salary)}</span>`,
+    !hd.has('cv') && j.cv && `<span>📄 ${esc(ל.cvShort(j.cv))}</span>`,
   ].filter(Boolean).join('');
   return `<div class="tcard ${ל.bandOf(j.match).k}${back ? ' back' : ''}" data-card="${esc(j.id)}">
     <div class="stamp yes">הגשה</div><div class="stamp nope">לא</div><div class="stamp keep">שמירה</div>
     <div class="top">${ap ? `<button type="button" class="tpill" data-ap="${esc(j.id)}">📮 הגשת כאן · ${esc(dShort(ap.date))}${ap.cv ? ' · ' + esc(ל.cvShort(ap.cv) || ap.cv.role) : ''}</button>` : '<span></span>'}<div class="pct">${j.match}%<small>התאמה</small></div></div>
     <div class="tt" dir="auto">${esc(j.titleHe || j.title)}</div><div class="co" dir="auto">${esc(j.company)}</div>
     <div class="facts">${facts}</div>
-    <div class="ft"><span dir="auto">${esc(j.source)}${j.postedAt || j.foundAt ? ' · ' + esc(ל.ago(j.postedAt || j.foundAt)) : ''}</span><span class="lg">${j.lang === 'en' ? '🌐 תורגם' : 'עברית'}</span></div></div>`;
+    <div class="ft"><span dir="auto">${hd.has('source') ? '' : esc(j.source)}${j.postedAt || j.foundAt ? ' · ' + esc(ל.ago(j.postedAt || j.foundAt)) : ''}</span><span class="lg">${j.lang === 'en' ? '🌐 תורגם' : 'עברית'}</span></div></div>`;
 }
 function renderDeck(){
   if(!$('dlg-deck').open) return;
@@ -1012,26 +1016,36 @@ $('sd-save').onclick = () => {
 /* =====================================================================
    מקורות
    ===================================================================== */
-var SR_TAB = 'me';
+var SR_TAB = 'me', SR_EDIT = false;
 const visitedMap = () => Object.fromEntries(ל.notesOf(NOTES(), 'visited').map(n => [n.sid, n.date]));
+const srcRemoved = () => ל.notesOf(NOTES(), 'srcdel').map(n => n.sid);
+/* מ-v3: "הסוכן קורא" = רק מה שהסוכן באמת משך ממנו משרות. מה שנפתח בלי משרות עובר ל"צריך לעבור", עם מה שהסוכן ניסה. ✏️ עריכה = מחיקת מקורות */
 function renderSrc(){
-  const vm = visitedMap(), me = SRC.items.filter(s => s.access === 'me'), ag = SRC.items.filter(s => s.access === 'agent');
+  const vm = visitedMap(), rm = new Set(srcRemoved()), L = SRC.items.filter(s => !rm.has(s.id)), me = L.filter(s => ל.srcAccess(s) === 'me'), ag = L.filter(s => ל.srcAccess(s) === 'agent');
+  $('sr-edit').textContent = SR_EDIT ? '✓ סיום עריכה' : '✏️ עריכה: מחיקת מקורות'; $('sr-edit').classList.toggle('primary', SR_EDIT);
+  const del = s => SR_EDIT ? `<button type="button" class="st r" data-del="${esc(s.id)}" aria-label="מחיקה">🗑</button>` : '';
   document.querySelectorAll('#sr-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.st === SR_TAB); b.textContent = (b.dataset.st === 'me' ? '👤 צריך לעבור' : '🤖 הסוכן קורא') + ` (${b.dataset.st === 'me' ? me.length : ag.length})`; });
   const doneToday = me.filter(s => vm[s.id] === today()).length;
   $('sr-sub').textContent = me.length ? `עברת היום על ${doneToday} מתוך ${me.length}` : '';
   if(!SRC.items.length){ $('sr-body').innerHTML = `<div class="empty">${tokenOk() ? 'עוד אין מקורות במאגר' : 'המקורות נמצאים במאגר הפרטי. מתחברים בהגדרות ← 🔗 חיבור לסוכן'}</div>`; return; }
   const run = AGENT.run || JOBS.run, sites = run?.sites || [];
   if(SR_TAB === 'me'){
-    $('sr-body').innerHTML = `<div class="note">אתרים וקבוצות שהסוכן לא יכול לקרוא. לחיצה פותחת, ✓ מסמן שעברת היום</div>` + ל.sourcesView(SRC.items, vm, 'me', today()).map(g => `<div class="row-h"><b>${g.name}</b><span class="muted">${g.list.length}</span></div>`
-      + g.list.map(s => `<div class="it" data-src="${esc(s.id)}" role="button"><span class="b"><span class="t" dir="auto">${esc(s.name)}</span><span class="s">${s.today ? '✓ עברת היום' : s.visited ? 'עברת ' + esc(ל.dayShort(s.visited)) : 'עוד לא'}${s.area ? ' · ' + esc(s.area) : ''}</span></span><button type="button" class="st${s.today ? ' done' : ''}" data-vis="${esc(s.id)}">${s.today ? '✓ עברתי' : '✓'}</button><span class="st">↗</span></div>`).join('')).join('');
+    $('sr-body').innerHTML = `<div class="note">אתרים וקבוצות שהסוכן לא מושך מהם משרות${SR_EDIT ? '. 🗑 מוחק מקור (גם הסוכן מפסיק לבדוק אותו)' : '. לחיצה פותחת, ✓ מסמן שעברת היום'}</div>` + ל.sourcesView(SRC.items, vm, 'me', today(), [...rm]).map(g => `<div class="row-h"><b>${g.name}</b><span class="muted">${g.list.length}</span></div>`
+      + g.list.map(s => `<div class="it" data-src="${esc(s.id)}" role="button"><span class="b"><span class="t" dir="auto">${esc(s.name)}</span><span class="s">${s.today ? '✓ עברת היום' : s.visited ? 'עברת ' + esc(ל.dayShort(s.visited)) : 'עוד לא'}${s.area ? ' · ' + esc(s.area) : ''}${s.access === 'agent' && s.last ? ' · 🤖 ' + esc(s.last.ok ? 'נפתח, 0 משרות' : s.last.err || 'נכשל') : ''}</span></span>${SR_EDIT ? del(s) : `<button type="button" class="st${s.today ? ' done' : ''}" data-vis="${esc(s.id)}">${s.today ? '✓ עברתי' : '✓'}</button><span class="st">↗</span>`}</div>`).join('')).join('');
   } else {
-    $('sr-body').innerHTML = `<div class="note">${run?.at ? `🕔 ריצה אחרונה: ${esc(whenText(run.at))}` : 'הסוכן עוד לא רץ'}</div>` + ל.sourcesView(SRC.items, vm, 'agent', today()).map(g => `<div class="row-h"><b>${g.name}</b><span class="muted">${g.list.length}</span></div>`
+    $('sr-body').innerHTML = `<div class="note">${run?.at ? `🕔 ריצה אחרונה: ${esc(whenText(run.at))}` : 'הסוכן עוד לא רץ'}</div>` + ל.sourcesView(SRC.items, vm, 'agent', today(), [...rm]).map(g => `<div class="row-h"><b>${g.name}</b><span class="muted">${g.list.length}</span></div>`
       + g.list.map(s => { const r = sites.find(x => x.name === s.name || x.id === s.id);
-        return `<div class="it" data-src="${esc(s.id)}" role="button"><span class="b"><span class="t" dir="auto">${esc(s.name)}</span><span class="s">${r ? (r.ok ? `✓ ${r.n ?? 0} משרות` : '✗ ' + esc(r.err || 'נכשל')) : 'עוד לא נבדק'}</span></span><span class="st${r && !r.ok ? ' r' : ''}">↗</span></div>`; }).join('')).join('');
+        return `<div class="it" data-src="${esc(s.id)}" role="button"><span class="b"><span class="t" dir="auto">${esc(s.name)}</span><span class="s">✓ ${+(r?.n ?? s.last?.n) || 0} משרות בריצה האחרונה</span></span>${SR_EDIT ? del(s) : '<span class="st">↗</span>'}</div>`; }).join('')).join('');
   }
 }
 $('sr-tabs').onclick = e => { const b = e.target.closest('[data-st]'); if(b){ SR_TAB = b.dataset.st; renderSrc(); } };
+$('sr-edit').onclick = () => { SR_EDIT = !SR_EDIT; renderSrc(); };
 $('sr-body').addEventListener('click', e => {
+  const x = e.target.closest('[data-del]');
+  if(x){ const s = SRC.items.find(y => y.id === x.dataset.del), id = 'sd:' + x.dataset.del;
+    saveNote({id, kind: 'srcdel', sid: x.dataset.del, name: s?.name || ''});
+    toast('🗑 ' + (s?.name || 'המקור') + ' נמחק', {undo: () => saveNote({id, kind: 'srcdel', sid: x.dataset.del, deleted: true})}); return; }
+  if(SR_EDIT) return;
   const v = e.target.closest('[data-vis]');
   if(v){ const id = v.dataset.vis, cur = visitedMap()[id];
     if(cur === today()) saveNote({id: 'v:' + id, kind: 'visited', sid: id, date: '', deleted: true});
@@ -1113,9 +1127,9 @@ function renderAgent(){
   $('ag-body').innerHTML = `<div class="flag">🕔 ${run?.at ? `ריצה אחרונה: ${esc(whenText(run.at))} · ${sites.length} אתרים · ${run.found ?? 0} משרות${failed ? ` · ${failed} נכשלו` : ''}` : 'הסוכן עוד לא רץ'}${run?.text ? `<div class="note" style="margin-bottom:0">${esc(run.text)}</div>` : ''}${running ? `<div class="note" style="margin-bottom:0">🔄 ריצה יזומה התחילה ${esc(whenText(RUN.at))}. לוקח בערך 10–20 דקות</div>` : RUN.conclusion && RUN.conclusion !== 'success' ? `<div class="note" style="margin-bottom:0">⚠️ הריצה היזומה האחרונה ${RUN.conclusion === 'failure' ? 'נכשלה' : 'לא הסתיימה'} (${esc(whenText(RUN.at))})</div>` : ''}</div>
     <div class="card"><h2><span>❓</span><span>שאלות ממני</span><span class="side">${qs.length || ''}</span></h2>${qs.length ? qs.map(q => `<div class="qa">${esc(q.q)}<div class="ans">${q.opts.map(o => `<button type="button" data-qa="${esc(q.id)}" data-a="${esc(o)}">${esc(o)}</button>`).join('')}<button type="button" data-qa="${esc(q.id)}" data-a="">✏️ תשובה</button></div></div>`).join('') : '<div class="note">אין שאלות פתוחות</div>'}</div>
     <div class="card"><h2><span>💡</span><span>מה למדתי</span></h2>${lr.length ? lr.map(x => `<div class="lrn"><span>${esc(x.text)}</span><button type="button" data-fg="${esc(x.id)}" aria-label="לשכוח">🗑</button></div>`).join('') : '<div class="note">עוד לא. הסוכן לומד ממה שמסמנים ✕ ו-✓ ומהתשובות</div>'}</div>
-    <div class="card"><h2><span>✉️</span><span>פידבק לסוכן</span></h2><textarea id="ag-fb" rows="3" placeholder="מה לשנות בחיפוש? למשל: רק מרכז, בלי משמרות, יותר BA"></textarea>
+    <div class="card"><h2><span>✉️</span><span>פידבק לסוכן</span></h2><textarea id="ag-fb" rows="3" placeholder="מה לשנות בחיפוש או באפליקציה? למשל: רק מרכז, יותר BA, להסתיר שכר, משרות מעל שבועיים לסוף"></textarea>
       <div class="btns"><button class="btn primary" type="button" id="ag-send">📨 שליחה</button></div>
-      ${fb.slice(0, 8).map(n => `<div class="lrn"><span><small class="muted">${esc(whenText(n.at))}</small><br>${esc(n.text)}</span><button type="button" data-fbd="${esc(n.id)}" aria-label="מחיקה">🗑</button></div>`).join('')}</div>
+      ${fb.slice(0, 8).map(n => { const rp = AGENT.replies.filter(r => r.fid === n.id).pop(); return `<div class="lrn"><span><small class="muted">${esc(whenText(n.at))}</small><br>${esc(n.text)}${rp ? `<br><small class="${rp.done ? 'ok' : 'muted'}">🤖 ${rp.done ? '✓ ' : ''}${esc(rp.text)}</small>` : ''}</span><button type="button" data-fbd="${esc(n.id)}" aria-label="מחיקה">🗑</button></div>`; }).join('')}</div>
     ${AGENT.cvTips.length ? `<div class="card"><h2><span>📄</span><span>הצעות לקו״ח</span></h2>${AGENT.cvTips.map(t => `<div class="lrn"><span><b dir="ltr">${esc(t.role)}</b>: ${esc(t.text)}</span></div>`).join('')}<div class="note">הצעות בלבד. שינוי בקובץ רק אחרי אישור שלך בצ׳אט</div></div>` : ''}
     ${AGENT.runs.length ? `<div class="card"><h2><span>🕘</span><span>ריצות אחרונות</span></h2>${AGENT.runs.slice(-6).reverse().map(r => `<div class="lrn"><span>${esc(whenText(r.at))} · ${r.found ?? 0} משרות${r.text ? ' · ' + esc(r.text) : ''}</span></div>`).join('')}</div>` : ''}`;
   if(running && Date.now() - (RUN.checked || 0) > 30e3) runCheck();
@@ -1135,15 +1149,29 @@ const ACT_URL = p => `https://api.github.com/repos/${ל.REPO.owner}/${ל.REPO.na
 $('ag-run').onclick = async () => {
   if(!tokenOk()) return toast('קודם מתחברים (הגדרות ← 🔗 חיבור לסוכן)', {err: true});
   if(!await sure('להריץ את הסוכן עכשיו?', '▶ הרצה', {danger: false, note: 'הוא עובר על האתרים, קורא את מה שסימנת ואת הפידבק, ומעדכן את המשרות. בערך 10–20 דקות'})) return;
-  try{
-    await syncNow();
-    const r = await gh('POST', ACT_URL('workflows/agent.yml/dispatches'), {ref: ל.REPO.branch});
-    if(r.status === 404) throw new Error('אין עדיין תהליך הרצה במאגר, או שלאסימון אין הרשאת Actions');
-    if(r.status === 401 || r.status === 403) throw new Error('לאסימון אין הרשאת Actions (קריאה וכתיבה) על avoda-data');
-    if(r.status !== 204 && r.status !== 200) throw new Error('ההרצה לא התחילה (' + r.status + ')');
-    RUN = {at: nowIso(), status: 'queued'}; store(PFX + 'ריצה', JSON.stringify(RUN)); toast('▶ הסוכן התחיל. אפשר לסגור את האפליקציה'); renderAll();
-  }catch(e){ toast(e.message || String(e), {err: true, ms: 7000}); }
+  try{ await syncNow(); await dispatchRun(); toast('▶ הסוכן התחיל. אפשר לסגור את האפליקציה'); }
+  catch(e){ toast(e.message || String(e), {err: true, ms: 7000}); }
 };
+async function dispatchRun(){
+  const r = await gh('POST', ACT_URL('workflows/agent.yml/dispatches'), {ref: ל.REPO.branch});
+  if(r.status === 404) throw new Error('אין עדיין תהליך הרצה במאגר, או שלאסימון אין הרשאת Actions');
+  if(r.status === 401 || r.status === 403) throw new Error('לאסימון אין הרשאת Actions (קריאה וכתיבה) על ' + ל.REPO.name);
+  if(r.status !== 204 && r.status !== 200) throw new Error('ההרצה לא התחילה (' + r.status + ')');
+  RUN = {at: nowIso(), status: 'queued'}; store(PFX + 'ריצה', JSON.stringify(RUN)); renderAll();
+}
+/* מ-v3: גיבוי לריצה היומית. GitHub לא תמיד מפעיל את התזמון, אז מ-06:00, אם עוד לא הייתה ריצה היום, האפליקציה מפעילה אחת בעצמה (פעם ביום) */
+async function autoRun(){
+  const il = ל.localParts(Date.now(), ל.TZ_IL), day = il.date;
+  if(!tokenOk() || il.h < 6 || store(PFX + 'הרצה-אוטומטית') === day || (RUN.status && RUN.status !== 'completed')) return;
+  const last = (AGENT.run || JOBS.run)?.at; if(last && ל.localParts(Date.parse(last), ל.TZ_IL).date === day) return;
+  store(PFX + 'הרצה-אוטומטית', day);
+  try{
+    const r = await gh('GET', ACT_URL('runs?per_page=1'));
+    const x = r.data?.workflow_runs?.[0];
+    if(x && ל.localParts(Date.parse(x.created_at), ל.TZ_IL).date === day) return;
+    await dispatchRun(); toast('🤖 הסוכן לא רץ הבוקר, אז הפעלתי אותו עכשיו. בערך 15 דקות');
+  }catch(e){}
+}
 async function runCheck(){
   if(!tokenOk() || !RUN.at) return;
   RUN.checked = Date.now();
@@ -1215,7 +1243,7 @@ async function ghPut(path, text, sha, msg){
 /** מה שהסוכן כותב: [מפתח, קובץ במאגר, ניקוי, שמירה] */
 const AGENT_FILES = [
   ['jobsSha', 'משרות.json', ל.jobsClean, (c, t) => { JOBS = c; store(PFX + 'משרות', t); }],
-  ['agentSha', 'סוכן.json', ל.agentClean, (c, t) => { AGENT = c; store(PFX + 'סוכן', t); }],
+  ['agentSha', 'סוכן.json', ל.agentClean, (c, t) => { AGENT = c; ל.setAppCfg(c.app); store(PFX + 'סוכן', t); }],
   ['srcSha', 'מקורות.json', ל.sourcesClean, (c, t) => { SRC = c; store(PFX + 'מקורות', t); }],
 ];
 const PHONE_FILES = [['subs', 'הגשות מהטלפון'], ['decs', 'החלטות על משרות מהטלפון'], ['notes', 'תשובות ופידבק מהטלפון']];
@@ -1249,7 +1277,7 @@ async function syncNow(manual){
     renderAll();
   }finally{ syncBusy = false; }
 }
-function syncAuto(){ if(tokenOk() && Date.now() - Date.parse(SYNC.at || 0) > 60e3) syncNow(); }
+function syncAuto(){ if(tokenOk() && Date.now() - Date.parse(SYNC.at || 0) > 60e3) syncNow().then(autoRun, () => {}); }
 function renderPfCoach(){
   $('pf-coach').innerHTML = `<div class="note" style="margin-top:0">המשרות, ההגשות והמקורות נמצאים במאגר פרטי (${esc(ל.REPO.name)}). כל בוקר ב-05:00 הסוכן (Claude) עובר על האתרים, קורא את מה שסימנת, את התשובות ואת הפידבק, וכותב משרות חדשות.</div>
     <div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">${tokenOk() ? '🟢' : '⚪'}</span><span class="b"><span class="t">${tokenOk() ? 'מחובר' : 'לא מחובר'}</span><span class="s">${esc(SYNC_ERR ? '⚠️ ' + SYNC_ERR : SYNC.at ? 'סנכרון אחרון: ' + whenText(SYNC.at) : 'עוד לא סונכרן')}</span></span></div>
@@ -1336,14 +1364,14 @@ setInterval(() => { if(document.hidden) return; if(today() !== DAY_NOW){ DAY_NOW
 const NAV_FIXED = ['jobs', 'prefs'];
 function navButtons(){ return [...document.querySelectorAll('#nav button[data-scr]')]; }
 /* הסרגל נגלל לצדדים: דהייה בצד שיש בו עוד לשוניות (RTL: scrollLeft שלילי כשגוללים שמאלה) */
-function navEdges(){ const n = $('nav'); if(!n) return; const max = n.scrollWidth - n.clientWidth, x = Math.abs(n.scrollLeft);
+function navEdges(){ const n = $('navs'); if(!n) return; const max = n.scrollWidth - n.clientWidth, x = Math.abs(n.scrollLeft);
   n.classList.toggle('more-l', max - x > 2); n.classList.toggle('more-r', x > 2); }
-$('nav').addEventListener('scroll', navEdges, {passive: true}); addEventListener('resize', navEdges); setTimeout(navEdges, 0);
+$('navs').addEventListener('scroll', navEdges, {passive: true}); addEventListener('resize', navEdges); setTimeout(navEdges, 0);
 function applyNav(){
   const key = JSON.stringify([D.config.navOrder || [], D.config.navHidden || []]);
   if(key === applyNav.k) return;
   applyNav.k = key;
-  const nav = $('nav'), btns = navButtons(), order = D.config.navOrder || [], hidden = new Set(D.config.navHidden || []);
+  const nav = $('navs'), btns = navButtons(), order = D.config.navOrder || [], hidden = new Set(D.config.navHidden || []);
   const idx = id => { const i = order.indexOf(id); return i < 0 ? 500 + btns.findIndex(b => b.dataset.scr === id) : i; };
   btns.sort((a, b) => idx(a.dataset.scr) - idx(b.dataset.scr)).forEach(b => { b.hidden = hidden.has(b.dataset.scr) && !NAV_FIXED.includes(b.dataset.scr); nav.appendChild(b); });
 }
