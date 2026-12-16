@@ -1818,6 +1818,11 @@ show(SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : D.confi
 document.documentElement.classList.remove('booting');
 if(NEW_USER) onboard(); else setTimeout(permsSetup, 1500);
 nativeInit();
+/* מ-v2 (נועה): קישור עם המפתח (…/avoda-noa/#k=<אסימון>) מתחבר לבד, בלי להדביק. המפתח נשמר בדפדפן ונמחק מהכתובת */
+(function(){ const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/); if(!m) return;
+  store(TOK_KEY, m[1]); SYNC = {}; store(SYNC_KEY, '{}'); SYNC_ERR = '';
+  history.replaceState(null, '', location.pathname + location.search);
+  setTimeout(() => toast('🔗 מחובר. מושך את המשרות…'), 300); })();
 setTimeout(() => { syncAuto(); if(store(PFX + 'ממתין')) askApplied(); }, 1200);
 if(LOCAL){
   updBadge(); setTimeout(() => checkUpdate(), 2500); backupDaily();
