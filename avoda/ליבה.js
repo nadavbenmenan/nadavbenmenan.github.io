@@ -232,8 +232,15 @@ function applyUrl(u) {
 }
 /* ---------- מילוי טופס הגשה (מ-v7): אתרים עם טופס פשוט (בלי כניסה לחשבון) נפתחים בתוך האפליקציה,
    השדות מתמלאים מ"פרטים להגשה" וקו"ח המומלצים מצורפים. נדב בודק ולוחץ שליחה בעצמו ---------- */
+/* נבדקו 18.12.2026 (דף משרה אמיתי מכל אתר): טופס עם שדה קו"ח, בלי כניסה לחשבון. דרושים IL ו-AllJobs: רק עם חשבון, לא כאן */
 const FORM_SITES = [
   {k: 'stla', name: 'Secret Tel Aviv', test: /^https?:\/\/jobs\.secrettelaviv\.com\/job\//, lang: 'en'},
+  {k: 'elad', name: 'אלעד מערכות', test: /^https?:\/\/careers\.eladsoft\.com\/jobs\//},
+  {k: 'dialog', name: 'דיאלוג', test: /^https?:\/\/(www\.)?dialog\.co\.il\/.*jobpage/i},
+  {k: 'matrix', name: 'מטריקס', test: /^https?:\/\/(www\.)?matrix\.co\.il\/jobs\//},
+  {k: 'aman', name: 'אמן', test: /^https?:\/\/(www\.)?aman\.co\.il\/careers\//},
+  {k: 'nisha', name: 'נישה', test: /^https?:\/\/(www\.)?nisha\.co\.il\/job\//},
+  {k: 'gotfriends', name: 'Gotfriends', test: /^https?:\/\/(www\.)?gotfriends\.co\.il\/jobslobby\//},
 ];
 const formSite = u => FORM_SITES.find(f => f.test.test(String(u || ''))) || null;
 const ME_FIELDS = [['first', 'שם פרטי'], ['last', 'שם משפחה'], ['email', 'מייל'], ['phone', 'טלפון']];
@@ -262,8 +269,8 @@ function formFill(doc, me, cv) {
     return norm(t + ' ' + (el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.name || '') + ' ' + (el.id || ''));
   };
   const RULES = [
-    ['first', /first.?name|given.?name|fname|שם פרטי/],
-    ['last', /last.?name|family.?name|surname|lname|שם משפחה/],
+    ['first', /first.?name|given.?name|(^|[^a-z])fname|שם פרטי/],
+    ['last', /last.?name|family.?name|surname|(^|[^a-z])lname|שם משפחה/],
     ['email', /e-?mail|מייל|דוא"?ל|דואר אלקטרוני/],
     ['phone', /phone|mobile|cell|טלפון|נייד/],
     ['full', /full.?name|your.?name|applicant.?name|\bname\b|שם מלא|^ *שם *$/],
@@ -274,7 +281,11 @@ function formFill(doc, me, cv) {
     Object.getOwnPropertyDescriptor(P, 'value').set.call(el, v);
     el.dispatchEvent(new W.Event('input', {bubbles: true})); el.dispatchEvent(new W.Event('change', {bubbles: true}));
   };
-  const ins = [...doc.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=file])')].filter(el => !el.disabled && !el.readOnly);
+  // רק בטפסים שיש בהם שדה קובץ (טופס ההגשה), לא בחיפוש, בכניסה לחשבון או ב"צור קשר". אין טופס כזה: כל הדף
+  const scopes = [...doc.querySelectorAll('form')].filter(fm => fm.querySelector('input[type=file]'));
+  const pick = sel => scopes.length ? scopes.flatMap(fm => [...fm.querySelectorAll(sel)]) : [...doc.querySelectorAll(sel)];
+  const TRAP = /leave this field blank|honeypot|website|url|linkedin|otp|captcha|search|חיפוש|keyword|משרה|password|סיסמ/;
+  const ins = pick('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=file]):not([type=url]):not([type=password]):not([type=search])').filter(el => !el.disabled && !el.readOnly && !TRAP.test(labelOf(el)));
   const used = new Set();
   for (const el of ins) {
     const t = labelOf(el), ty = (el.type || '').toLowerCase();
@@ -282,24 +293,26 @@ function formFill(doc, me, cv) {
     if (!k) for (const [kk, re] of RULES) if (re.test(t)) { k = kk; break; }
     if (!k || !val[k]) continue;
     if (k === 'full' && (used.has('first') || used.has('last'))) continue;
-    if (/search|חיפוש|keyword/.test(t)) continue;
     if (!el.value) set(el, val[k]);
     if (el.value === val[k]) { used.add(k); if (!out.includes(k)) out.push(k); }
   }
   if (cv && cv.b64) {
-    const fs = [...doc.querySelectorAll('input[type=file]')];
-    const f = fs.find(el => /cv|resume|קורות|קו"?ח|curriculum/.test(labelOf(el))) || (fs.length === 1 ? fs[0] : null);
-    if (f && !(f.files && f.files.length)) {
+    const all = [...doc.querySelectorAll('input[type=file]')], cvLike = all.filter(el => /cv|resume|קורות|קו"?ח|curriculum|file/.test(labelOf(el)));
+    const targets = cvLike.length ? cvLike : all.length === 1 ? all : [];
+    let ok = false;
+    for (const f of targets) {
+      if (f.files && f.files.length) { ok = true; continue; }
       try {
         const bin = W.atob(cv.b64), u8 = new W.Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         const dt = new W.DataTransfer(); dt.items.add(new W.File([u8], cv.name || 'CV.pdf', {type: 'application/pdf'}));
-        f.files = dt.files; f.dispatchEvent(new W.Event('change', {bubbles: true}));
+        f.files = dt.files; f.dispatchEvent(new W.Event('input', {bubbles: true})); f.dispatchEvent(new W.Event('change', {bubbles: true}));
       } catch (e) { }
+      if (f.files && f.files.length) ok = true;
     }
-    if (f && f.files && f.files.length) out.push('cv');
+    if (ok) out.push('cv');
   }
   for (const fm of doc.querySelectorAll('form')) {
-    if (fm.dataset.avoda || !fm.querySelector('input[type=email],input[type=file]')) continue;
+    if (fm.dataset.avoda || !fm.querySelector('input[type=file]')) continue;
     fm.dataset.avoda = '1';
     fm.addEventListener('submit', () => { try { W.AvodaForm && W.AvodaForm.submitted(); } catch (e) { } W.__avodaSubmitted = true; });
   }
@@ -325,18 +338,28 @@ function deckView(jobs, decisions, o) {
   return (jobs || []).filter(j => {
     const d = dm.get(j.id);
     if (j.paid) return false;
+    if (o.source && j.source !== o.source) return false;
     if (o.saved) return d && d.act === 'save';
     if (d && d.act !== 'open') return false;
     return !o.domain || o.domain === 'all' || j.domain === o.domain;
   }).map(j => [j, jobAgeDays(j, o.now)]).sort(([a, ga], [b, gb]) => (b.match - a.match) || (ga - gb) || (a.id < b.id ? -1 : 1)).map(x => x[0]);
 }
 /** הבית במצב השורות: שורה לכל תחום שיש בו משרות, ואז "הכול" ו"שמורות להמשך" */
-function homeRows(jobs, decisions, now) {
-  const rows = DOMAINS.map(d => Object.assign({}, d, {list: deckView(jobs, decisions, {domain: d.k, now})})).filter(r => r.list.length);
-  const all = deckView(jobs, decisions, {domain: 'all', now}), saved = deckView(jobs, decisions, {saved: true, now});
+function homeRows(jobs, decisions, now, source) {
+  const rows = DOMAINS.map(d => Object.assign({}, d, {list: deckView(jobs, decisions, {domain: d.k, now, source})})).filter(r => r.list.length);
+  const all = deckView(jobs, decisions, {domain: 'all', now, source}), saved = deckView(jobs, decisions, {saved: true, now, source});
   if (all.length && rows.length > 1) rows.push({k: 'all', name: 'הכול', short: 'הכול', ic: '🗃️', list: all});
   if (saved.length) rows.push({k: 'saved', name: 'שמורות להמשך', short: 'שמורות', ic: '🔖', list: saved});
   return rows;
+}
+/** סינון לפי אתר (מ-v8): כמה משרות מחכות מכל מקור, מהגדול לקטן. form = יש בו מילוי טופס אוטומטי */
+function sourceCounts(jobs, decisions) {
+  const m = new Map();
+  for (const j of deckView(jobs, decisions, {domain: 'all'})) {
+    const k = j.source || 'אחר', x = m.get(k) || {name: k, n: 0, form: false};
+    x.n++; if (formSite(j.url)) x.form = true; m.set(k, x);
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
 }
 /** החלטה חדשה + רשומת "ביטול" לערימת הקודם: מה היה לפני (או כלום) */
 function decide(decisions, jobId, act, extra, at) {
@@ -604,7 +627,7 @@ return {
   TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss,
   PREFS, pref,
   DOMAINS, domainName, domainOf, domainFix, APP_DEF, CARD_FIELDS, appCfgClean, setAppCfg, appCfg, jobAgeDays, jobRank, BANDS, bandOf, LEVELS, levelName, expText, expBand, cvFlag, cvShort, MODES, modeName, SOURCE_KINDS,
-  jobsClean, applyUrl, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
+  jobsClean, applyUrl, sourceCounts, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
   companyKey, aliasRoot, appliedTo, aliasHints,
   STATUSES, statusOf, responded, subsView, migrateOld, subFromJob,
   jobOutcome, STAGE_KEYS, STAT_BY, stageStats, ADV_BY, advStats,
