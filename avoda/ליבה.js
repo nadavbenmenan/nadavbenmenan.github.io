@@ -219,7 +219,7 @@ function jobsClean(raw) {
     salary: j.salary ? String(j.salary) : '', cv: j.cv && j.cv.role ? {role: String(j.cv.role), lang: j.cv.lang === 'en' ? 'en' : 'he'} : null,
     source: String(j.source || ''), url: String(j.url || ''), postedAt: j.postedAt || '', foundAt: j.foundAt || '',
     lang: j.lang === 'en' ? 'en' : 'he', why: String(j.why || ''), missing: String(j.missing || ''), desc: String(j.desc || ''),
-    reqs: (Array.isArray(j.reqs) ? j.reqs : []).map(String), stage: j.stage || '',
+    reqs: (Array.isArray(j.reqs) ? j.reqs : []).map(String), stage: j.stage || '', paid: !!j.paid,
   }));
   return {v: 1, updatedAt: raw.updatedAt || '', run: raw.run && typeof raw.run === 'object' ? raw.run : null, items};
 }
@@ -228,16 +228,18 @@ function jobsClean(raw) {
 const ACTS = {apply: {ic: '✓', name: 'הוגש'}, no: {ic: '✕', name: 'הוסר'}, skip: {ic: '⏭', name: 'דולג'}, save: {ic: '🔖', name: 'נשמר'}, open: {ic: '↗', name: 'נפתח'}};
 const decisionOf = (decisions, jobId) => live(decisions).find(d => d.id === jobId) || null;
 function decMap(decisions) { const m = new Map(); for (const d of live(decisions)) m.set(d.id, d); return m; }
-/** החפיסה: משרות שעוד לא החלטתי עליהן (או שמורות, ב"שמורות"), בתחום. מ-v3: לפי התאמה וגיל יחד (jobRank), ישנות ונמוכות בסוף */
+/** החפיסה: משרות שעוד לא החלטתי עליהן (או שמורות, ב"שמורות"), בתחום.
+ *  מ-v4: רק לפי אחוז התאמה, מהגבוה לנמוך (בתיקו: החדשה קודם). משרה שאי אפשר להגיש אליה בלי תשלום (paid, למשל AllJobs VIP) לא מוצגת */
 function deckView(jobs, decisions, o) {
   o = o || {};
   const dm = decMap(decisions);
   return (jobs || []).filter(j => {
     const d = dm.get(j.id);
+    if (j.paid) return false;
     if (o.saved) return d && d.act === 'save';
     if (d && d.act !== 'open') return false;
     return !o.domain || o.domain === 'all' || j.domain === o.domain;
-  }).map(j => [j, jobRank(j, o.now)]).sort(([a, ra], [b, rb]) => (ra.tail - rb.tail) || (rb.score - ra.score) || (ra.age - rb.age) || (a.id < b.id ? -1 : 1)).map(x => x[0]);
+  }).map(j => [j, jobAgeDays(j, o.now)]).sort(([a, ga], [b, gb]) => (b.match - a.match) || (ga - gb) || (a.id < b.id ? -1 : 1)).map(x => x[0]);
 }
 /** הבית במצב השורות: שורה לכל תחום שיש בו משרות, ואז "הכול" ו"שמורות להמשך" */
 function homeRows(jobs, decisions, now) {
