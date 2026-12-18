@@ -889,10 +889,34 @@ function whyAsk(j){
 }
 /** ✓: פותחים את הקישור, וכשחוזרים לאפליקציה שואלים "הגשת?" */
 function applyFlow(j){
+  if(NATIVE && ל.formSite(j.url) && NPhone.applyForm) return formApply(j);
   if(!pref('swipeAsk')){ act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); if(j.url) openUrl(ל.applyUrl(j.url)); return; }
   act(j, 'open'); DK.pending = j.id; store(PFX + 'ממתין', j.id); renderDeck();
   if(j.url){ openUrl(ל.applyUrl(j.url)); if(!NATIVE) setTimeout(() => askApplied(), 1200); }
   else { toast('אין קישור למשרה הזו'); askApplied(); }
+}
+/* ---------- מילוי טופס הגשה (מ-v7): Secret Tel Aviv וכו' נפתחים בתוך האפליקציה, ממולאים, עם קו"ח מצורפים ---------- */
+const ME = () => ל.meClean(storeJson(PFX + 'פרטי הגשה', {}));
+async function formApply(j){
+  let me = ME();
+  if(!ל.meOk(me)){
+    const r = await ask('פרטים לטופס ההגשה (פעם אחת, נשמר רק בטלפון)', ל.ME_FIELDS.map(([k, n]) => ({label: n, value: me[k], req: true, type: k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'})), {ok: 'המשך'});
+    if(!r) return;
+    me = ל.meClean(Object.fromEntries(ל.ME_FIELDS.map(([k], i) => [k, r[i]]))); store(PFX + 'פרטי הגשה', JSON.stringify(me));
+  }
+  const c = ל.formCv(j, CVS?.roles); let cv = null;
+  if(c){ toast('מכין את קו"ח…', {ms: 20000}); try{ cv = {name: c.name, b64: await cvB64(c.path)}; }catch(e){ cv = null; } document.querySelectorAll('.toast').forEach(t => t.remove()); }
+  act(j, 'open'); renderDeck();
+  let res = {};
+  try{ res = await NPhone.applyForm({url: ל.applyUrl(j.url), script: ל.formFillJs(me, cv), cvB64: cv?.b64 || '', cvName: cv?.name || '', title: j.company || j.title}) || {}; }
+  catch(e){ toast('לא נפתח: ' + (e.message || e), {err: true}); return; }
+  if(res.submitted){ act(c ? Object.assign({}, j, {cv: {role: c.role, lang: c.lang}}) : j, 'apply'); toast('✓ נשלח ונשמר בהגשות' + (c ? ' · ' + ל.cvShort(c) : ''), {undo: undoLast}); return; }
+  DK.pending = j.id; askApplied();
+}
+async function cvB64(path){
+  const f = await gh('GET', ל.repoUrl(path, ל.CV_REPO) + '?ref=' + ל.CV_REPO.branch);
+  if(f.status !== 200 || !f.data?.content) throw new Error('ההורדה נכשלה (' + f.status + ')');
+  return String(f.data.content).replace(/\s/g, '');
 }
 function openUrl(u){ if(NATIVE) NPhone.openUrl({url: u}).catch(() => window.open(u, '_blank')); else window.open(u, '_blank'); }
 function askApplied(){
@@ -1711,7 +1735,10 @@ function renderPrefs(){
   $('pf-fs-n').textContent = fsNow() === 'auto' ? `מותאם למסך ולגופן של הטלפון: ${Math.round(autoZoom() * 100)}%` : '';
   $('s-accent').value = accentNow();
   $('pf-behav').innerHTML = PF_TOGGLES.map(([k, t, sub, def]) => `<label><span>${t}<small>${sub}</small></span><input type="checkbox" data-tg="${k}"${(D.config[k] ?? def) ? ' checked' : ''}></label>`).join('');
-  $('pf-jobs').innerHTML = JOBS_PAGE.map(prefRow).join('') + `<div class="note">תזכורת הבוקר מזכירה לעבור על הכרטיסים אחרי ריצת הסוכן. היא לא בודקת בעצמה אם יש משרות חדשות.</div>`;
+  const me = ME();
+  $('pf-jobs').innerHTML = JOBS_PAGE.map(prefRow).join('') + `<div class="note">תזכורת הבוקר מזכירה לעבור על הכרטיסים אחרי ריצת הסוכן. היא לא בודקת בעצמה אם יש משרות חדשות.</div>
+    <h3 class="sec-h">📝 פרטים למילוי טופס הגשה</h3>${ל.ME_FIELDS.map(([k, n]) => `<div class="field"><label for="me-${k}">${n}</label><input id="me-${k}" data-me="${k}" dir="auto" type="${k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'}" value="${esc(me[k])}" autocomplete="${{first: 'given-name', last: 'family-name', email: 'email', phone: 'tel'}[k]}"></div>`).join('')}
+    <div class="note">✓ על משרה מ${ל.FORM_SITES.map(f => f.name).join(', ')} פותח את הטופס בתוך האפליקציה: השדות מתמלאים וקו"ח המומלצים מצורפים. בודקים ולוחצים שליחה. הפרטים נשמרים רק בטלפון.</div>`;
   renderPfCoach();
   if(pfPage === 'phone') renderPfPhone();
   $('pf-data').innerHTML = `<div class="btns" style="flex-direction:column">
@@ -1783,6 +1810,7 @@ $('scr-prefs').addEventListener('click', e => {
   setPref(p.k, typeof p.def === 'number' ? +x.dataset.v : x.dataset.v); toast('✓ נשמר');
 });
 $('pf-phone').onclick = phClick;
+$('scr-prefs').addEventListener('change', e => { const x = e.target.closest('[data-me]'); if(!x) return; store(PFX + 'פרטי הגשה', JSON.stringify(Object.assign(ME(), {[x.dataset.me]: x.value.trim()}))); toast('✓ נשמר'); });
 /* ---------- הרשאות בהתחלה: פעם אחת אחרי ההתקנה. אחר כך: הגדרות ← טלפון והרשאות ---------- */
 function permRefresh(){ if(pfPage === 'phone') renderPfPhone(); if($('dlg-perms')?.open) renderPfPhone($('perm-rows'), true); }
 async function permsSetup(){
