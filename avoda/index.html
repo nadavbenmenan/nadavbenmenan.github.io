@@ -398,6 +398,35 @@ main.screen{overflow-x:clip}
 .hb{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
 .hb i{display:block;height:100%;background:var(--accent);border-radius:6px}
 [data-theme=dark] .hb i{background:#22C55E}
+/* ---------- ממשק מחשב (מ-v10): מסך רחב בדפדפן. לשוניות מימין, תוכן באמצע, קו"ח לגרירה משמאל ---------- */
+html.desk body{padding-bottom:0}
+html.desk #nav{top:0;bottom:0;right:0;left:auto;width:210px;border-top:0;border-left:1px solid var(--line);padding:18px 10px;box-shadow:none}
+html.desk #navs{flex-direction:column;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important;gap:4px}
+html.desk #nav button{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:10px;font-size:15px;padding:10px 12px;min-width:0;width:100%}
+html.desk #nav button svg{width:22px;height:22px}
+html.desk main.screen{margin-right:210px;margin-left:360px;padding:22px 28px 30px}
+html.desk .strip{flex-wrap:wrap;overflow:visible}
+html.desk .mini{flex:0 0 172px}
+html.desk #fab{left:376px;bottom:22px}
+html.desk .toast{bottom:22px}
+html.desk dialog.full#dlg-deck{inset:0;margin:auto;width:min(620px,94vw);height:94vh;border-radius:24px}
+#cv-dock{position:fixed;top:0;bottom:0;left:0;width:360px;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:18px 16px 30px;z-index:19}
+#cv-dock h2{margin:0 0 4px;font-size:18px;color:var(--navy)}
+#cv-dock .sub{font-size:12.5px;color:var(--mute);margin-bottom:10px}
+.dk-ready{border:2px solid var(--accent);border-radius:16px;padding:12px;margin:0 0 14px;background:var(--soft)}
+.dk-ready .t{font-weight:600}
+.dk-ready .btn{padding:8px 6px;font-size:13px;white-space:nowrap}
+.dk-ready .co{font-size:13px;color:var(--mute);margin-bottom:8px}
+.dk-me{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.dk-me button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-role{margin:10px 0 0}
+.dk-role b{font-size:13.5px;display:flex;gap:6px;align-items:center}
+.dk-files{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+.dk-file{display:flex;align-items:center;gap:6px;border:1px dashed var(--line);border-radius:12px;padding:8px 9px;font-size:12.5px;text-decoration:none;color:var(--ink);background:var(--bg);cursor:grab;user-select:none}
+.dk-file:hover{border-color:var(--accent);border-style:solid}
+.dk-file.big{grid-column:1/-1;font-size:14px;padding:12px;border:2px solid var(--accent);background:var(--card)}
+.dk-file.wait{opacity:.5;cursor:progress}
+.dk-file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
 </style>
 </head>
 <body>
@@ -470,6 +499,7 @@ main.screen{overflow-x:clip}
   <div class="pf-pg card" data-pg="about" id="pf-about"></div>
 </main>
 
+<aside id="cv-dock" hidden aria-label="קורות חיים לגרירה"></aside>
 <nav id="nav" aria-label="לשוניות"><div id="navs">
   <button type="button" data-scr="jobs" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>משרות</button>
   <button type="button" data-scr="subs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>הגשות</button>
@@ -899,6 +929,7 @@ function whyAsk(j){
 /** ✓: פותחים את הקישור, וכשחוזרים לאפליקציה שואלים "הגשת?" */
 function applyFlow(j){
   if(NATIVE && ל.formSite(j.url) && NPhone.applyForm) return formApply(j);
+  if(DESK){ act(j, 'open'); DOCK.job = j.id; if($('dlg-deck').open) $('dlg-deck').close(); if(j.url) openUrl(ל.applyUrl(j.url)); renderDock(); renderAll(); return; }
   if(!pref('swipeAsk')){ act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); if(j.url) openUrl(ל.applyUrl(j.url)); return; }
   act(j, 'open'); DK.pending = j.id; store(PFX + 'ממתין', j.id); renderDeck();
   if(j.url){ openUrl(ל.applyUrl(j.url)); if(!NATIVE) setTimeout(() => askApplied(), 1200); }
@@ -927,6 +958,67 @@ async function cvB64(path){
   if(f.status !== 200 || !f.data?.content) throw new Error('ההורדה נכשלה (' + f.status + ')');
   return String(f.data.content).replace(/\s/g, '');
 }
+/* ---------- ממשק מחשב (מ-v10): קו"ח לגרירה ישר לטופס באתר. ✓ מכין את הגרסה המומלצת למעלה ---------- */
+const DESK_MQ = !NATIVE && window.matchMedia ? matchMedia('(min-width: 1100px)') : null;
+var DESK = false, DOCK = {job: null}, DOCKB = new Map(), dockBusy = false;
+function deskApply(){
+  DESK = !!(DESK_MQ && DESK_MQ.matches);
+  document.documentElement.classList.toggle('desk', DESK); $('cv-dock').hidden = !DESK;
+  if(DESK) renderDock();
+}
+if(DESK_MQ) DESK_MQ.addEventListener?.('change', deskApply);
+/** מוריד פעם אחת את כל קובצי קו"ח (בשביל הגרירה: dragstart חייב את הקובץ מוכן) */
+async function dockPrefetch(){
+  if(dockBusy || !tokenOk() || !CVS?.roles?.length) return; dockBusy = true;
+  try{
+    for(const r of CVS.roles) for(const lg of ['he', 'en']){
+      const f = r[lg]; if(!f || DOCKB.has(f.path)) continue;
+      try{ const b64 = await cvB64(f.path), bin = atob(b64), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const blob = new Blob([u8], {type: 'application/pdf'}); DOCKB.set(f.path, {blob, url: URL.createObjectURL(blob), name: f.name}); renderDock(); }catch(e){}
+    }
+  }finally{ dockBusy = false; }
+}
+function dockFile(f, lg, big){
+  const x = DOCKB.get(f.path), lab = (lg === 'en' ? '🇺🇸 ' : '🇮🇱 ') + (big ? f.name : lg === 'en' ? 'English' : 'עברית');
+  return x ? `<a class="dk-file${big ? ' big' : ''}" draggable="true" href="${x.url}" download="${esc(f.name)}" data-dpath="${esc(f.path)}" title="גוררים לשדה ההעלאה באתר. לחיצה: הורדה">📄 <span class="nm">${esc(lab)}</span></a>`
+    : `<span class="dk-file wait${big ? ' big' : ''}">⏳ <span class="nm">${esc(lab)}</span></span>`;
+}
+function renderDock(){
+  if(!DESK) return;
+  const roles = CVS?.roles || [], me = ME(), j = DOCK.job ? jobById(DOCK.job) : null, rec = j ? ל.formCv(j, roles) : null;
+  const meBtns = [[(me.first + ' ' + me.last).trim(), '👤'], [(me.firstEn + ' ' + me.lastEn).trim(), '👤'], [me.email, '✉️'], [me.phone, '📞']].filter(([v]) => v)
+    .map(([v, ic]) => `<button type="button" data-copy="${esc(v)}" dir="auto" title="העתקה">${ic} ${esc(v)}</button>`).join('');
+  $('cv-dock').innerHTML = `<h2>📄 קו"ח לגרירה</h2><div class="sub">גוררים קובץ ישר לשדה ההעלאה באתר. לחיצה מורידה אותו</div>
+    ${j ? `<div class="dk-ready"><div class="t" dir="auto">✓ ${esc(j.titleHe || j.title)}</div><div class="co" dir="auto">${esc(j.company)}${j.source ? ' · ' + esc(j.source) : ''}</div>
+      ${rec ? dockFile(roles.find(r => r.role === rec.role)[rec.lang], rec.lang, true) + `<div class="note">הגרסה המומלצת: ${esc(rec.role)}, ${rec.lang === 'en' ? 'אנגלית' : 'עברית'}</div>` : '<div class="note">אין המלצה לגרסה במשרה הזו. בוחרים מהרשימה למטה</div>'}
+      <div class="btns" style="margin-top:6px"><button class="btn primary" type="button" data-dock="apply">✓ הגשתי</button><button class="btn" type="button" data-dock="save">🔖 אחר כך</button></div>
+      <div class="btns" style="margin-top:4px"><button class="btn" type="button" data-dock="no">✕ לא מתאים</button><button class="btn" type="button" data-dock="paid">💳 בתשלום</button><button class="btn" type="button" data-dock="link">🔗 שוב</button></div></div>` : ''}
+    ${meBtns ? `<div class="dk-me">${meBtns}</div>` : ''}
+    ${roles.length ? roles.map(r => `<div class="dk-role"><b>${r.ic} <span dir="ltr">${esc(r.role)}</span></b><div class="dk-files">${['he', 'en'].map(lg => r[lg] ? dockFile(r[lg], lg) : '').join('')}</div></div>`).join('')
+      : `<div class="empty">${tokenOk() ? (cvBusy ? 'טוען…' : 'לא נטען') : 'מתחברים בהגדרות ← 🔗 חיבור לסוכן'}</div>`}`;
+  if(tokenOk() && roles.length && !dockBusy && roles.some(r => ['he', 'en'].some(lg => r[lg] && !DOCKB.has(r[lg].path)))) dockPrefetch();
+  if(tokenOk() && !roles.length && !cvBusy && Date.now() - cvTry > 60e3) cvLoad().then(renderDock);
+}
+$('cv-dock').addEventListener('dragstart', e => {
+  const a = e.target.closest('[data-dpath]'); if(!a) return;
+  const x = DOCKB.get(a.dataset.dpath); if(!x){ e.preventDefault(); return; }
+  e.dataTransfer.effectAllowed = 'copy';
+  try{ e.dataTransfer.setData('DownloadURL', 'application/pdf:' + x.name + ':' + x.url); }catch(err){}
+  try{ e.dataTransfer.items.add(new File([x.blob], x.name, {type: 'application/pdf'})); }catch(err){}
+});
+$('cv-dock').addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]'); if(c){ try{ await navigator.clipboard.writeText(c.dataset.copy); toast('📋 הועתק'); }catch(err){ toast('ההעתקה נחסמה בדפדפן', {err: true}); } return; }
+  const b = e.target.closest('[data-dock]'); if(!b) return;
+  const j = jobById(DOCK.job); if(!j) return;
+  const k = b.dataset.dock, rec = ל.formCv(j, CVS?.roles);
+  if(k === 'link'){ openUrl(ל.applyUrl(j.url)); return; }
+  if(k === 'apply'){ act(rec ? Object.assign({}, j, {cv: {role: rec.role, lang: rec.lang}}) : j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); }
+  if(k === 'save'){ act(j, 'save'); toast('🔖 נשמר להמשך', {undo: undoLast}); }
+  if(k === 'no'){ act(j, 'no'); toast('✕ הוסר', {undo: undoLast}); }
+  if(k === 'paid'){ act(j, 'no'); const d = ל.decisionOf(DECS(), j.id); if(d) saveRecs('decs', [Object.assign({}, d, {reason: 'בתשלום (VIP)'})]); toast('💳 הוסר. הסוכן ילמד'); }
+  DOCK.job = null; renderDock();
+});
+setInterval(() => { if(!document.hidden) syncAuto(); }, 120e3);   // סנכרון כל 2 דקות כשהמסך פתוח (טלפון ומחשב רואים אותו דבר)
 function openUrl(u){ if(NATIVE) NPhone.openUrl({url: u}).catch(() => window.open(u, '_blank')); else window.open(u, '_blank'); }
 function askApplied(){
   const id = DK.pending || store(PFX + 'ממתין'); if(!id) return;
@@ -1093,7 +1185,7 @@ $('sr-body').addEventListener('click', e => {
    קו"ח: תפקיד ← עברית / English, מהמאגר הפרטי cv. הערה לסוכן לכל גרסה, והערה כללית
    ===================================================================== */
 const CV_OPEN = new Set();
-let cvBusy = false, cvTry = 0;
+var cvBusy = false, cvTry = 0;
 function renderCv(){
   const roles = CVS?.roles || [];
   $('cv-sub').textContent = roles.length ? `${roles.length} גרסאות · עברית ואנגלית` : '';
@@ -1374,6 +1466,7 @@ function renderAll(){
     else if(screen === 'stats') renderStats();
     else if(screen === 'prefs') renderPrefs();
     if($('dlg-deck').open) renderDeck();
+    if(DESK) renderDock();
   }catch(e){ console.error(e); toast('שגיאה בתצוגה: ' + (e.message || e), {err: true}); }
 }
 /** מספר אדום על הלשונית: משרות שמחכות, שאלות מהסוכן */
@@ -1858,6 +1951,7 @@ show(SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : D.confi
 document.documentElement.classList.remove('booting');
 if(NEW_USER) onboard(); else setTimeout(permsSetup, 1500);
 nativeInit();
+deskApply();
 setTimeout(() => { syncAuto(); if(store(PFX + 'ממתין')) askApplied(); }, 1200);
 if(LOCAL){
   updBadge(); setTimeout(() => checkUpdate(), 2500); backupDaily();
