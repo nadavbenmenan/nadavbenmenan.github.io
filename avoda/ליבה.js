@@ -230,6 +230,89 @@ function applyUrl(u) {
   if (/^https?:\/\/jobs\.secrettelaviv\.com\/job\/[^?#]+\/?$/.test(u)) return u + '?form=apply#wpjb-scroll';
   return u;
 }
+/* ---------- מילוי טופס הגשה (מ-v7): אתרים עם טופס פשוט (בלי כניסה לחשבון) נפתחים בתוך האפליקציה,
+   השדות מתמלאים מ"פרטים להגשה" וקו"ח המומלצים מצורפים. נדב בודק ולוחץ שליחה בעצמו ---------- */
+const FORM_SITES = [
+  {k: 'stla', name: 'Secret Tel Aviv', test: /^https?:\/\/jobs\.secrettelaviv\.com\/job\//, lang: 'en'},
+];
+const formSite = u => FORM_SITES.find(f => f.test.test(String(u || ''))) || null;
+const ME_FIELDS = [['first', 'שם פרטי'], ['last', 'שם משפחה'], ['email', 'מייל'], ['phone', 'טלפון']];
+function meClean(m) {
+  m = m && typeof m === 'object' ? m : {};
+  const o = {}; for (const [k] of ME_FIELDS) o[k] = String(m[k] || '').trim();
+  return o;
+}
+const meOk = m => ME_FIELDS.every(([k]) => !!meClean(m)[k]);
+/** איזו גרסה לצרף: המומלצת בכרטיס, בשפה שהאתר דורש אם יש כזו */
+function formCv(job, cvs) {
+  const role = job && job.cv && job.cv.role; if (!role) return null;
+  const r = (cvs || []).find(x => x.role === role); if (!r) return null;
+  const want = (formSite(job.url) || {}).lang || job.cv.lang || 'he';
+  const lang = r[want] ? want : r.he ? 'he' : r.en ? 'en' : null;
+  return lang ? {role, lang, path: r[lang].path, name: r[lang].name} : null;
+}
+/** רץ בתוך דף האתר (לא בדף שלנו): ממלא שדות ריקים לפי התווית, מצרף קובץ, ומדווח. בלי תלות בשום דבר מבחוץ */
+function formFill(doc, me, cv) {
+  const W = doc.defaultView, out = [], norm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ');
+  const labelOf = el => {
+    let t = '';
+    if (el.id) { const l = doc.querySelector('label[for="' + (W.CSS && W.CSS.escape ? W.CSS.escape(el.id) : el.id) + '"]'); if (l) t += ' ' + l.textContent; }
+    const pl = el.closest('label'); if (pl) t += ' ' + pl.textContent;
+    if (!t.trim()) { let a = el.parentElement; for (let i = 0; i < 3 && a; i++, a = a.parentElement) { const l = a.querySelector('label'); if (l && a.querySelectorAll('input,textarea,select').length === 1) { t += ' ' + l.textContent; break; } } }
+    return norm(t + ' ' + (el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.name || '') + ' ' + (el.id || ''));
+  };
+  const RULES = [
+    ['first', /first.?name|given.?name|fname|שם פרטי/],
+    ['last', /last.?name|family.?name|surname|lname|שם משפחה/],
+    ['email', /e-?mail|מייל|דוא"?ל|דואר אלקטרוני/],
+    ['phone', /phone|mobile|cell|טלפון|נייד/],
+    ['full', /full.?name|your.?name|applicant.?name|\bname\b|שם מלא|^ *שם *$/],
+  ];
+  const val = {first: me.first, last: me.last, email: me.email, phone: me.phone, full: ((me.first || '') + ' ' + (me.last || '')).trim()};
+  const set = (el, v) => {
+    const P = el.tagName === 'TEXTAREA' ? W.HTMLTextAreaElement.prototype : W.HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(P, 'value').set.call(el, v);
+    el.dispatchEvent(new W.Event('input', {bubbles: true})); el.dispatchEvent(new W.Event('change', {bubbles: true}));
+  };
+  const ins = [...doc.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=file])')].filter(el => !el.disabled && !el.readOnly);
+  const used = new Set();
+  for (const el of ins) {
+    const t = labelOf(el), ty = (el.type || '').toLowerCase();
+    let k = ty === 'email' ? 'email' : ty === 'tel' ? 'phone' : null;
+    if (!k) for (const [kk, re] of RULES) if (re.test(t)) { k = kk; break; }
+    if (!k || !val[k]) continue;
+    if (k === 'full' && (used.has('first') || used.has('last'))) continue;
+    if (/search|חיפוש|keyword/.test(t)) continue;
+    if (!el.value) set(el, val[k]);
+    if (el.value === val[k]) { used.add(k); if (!out.includes(k)) out.push(k); }
+  }
+  if (cv && cv.b64) {
+    const fs = [...doc.querySelectorAll('input[type=file]')];
+    const f = fs.find(el => /cv|resume|קורות|קו"?ח|curriculum/.test(labelOf(el))) || (fs.length === 1 ? fs[0] : null);
+    if (f && !(f.files && f.files.length)) {
+      try {
+        const bin = W.atob(cv.b64), u8 = new W.Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const dt = new W.DataTransfer(); dt.items.add(new W.File([u8], cv.name || 'CV.pdf', {type: 'application/pdf'}));
+        f.files = dt.files; f.dispatchEvent(new W.Event('change', {bubbles: true}));
+      } catch (e) { }
+    }
+    if (f && f.files && f.files.length) out.push('cv');
+  }
+  for (const fm of doc.querySelectorAll('form')) {
+    if (fm.dataset.avoda || !fm.querySelector('input[type=email],input[type=file]')) continue;
+    fm.dataset.avoda = '1';
+    fm.addEventListener('submit', () => { try { W.AvodaForm && W.AvodaForm.submitted(); } catch (e) { } W.__avodaSubmitted = true; });
+  }
+  try { W.AvodaForm && W.AvodaForm.filled(out.join(',')); } catch (e) { }
+  return out;
+}
+/** הסקריפט שהדפדפן שבתוך האפליקציה מריץ בכל דף: ממלא, ומנסה שוב כמה פעמים (טפסים שנטענים מאוחר) */
+function formFillJs(me, cv) {
+  return '(function(){var me=' + JSON.stringify(meClean(me)) + ',cv=' + JSON.stringify(cv || null) + ',n=0;var f=' + formFill.toString() +
+    ';function go(){try{f(document,me,cv);}catch(e){} if(++n<8)setTimeout(go,900);} go();})();';
+}
+const FILLED_NAMES = {first: 'שם פרטי', last: 'שם משפחה', full: 'שם', email: 'מייל', phone: 'טלפון', cv: 'קו"ח'};
+
 /* ---------- החלטות על משרות: apply (✓ הוגש), no (✕), skip (⏭), save (🔖), open (✓ נפתח, עוד לא ענה "הגשת?") ---------- */
 const ACTS = {apply: {ic: '✓', name: 'הוגש'}, no: {ic: '✕', name: 'הוסר'}, skip: {ic: '⏭', name: 'דולג'}, save: {ic: '🔖', name: 'נשמר'}, open: {ic: '↗', name: 'נפתח'}};
 const decisionOf = (decisions, jobId) => live(decisions).find(d => d.id === jobId) || null;
@@ -521,7 +604,7 @@ return {
   TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss,
   PREFS, pref,
   DOMAINS, domainName, domainOf, domainFix, APP_DEF, CARD_FIELDS, appCfgClean, setAppCfg, appCfg, jobAgeDays, jobRank, BANDS, bandOf, LEVELS, levelName, expText, expBand, cvFlag, cvShort, MODES, modeName, SOURCE_KINDS,
-  jobsClean, applyUrl, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
+  jobsClean, applyUrl, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
   companyKey, aliasRoot, appliedTo, aliasHints,
   STATUSES, statusOf, responded, subsView, migrateOld, subFromJob,
   jobOutcome, STAGE_KEYS, STAT_BY, stageStats, ADV_BY, advStats,
