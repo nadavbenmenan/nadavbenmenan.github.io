@@ -243,13 +243,19 @@ const FORM_SITES = [
   {k: 'gotfriends', name: 'Gotfriends', test: /^https?:\/\/(www\.)?gotfriends\.co\.il\/jobslobby\//},
 ];
 const formSite = u => FORM_SITES.find(f => f.test.test(String(u || ''))) || null;
-const ME_FIELDS = [['first', 'שם פרטי'], ['last', 'שם משפחה'], ['email', 'מייל'], ['phone', 'טלפון']];
+const ME_FIELDS = [['first', 'שם פרטי'], ['last', 'שם משפחה'], ['firstEn', 'שם פרטי באנגלית'], ['lastEn', 'שם משפחה באנגלית'], ['email', 'מייל'], ['phone', 'טלפון']];
 function meClean(m) {
   m = m && typeof m === 'object' ? m : {};
   const o = {}; for (const [k] of ME_FIELDS) o[k] = String(m[k] || '').trim();
   return o;
 }
-const meOk = m => ME_FIELDS.every(([k]) => !!meClean(m)[k]);
+const meOk = m => ['first', 'last', 'email', 'phone'].every(k => !!meClean(m)[k]);
+/** הפרטים: מהמאגר הפרטי (פרטים.json), ומה שנדב שינה בטלפון גובר */
+function meMerge(repo, local) {
+  const a = meClean(repo), b = meClean(local), o = {};
+  for (const [k] of ME_FIELDS) o[k] = b[k] || a[k];
+  return o;
+}
 /** איזו גרסה לצרף: המומלצת בכרטיס, בשפה שהאתר דורש אם יש כזו */
 function formCv(job, cvs) {
   const role = job && job.cv && job.cv.role; if (!role) return null;
@@ -261,13 +267,17 @@ function formCv(job, cvs) {
 /** רץ בתוך דף האתר (לא בדף שלנו): ממלא שדות ריקים לפי התווית, מצרף קובץ, ומדווח. בלי תלות בשום דבר מבחוץ */
 function formFill(doc, me, cv) {
   const W = doc.defaultView, out = [], norm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ');
-  const labelOf = el => {
+  const labelOf = el => labelTxt(el) + ' ' + norm((el.name || '') + ' ' + (el.id || ''));
+  const labelTxt = el => {
     let t = '';
     if (el.id) { const l = doc.querySelector('label[for="' + (W.CSS && W.CSS.escape ? W.CSS.escape(el.id) : el.id) + '"]'); if (l) t += ' ' + l.textContent; }
     const pl = el.closest('label'); if (pl) t += ' ' + pl.textContent;
     if (!t.trim()) { let a = el.parentElement; for (let i = 0; i < 3 && a; i++, a = a.parentElement) { const l = a.querySelector('label'); if (l && a.querySelectorAll('input,textarea,select').length === 1) { t += ' ' + l.textContent; break; } } }
-    return norm(t + ' ' + (el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.name || '') + ' ' + (el.id || ''));
+    return norm(t + ' ' + (el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || ''));
   };
+  // שם בעברית אם השדה בעברית (תווית/placeholder), אחרת באנגלית. בלי תווית: לפי שפת הדף
+  const pageHe = /^he|^iw/i.test(doc.documentElement.lang || '') || (doc.documentElement.dir || doc.body && doc.body.dir || '').toLowerCase() === 'rtl';
+  const isHe = el => { const t = labelTxt(el); return /[\u0590-\u05FF]/.test(t) ? true : /[a-z]/.test(t) ? false : pageHe; };
   const RULES = [
     ['first', /first.?name|given.?name|(^|[^a-z])fname|שם פרטי/],
     ['last', /last.?name|family.?name|surname|(^|[^a-z])lname|שם משפחה/],
@@ -275,7 +285,9 @@ function formFill(doc, me, cv) {
     ['phone', /phone|mobile|cell|טלפון|נייד/],
     ['full', /full.?name|your.?name|applicant.?name|\bname\b|שם מלא|^ *שם *$/],
   ];
-  const val = {first: me.first, last: me.last, email: me.email, phone: me.phone, full: ((me.first || '') + ' ' + (me.last || '')).trim()};
+  const en = {first: me.firstEn || me.first, last: me.lastEn || me.last};
+  const VAL = he => ({first: he ? me.first : en.first, last: he ? me.last : en.last, email: me.email, phone: me.phone,
+    full: ((he ? me.first : en.first) + ' ' + (he ? me.last : en.last)).trim()});
   const set = (el, v) => {
     const P = el.tagName === 'TEXTAREA' ? W.HTMLTextAreaElement.prototype : W.HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(P, 'value').set.call(el, v);
@@ -291,10 +303,11 @@ function formFill(doc, me, cv) {
     const t = labelOf(el), ty = (el.type || '').toLowerCase();
     let k = ty === 'email' ? 'email' : ty === 'tel' ? 'phone' : null;
     if (!k) for (const [kk, re] of RULES) if (re.test(t)) { k = kk; break; }
-    if (!k || !val[k]) continue;
+    const v = k ? VAL(isHe(el))[k] : '';
+    if (!k || !v) continue;
     if (k === 'full' && (used.has('first') || used.has('last'))) continue;
-    if (!el.value) set(el, val[k]);
-    if (el.value === val[k]) { used.add(k); if (!out.includes(k)) out.push(k); }
+    if (!el.value) set(el, v);
+    if (el.value === v) { used.add(k); if (!out.includes(k)) out.push(k); }
   }
   if (cv && cv.b64) {
     const all = [...doc.querySelectorAll('input[type=file]')], cvLike = all.filter(el => /cv|resume|קורות|קו"?ח|curriculum|file/.test(labelOf(el)));
@@ -627,7 +640,7 @@ return {
   TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss,
   PREFS, pref,
   DOMAINS, domainName, domainOf, domainFix, APP_DEF, CARD_FIELDS, appCfgClean, setAppCfg, appCfg, jobAgeDays, jobRank, BANDS, bandOf, LEVELS, levelName, expText, expBand, cvFlag, cvShort, MODES, modeName, SOURCE_KINDS,
-  jobsClean, applyUrl, sourceCounts, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
+  jobsClean, applyUrl, sourceCounts, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, meMerge, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
   companyKey, aliasRoot, appliedTo, aliasHints,
   STATUSES, statusOf, responded, subsView, migrateOld, subFromJob,
   jobOutcome, STAGE_KEYS, STAT_BY, stageStats, ADV_BY, advStats,
