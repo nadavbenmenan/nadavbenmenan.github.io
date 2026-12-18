@@ -224,6 +224,12 @@ function jobsClean(raw) {
   return {v: 1, updatedAt: raw.updatedAt || '', run: raw.run && typeof raw.run === 'object' ? raw.run : null, items};
 }
 
+/** קישור ההגשה: באתרים שבהם הטופס מוסתר מאחורי כפתור, ישר לטופס. מ-v6: Secret Tel Aviv ← ?form=apply */
+function applyUrl(u) {
+  u = String(u || '');
+  if (/^https?:\/\/jobs\.secrettelaviv\.com\/job\/[^?#]+\/?$/.test(u)) return u + '?form=apply#wpjb-scroll';
+  return u;
+}
 /* ---------- החלטות על משרות: apply (✓ הוגש), no (✕), skip (⏭), save (🔖), open (✓ נפתח, עוד לא ענה "הגשת?") ---------- */
 const ACTS = {apply: {ic: '✓', name: 'הוגש'}, no: {ic: '✕', name: 'הוסר'}, skip: {ic: '⏭', name: 'דולג'}, save: {ic: '🔖', name: 'נשמר'}, open: {ic: '↗', name: 'נפתח'}};
 const decisionOf = (decisions, jobId) => live(decisions).find(d => d.id === jobId) || null;
@@ -515,7 +521,7 @@ return {
   TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss,
   PREFS, pref,
   DOMAINS, domainName, domainOf, domainFix, APP_DEF, CARD_FIELDS, appCfgClean, setAppCfg, appCfg, jobAgeDays, jobRank, BANDS, bandOf, LEVELS, levelName, expText, expBand, cvFlag, cvShort, MODES, modeName, SOURCE_KINDS,
-  jobsClean, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
+  jobsClean, applyUrl, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
   companyKey, aliasRoot, appliedTo, aliasHints,
   STATUSES, statusOf, responded, subsView, migrateOld, subFromJob,
   jobOutcome, STAGE_KEYS, STAT_BY, stageStats, ADV_BY, advStats,
