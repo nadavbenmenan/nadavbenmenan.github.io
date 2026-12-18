@@ -905,11 +905,11 @@ function applyFlow(j){
   else { toast('אין קישור למשרה הזו'); askApplied(); }
 }
 /* ---------- מילוי טופס הגשה (מ-v7): Secret Tel Aviv וכו' נפתחים בתוך האפליקציה, ממולאים, עם קו"ח מצורפים ---------- */
-const ME = () => ל.meClean(storeJson(PFX + 'פרטי הגשה', {}));
+const ME = () => ל.meMerge(storeJson(PFX + 'פרטים', {}), storeJson(PFX + 'פרטי הגשה', {}));   // מהמאגר הפרטי (פרטים.json) + מה ששונה בטלפון
 async function formApply(j){
   let me = ME();
   if(!ל.meOk(me)){
-    const r = await ask('פרטים לטופס ההגשה (פעם אחת, נשמר רק בטלפון)', ל.ME_FIELDS.map(([k, n]) => ({label: n, value: me[k], req: true, type: k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'})), {ok: 'המשך'});
+    const r = await ask('פרטים לטופס ההגשה (פעם אחת, נשמר רק בטלפון)', ל.ME_FIELDS.map(([k, n]) => ({label: n, value: me[k], req: !/En$/.test(k), type: k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'})), {ok: 'המשך'});
     if(!r) return;
     me = ל.meClean(Object.fromEntries(ל.ME_FIELDS.map(([k], i) => [k, r[i]]))); store(PFX + 'פרטי הגשה', JSON.stringify(me));
   }
@@ -1279,6 +1279,7 @@ const AGENT_FILES = [
   ['jobsSha', 'משרות.json', ל.jobsClean, (c, t) => { JOBS = c; store(PFX + 'משרות', t); }],
   ['agentSha', 'סוכן.json', ל.agentClean, (c, t) => { AGENT = c; ל.setAppCfg(c.app); store(PFX + 'סוכן', t); }],
   ['srcSha', 'מקורות.json', ל.sourcesClean, (c, t) => { SRC = c; store(PFX + 'מקורות', t); }],
+  ['meSha', 'פרטים.json', ל.meClean, (c, t) => { store(PFX + 'פרטים', JSON.stringify(c)); }],
 ];
 const PHONE_FILES = [['subs', 'הגשות מהטלפון'], ['decs', 'החלטות על משרות מהטלפון'], ['notes', 'תשובות ופידבק מהטלפון']];
 function syncSoon(){ clearTimeout(syncT); if(tokenOk()) syncT = setTimeout(() => syncNow(), 4000); }
@@ -1747,7 +1748,8 @@ function renderPrefs(){
   const me = ME();
   $('pf-jobs').innerHTML = JOBS_PAGE.map(prefRow).join('') + `<div class="note">תזכורת הבוקר מזכירה לעבור על הכרטיסים אחרי ריצת הסוכן. היא לא בודקת בעצמה אם יש משרות חדשות.</div>
     <h3 class="sec-h">📝 פרטים למילוי טופס הגשה</h3>${ל.ME_FIELDS.map(([k, n]) => `<div class="field"><label for="me-${k}">${n}</label><input id="me-${k}" data-me="${k}" dir="auto" type="${k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'}" value="${esc(me[k])}" autocomplete="${{first: 'given-name', last: 'family-name', email: 'email', phone: 'tel'}[k]}"></div>`).join('')}
-    <div class="note">✓ על משרה מ${ל.FORM_SITES.map(f => f.name).join(', ')} פותח את הטופס בתוך האפליקציה: השדות מתמלאים וקו"ח המומלצים מצורפים. בודקים ולוחצים שליחה. הפרטים נשמרים רק בטלפון.</div>`;
+    <div class="note">✓ על משרה מ${ל.FORM_SITES.map(f => f.name).join(', ')} פותח את הטופס בתוך האפליקציה: השדות מתמלאים וקו"ח המומלצים מצורפים. בודקים ולוחצים שליחה.
+השם בעברית כשהטופס בעברית, ובאנגלית כשהוא באנגלית. הפרטים מגיעים מהמאגר הפרטי (פרטים.json). שינוי כאן נשמר רק בטלפון.</div>`;
   renderPfCoach();
   if(pfPage === 'phone') renderPfPhone();
   $('pf-data').innerHTML = `<div class="btns" style="flex-direction:column">
@@ -1819,7 +1821,7 @@ $('scr-prefs').addEventListener('click', e => {
   setPref(p.k, typeof p.def === 'number' ? +x.dataset.v : x.dataset.v); toast('✓ נשמר');
 });
 $('pf-phone').onclick = phClick;
-$('scr-prefs').addEventListener('change', e => { const x = e.target.closest('[data-me]'); if(!x) return; store(PFX + 'פרטי הגשה', JSON.stringify(Object.assign(ME(), {[x.dataset.me]: x.value.trim()}))); toast('✓ נשמר'); });
+$('scr-prefs').addEventListener('change', e => { const x = e.target.closest('[data-me]'); if(!x) return; store(PFX + 'פרטי הגשה', JSON.stringify(Object.assign(storeJson(PFX + 'פרטי הגשה', {}), {[x.dataset.me]: x.value.trim()}))); toast('✓ נשמר'); });
 /* ---------- הרשאות בהתחלה: פעם אחת אחרי ההתקנה. אחר כך: הגדרות ← טלפון והרשאות ---------- */
 function permRefresh(){ if(pfPage === 'phone') renderPfPhone(); if($('dlg-perms')?.open) renderPfPhone($('perm-rows'), true); }
 async function permsSetup(){
