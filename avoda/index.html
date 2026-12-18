@@ -903,6 +903,7 @@ function askApplied(){
     ['✓ הגשתי', () => { act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); }],
     ['🔖 עוד לא, לשמור להמשך', () => { act(j, 'save'); toast('🔖 נשמר להמשך'); }],
     ['✕ לא מתאים', () => { act(j, 'no'); if($('dlg-deck').open && pref('noReason')) whyAsk(j); }],
+    ['💳 אי אפשר להגיש, בתשלום (VIP)', () => { act(j, 'no'); const d = ל.decisionOf(DECS(), j.id); if(d) saveRecs('decs', [Object.assign({}, d, {reason: 'בתשלום (VIP)'})]); toast('💳 הוסר. הסוכן ילמד לא להביא כאלה'); }],
   ], '', j.titleHe || j.title);
   renderDeck();
 }
