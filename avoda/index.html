@@ -406,6 +406,7 @@ main.screen{overflow-x:clip}
   <div class="hello"><div class="tb"><h1 id="jb-h">משרות</h1><small id="jb-sub"></small></div>
     <button type="button" class="hbtn primary" id="jb-tinder" aria-label="מצב טינדר: כרטיס אחד על כל המסך">🃏 טינדר</button></div>
   <div id="jb-flags"></div>
+  <div class="chips" id="jb-src" aria-label="סינון לפי אתר"></div>
   <div id="jb-body"></div>
 </main>
 
@@ -750,8 +751,14 @@ function miniHtml(j, ctx){
   const ap = appliedFor(j, ctx).length;
   return `<button type="button" class="mini ${ל.bandOf(j.match).k}" data-job="${esc(j.id)}"><span class="t" dir="auto">${esc(j.titleHe || j.title)}</span><span class="c" dir="auto">${esc(j.company)}</span><span class="m">${j.match}%</span>${ap ? '<span class="tag">📮 הגשת</span>' : ''}</button>`;
 }
+/** סינון לפי אתר (מ-v8): "" = כל האתרים. חל על הבית ועל הטינדר */
+const SRCF = () => D.config.srcFilter || '';
 function renderJobs(){
-  const rows = ל.homeRows(JOBS.items, DECS()), all = ל.deckView(JOBS.items, DECS(), {domain: 'all'}), ctx = coCtx(), run = JOBS.run || AGENT.run;
+  const srcs = ל.sourceCounts(JOBS.items, DECS()), sf = SRCF();
+  $('jb-src').hidden = srcs.length < 2 && !sf;
+  $('jb-src').innerHTML = `<button type="button" data-srcf="" class="${sf ? '' : 'on'}">🌐 כל האתרים</button>` + (sf && !srcs.some(x => x.name === sf) ? [{name: sf, n: 0}] : []).concat(srcs)
+    .map(x => `<button type="button" data-srcf="${esc(x.name)}" class="${x.name === sf ? 'on' : ''}" dir="auto">${x.form ? '✍️ ' : ''}${esc(x.name)} <small>${x.n}</small></button>`).join('');
+  const rows = ל.homeRows(JOBS.items, DECS(), null, sf), all = ל.deckView(JOBS.items, DECS(), {domain: 'all', source: sf}), ctx = coCtx(), run = JOBS.run || AGENT.run;
   const nm = D.config.userName ? ', ' + D.config.userName : '';
   const h = ל.localParts(Date.now(), ל.TZ_IL).h;
   $('jb-h').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : 'ערב טוב') + nm;
@@ -763,8 +770,10 @@ function renderJobs(){
     + (run?.at && ל.localParts(Date.parse(run.at), ל.TZ_IL).date === today() && run.found != null ? `<div class="flag">🆕 הסוכן מצא <b>${run.found} משרות</b> ${esc(whenText(run.at))}${qs ? ` · <b>${qs === 1 ? 'שאלה אחת' : qs + ' שאלות'}</b> מחכות לך` : ''}</div>` : qs ? `<div class="flag" data-scr-go="agent" role="button">❓ <b>${qs === 1 ? 'שאלה אחת' : qs + ' שאלות'} מהסוכן</b> מחכות לך ›</div>` : '');
   $('jb-body').innerHTML = rows.length ? rows.map(r => `<div class="row-h"><b>${r.ic} ${esc(r.name)}</b><button type="button" data-deck="${r.k}">${r.list.length} ›</button></div>
     <div class="strip">${r.list.slice(0, 15).map(j => miniHtml(j, ctx)).join('')}</div>`).join('')
+    : sf ? `<div class="empty">✓ אין עוד משרות מ${esc(sf)}. <button class="btn" type="button" data-srcf="">🌐 כל האתרים</button></div>`
     : `<div class="empty">${JOBS.items.length ? '✓ עברת על כל המשרות. הסוכן מחפש שוב מחר ב-05:00' : tokenOk() ? 'עוד אין משרות. הסוכן מחפש כל בוקר ב-05:00 (או ▶ הרץ עכשיו בלשונית סוכן)' : 'אחרי החיבור, המשרות שהסוכן מצא יופיעו כאן'}</div>`;
 }
+document.addEventListener('click', e => { const b = e.target.closest('[data-srcf]'); if(!b) return; saveConfigQuiet({srcFilter: b.dataset.srcf}); renderJobs(); if($('dlg-deck').open) renderDeck(); scrollTo(0, 0); });
 $('jb-tinder').onclick = () => openDeck(D.config.deckDomain || 'all');
 $('jb-body').addEventListener('click', e => {
   const d = e.target.closest('[data-deck]'); if(d) return openDeck(d.dataset.deck);
@@ -781,7 +790,7 @@ function jobSheet(j){
 /* ---------- מצב טינדר ---------- */
 var DK = {domain: 'all', front: null, pending: null};
 function deckList(){
-  let L = DK.domain === 'saved' ? ל.deckView(JOBS.items, DECS(), {saved: true}) : ל.deckView(JOBS.items, DECS(), {domain: DK.domain});
+  let L = DK.domain === 'saved' ? ל.deckView(JOBS.items, DECS(), {saved: true, source: SRCF()}) : ל.deckView(JOBS.items, DECS(), {domain: DK.domain, source: SRCF()});
   if(DK.pending) L = L.filter(j => j.id !== DK.pending);
   const i = DK.front ? L.findIndex(j => j.id === DK.front) : -1;
   if(i > 0) L = [L[i], ...L.slice(0, i), ...L.slice(i + 1)];
@@ -815,12 +824,12 @@ function cardHtml(j, ctx, back){
 }
 function renderDeck(){
   if(!$('dlg-deck').open) return;
-  const cnt = k => k === 'saved' ? ל.deckView(JOBS.items, DECS(), {saved: true}).length : ל.deckView(JOBS.items, DECS(), {domain: k}).length;
+  const sf = SRCF(), cnt = k => k === 'saved' ? ל.deckView(JOBS.items, DECS(), {saved: true, source: sf}).length : ל.deckView(JOBS.items, DECS(), {domain: k, source: sf}).length;
   const cats = [{k: 'all', short: 'הכול'}, ...ל.DOMAINS, {k: 'saved', short: '🔖 שמורות'}].map(d => [d, cnt(d.k)]).filter(([d, n]) => n || d.k === DK.domain || d.k === 'all');
-  $('dk-cats').innerHTML = cats.map(([d, n]) => `<button type="button" data-dc="${d.k}" class="${d.k === DK.domain ? 'on' : ''}">${esc(d.short)} <small>${n}</small></button>`).join('');
+  $('dk-cats').innerHTML = (sf ? `<button type="button" data-srcf="" class="on" dir="auto" aria-label="ביטול הסינון לפי אתר">📍 ${esc(sf)} ✕</button>` : '') + cats.map(([d, n]) => `<button type="button" data-dc="${d.k}" class="${d.k === DK.domain ? 'on' : ''}">${esc(d.short)} <small>${n}</small></button>`).join('');
   const L = deckList(), ctx = coCtx();
   $('dk-area').innerHTML = L.length ? (L[1] ? cardHtml(L[1], ctx, true) : '') + cardHtml(L[0], ctx)
-    : `<div class="dk-empty"><div>✓ אין עוד משרות ${DK.domain === 'all' ? '' : 'בתחום הזה'}<br><small>${UNDO.length ? '↩ מחזיר את הפעולה האחרונה' : 'הסוכן מחפש שוב מחר ב-05:00'}</small></div></div>`;
+    : `<div class="dk-empty"><div>✓ אין עוד משרות ${sf ? 'מ' + esc(sf) + ' ' : ''}${DK.domain === 'all' ? '' : 'בתחום הזה'}<br><small>${UNDO.length ? '↩ מחזיר את הפעולה האחרונה' : 'הסוכן מחפש שוב מחר ב-05:00'}</small></div></div>`;
   document.querySelectorAll('.tacts button').forEach(b => b.disabled = b.dataset.dk === 'undo' ? !UNDO.length : !L.length);
   const top = $('dk-area').querySelector('.tcard:not(.back)'); if(top) bindDrag(top, L[0]);
 }
