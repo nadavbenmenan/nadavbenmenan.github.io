@@ -889,9 +889,9 @@ function whyAsk(j){
 }
 /** ✓: פותחים את הקישור, וכשחוזרים לאפליקציה שואלים "הגשת?" */
 function applyFlow(j){
-  if(!pref('swipeAsk')){ act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); if(j.url) openUrl(j.url); return; }
+  if(!pref('swipeAsk')){ act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); if(j.url) openUrl(ל.applyUrl(j.url)); return; }
   act(j, 'open'); DK.pending = j.id; store(PFX + 'ממתין', j.id); renderDeck();
-  if(j.url){ openUrl(j.url); if(!NATIVE) setTimeout(() => askApplied(), 1200); }
+  if(j.url){ openUrl(ל.applyUrl(j.url)); if(!NATIVE) setTimeout(() => askApplied(), 1200); }
   else { toast('אין קישור למשרה הזו'); askApplied(); }
 }
 function openUrl(u){ if(NATIVE) NPhone.openUrl({url: u}).catch(() => window.open(u, '_blank')); else window.open(u, '_blank'); }
