@@ -953,6 +953,12 @@ async function formApply(j){
   if(res.submitted){ act(c ? Object.assign({}, j, {cv: {role: c.role, lang: c.lang}}) : j, 'apply'); toast('✓ נשלח ונשמר בהגשות' + (c ? ' · ' + ל.cvShort(c) : ''), {undo: undoLast}); return; }
   DK.pending = j.id; askApplied();
 }
+/** "כבר הגשתי בעבר": נדב הגיש ישירות באתר, לפני או בלי האפליקציה. נרשם כהגשה (בלי גרסה), והסוכן לומד לא להביא מודעות דומות */
+function appliedBefore(j){
+  act(Object.assign({}, j, {cv: null}), 'apply', {before: true});
+  const s = live(SUBS()).find(x => x.id === 'sub-' + j.id); if(s) saveItems('subs', [Object.assign({}, s, {notes: 'הוגש קודם, ישירות באתר', updatedAt: nowIso()})]);
+  toast('↩ נרשם כהגשה קודמת. הסוכן לא יביא מודעות דומות', {undo: undoLast});
+}
 async function cvB64(path){
   const f = await gh('GET', ל.repoUrl(path, ל.CV_REPO) + '?ref=' + ל.CV_REPO.branch);
   if(f.status !== 200 || !f.data?.content) throw new Error('ההורדה נכשלה (' + f.status + ')');
@@ -989,9 +995,10 @@ function renderDock(){
   const meBtns = [[(me.first + ' ' + me.last).trim(), '👤'], [(me.firstEn + ' ' + me.lastEn).trim(), '👤'], [me.email, '✉️'], [me.phone, '📞']].filter(([v]) => v)
     .map(([v, ic]) => `<button type="button" data-copy="${esc(v)}" dir="auto" title="העתקה">${ic} ${esc(v)}</button>`).join('');
   $('cv-dock').innerHTML = `<h2>📄 קו"ח לגרירה</h2><div class="sub">גוררים קובץ ישר לשדה ההעלאה באתר. לחיצה מורידה אותו</div>
-    ${j ? `<div class="dk-ready"><div class="t" dir="auto">✓ ${esc(j.titleHe || j.title)}</div><div class="co" dir="auto">${esc(j.company)}${j.source ? ' · ' + esc(j.source) : ''}</div>
+    ${j ? `<div class="dk-ready"><div class="t" dir="auto">✓ ${esc(j.titleHe || j.title)}</div><div class="co"><bdi>${esc(j.company)}</bdi>${j.source ? ' · <bdi>' + esc(j.source) + '</bdi>' : ''}</div>
       ${rec ? dockFile(roles.find(r => r.role === rec.role)[rec.lang], rec.lang, true) + `<div class="note">הגרסה המומלצת: ${esc(rec.role)}, ${rec.lang === 'en' ? 'אנגלית' : 'עברית'}</div>` : '<div class="note">אין המלצה לגרסה במשרה הזו. בוחרים מהרשימה למטה</div>'}
       <div class="btns" style="margin-top:6px"><button class="btn primary" type="button" data-dock="apply">✓ הגשתי</button><button class="btn" type="button" data-dock="save">🔖 אחר כך</button></div>
+      <div class="btns" style="margin-top:4px"><button class="btn" type="button" data-dock="before">↩ כבר הגשתי בעבר</button></div>
       <div class="btns" style="margin-top:4px"><button class="btn" type="button" data-dock="no">✕ לא מתאים</button><button class="btn" type="button" data-dock="paid">💳 בתשלום</button><button class="btn" type="button" data-dock="link">🔗 שוב</button></div></div>` : ''}
     ${meBtns ? `<div class="dk-me">${meBtns}</div>` : ''}
     ${roles.length ? roles.map(r => `<div class="dk-role"><b>${r.ic} <span dir="ltr">${esc(r.role)}</span></b><div class="dk-files">${['he', 'en'].map(lg => r[lg] ? dockFile(r[lg], lg) : '').join('')}</div></div>`).join('')
@@ -1014,6 +1021,7 @@ $('cv-dock').addEventListener('click', async e => {
   if(k === 'link'){ openUrl(ל.applyUrl(j.url)); return; }
   if(k === 'apply'){ act(rec ? Object.assign({}, j, {cv: {role: rec.role, lang: rec.lang}}) : j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); }
   if(k === 'save'){ act(j, 'save'); toast('🔖 נשמר להמשך', {undo: undoLast}); }
+  if(k === 'before') appliedBefore(j);
   if(k === 'no'){ act(j, 'no'); toast('✕ הוסר', {undo: undoLast}); }
   if(k === 'paid'){ act(j, 'no'); const d = ל.decisionOf(DECS(), j.id); if(d) saveRecs('decs', [Object.assign({}, d, {reason: 'בתשלום (VIP)'})]); toast('💳 הוסר. הסוכן ילמד'); }
   DOCK.job = null; renderDock();
@@ -1028,6 +1036,7 @@ function askApplied(){
     ['✓ הגשתי', () => { act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); }],
     ['🔖 עוד לא, לשמור להמשך', () => { act(j, 'save'); toast('🔖 נשמר להמשך'); }],
     ['✕ לא מתאים', () => { act(j, 'no'); if($('dlg-deck').open && pref('noReason')) whyAsk(j); }],
+    ['↩ כבר הגשתי בעבר (ישירות באתר)', () => appliedBefore(j)],
     ['💳 אי אפשר להגיש, בתשלום (VIP)', () => { act(j, 'no'); const d = ל.decisionOf(DECS(), j.id); if(d) saveRecs('decs', [Object.assign({}, d, {reason: 'בתשלום (VIP)'})]); toast('💳 הוסר. הסוכן ילמד לא להביא כאלה'); }],
   ], '', j.titleHe || j.title);
   renderDeck();
