@@ -979,7 +979,7 @@ async function dockPrefetch(){
   }finally{ dockBusy = false; }
 }
 function dockFile(f, lg, big){
-  const x = DOCKB.get(f.path), lab = (lg === 'en' ? '🇺🇸 ' : '🇮🇱 ') + (big ? f.name : lg === 'en' ? 'English' : 'עברית');
+  const x = DOCKB.get(f.path), lab = big ? f.name : lg === 'en' ? 'English' : 'עברית';   // בלי דגלים: ב-Windows הם מופיעים כאותיות (US, IL)
   return x ? `<a class="dk-file${big ? ' big' : ''}" draggable="true" href="${x.url}" download="${esc(f.name)}" data-dpath="${esc(f.path)}" title="גוררים לשדה ההעלאה באתר. לחיצה: הורדה">📄 <span class="nm">${esc(lab)}</span></a>`
     : `<span class="dk-file wait${big ? ' big' : ''}">⏳ <span class="nm">${esc(lab)}</span></span>`;
 }
@@ -1363,6 +1363,7 @@ async function ghGet(path){
 async function ghPut(path, text, sha, msg){
   const r = await gh('PUT', path, {message: msg, content: ל.b64encode(text), sha: sha || undefined, branch: ל.REPO.branch});
   if(r.status === 409 || r.status === 422) throw Object.assign(new Error('התנגשות'), {conflict: true});
+  if(r.status === 404 || r.status === 403 || r.status === 401) throw Object.assign(new Error('לאסימון הזה אין הרשאת כתיבה למאגר avoda-data. צריך: avoda-data ← Contents: Read and write'), {auth: true});
   if(r.status !== 200 && r.status !== 201) throw new Error('שמירה נכשלה: ' + r.status);
   return r.data?.content?.sha;
 }
@@ -1380,7 +1381,9 @@ async function syncNow(manual){
   if(syncBusy) return; syncBusy = true;
   try{
     for(const [k, path, clean, set] of AGENT_FILES){
-      const f = await ghGet(path); if(!f || f.sha === SYNC[k]) continue;
+      const f = await ghGet(path);
+      if(!f && path === 'משרות.json') throw Object.assign(new Error('לאסימון הזה אין גישה למאגר avoda-data (רק ל-cv?). צריך את אותו אסימון כמו בטלפון'), {auth: true});   // מ-v11: 404 = אין גישה, לא "אין קובץ"
+      if(!f || f.sha === SYNC[k]) continue;
       let raw = null; try{ raw = JSON.parse(f.text); }catch(e){}
       const c = clean(raw); if(c){ set(c, f.text); SYNC[k] = f.sha; }
     }
@@ -1407,7 +1410,7 @@ async function syncNow(manual){
 function syncAuto(){ if(tokenOk() && Date.now() - Date.parse(SYNC.at || 0) > 60e3) syncNow().then(autoRun, () => {}); }
 function renderPfCoach(){
   $('pf-coach').innerHTML = `<div class="note" style="margin-top:0">המשרות, ההגשות והמקורות נמצאים במאגר פרטי (${esc(ל.REPO.name)}). כל בוקר ב-05:00 הסוכן (Claude) עובר על האתרים, קורא את מה שסימנת, את התשובות ואת הפידבק, וכותב משרות חדשות.</div>
-    <div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">${tokenOk() ? '🟢' : '⚪'}</span><span class="b"><span class="t">${tokenOk() ? 'מחובר' : 'לא מחובר'}</span><span class="s">${esc(SYNC_ERR ? '⚠️ ' + SYNC_ERR : SYNC.at ? 'סנכרון אחרון: ' + whenText(SYNC.at) : 'עוד לא סונכרן')}</span></span></div>
+    <div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">${!tokenOk() ? '⚪' : SYNC_ERR ? '🟠' : '🟢'}</span><span class="b"><span class="t">${!tokenOk() ? 'לא מחובר' : SYNC_ERR ? 'מחובר חלקית: הסנכרון לא עובד' : 'מחובר'}</span><span class="s">${esc(SYNC_ERR ? '⚠️ ' + SYNC_ERR : SYNC.at ? 'סנכרון אחרון: ' + whenText(SYNC.at) : 'עוד לא סונכרן')}</span></span></div>
     <div class="field"><label for="co-tok">אסימון גישה (נשמר רק בטלפון, לא בגיבוי)</label><input id="co-tok" type="password" autocomplete="off" placeholder="${tokenOk() ? '•••••••• (מחובר)' : 'github_pat_…'}"></div>
     <div class="btns"><button class="btn primary" type="button" data-co="save">🔗 חיבור</button><button class="btn" type="button" data-co="sync"${tokenOk() ? '' : ' disabled'}>🔄 סנכרון עכשיו</button>${tokenOk() ? '<button class="btn del" type="button" data-co="out">ניתוק</button>' : ''}</div>
     <div class="note">אסימון אחד (Fine-grained) עם הרשאות: ${esc(ל.REPO.name)}: Contents קריאה וכתיבה + Actions קריאה וכתיבה (ל-▶ הרץ עכשיו). ${esc(ל.CV_REPO.name)}: Contents קריאה (לקו״ח).</div>`;
