@@ -207,12 +207,14 @@ const MODES = {office: 'משרד', hybrid: 'היברידי', remote: 'מהבית
 const modeName = m => MODES[m] || m || '';
 const SOURCE_KINDS = {site: '🌐 אתרים', agency: '🏢 חברות השמה', company: '🏭 חברות', facebook: '👥 פייסבוק', whatsapp: '💬 וואטסאפ', gov: '🏛️ ממשלה', other: '🔗 אחר'};
 
+/** בלי תווי כיוון נסתרים (RLM/LRM וכו') שמבלבלים את התצוגה: "Proceed‏" ← "Proceed". מ-v12 */
+const inv = t => String(t || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
 /** ניקוי קובץ המשרות מהסוכן: רק רשומות תקינות, ושדות בצורה שהדף מצפה לה */
 function jobsClean(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const items = (Array.isArray(raw.items) ? raw.items : []).filter(j => j && j.id && (j.title || j.titleHe)).map(j => ({
-    id: String(j.id), title: String(j.title || j.titleHe || ''), titleHe: j.titleHe ? String(j.titleHe) : '',
-    company: String(j.company || ''), location: String(j.location || ''), mode: j.mode || '',
+    id: String(j.id), title: inv(j.title || j.titleHe || ''), titleHe: j.titleHe ? inv(j.titleHe) : '',
+    company: inv(j.company || ''), location: String(j.location || ''), mode: j.mode || '',
     domain: domainFix(j.domain, (j.title || '') + ' ' + (j.titleHe || '')),
     match: clamp(Math.round(+j.match || 0), 0, 100), exp: j.exp && typeof j.exp === 'object' ? j.exp : null, level: j.level || '',
     skills: (Array.isArray(j.skills) ? j.skills : []).filter(s => s && s.n).slice(0, 5).map(s => ({n: String(s.n), ok: !!s.ok})),
@@ -640,7 +642,7 @@ return {
   TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss,
   PREFS, pref,
   DOMAINS, domainName, domainOf, domainFix, APP_DEF, CARD_FIELDS, appCfgClean, setAppCfg, appCfg, jobAgeDays, jobRank, BANDS, bandOf, LEVELS, levelName, expText, expBand, cvFlag, cvShort, MODES, modeName, SOURCE_KINDS,
-  jobsClean, applyUrl, sourceCounts, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, meMerge, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
+  jobsClean, inv, applyUrl, sourceCounts, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, meMerge, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
   companyKey, aliasRoot, appliedTo, aliasHints,
   STATUSES, statusOf, responded, subsView, migrateOld, subFromJob,
   jobOutcome, STAGE_KEYS, STAT_BY, stageStats, ADV_BY, advStats,
