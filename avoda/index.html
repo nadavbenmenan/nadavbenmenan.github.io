@@ -520,11 +520,17 @@ html.desk dialog.full#dlg-deck{inset:0;margin:auto;width:min(620px,94vw);height:
   <div class="tacts"><button type="button" data-dk="undo" aria-label="הקודם">↩</button><button type="button" class="big" data-dk="no" aria-label="לא רלוונטי">✕</button><button type="button" data-dk="save" aria-label="שמירה להמשך">🔖</button><button type="button" class="big" data-dk="yes" aria-label="להגשה">✓</button><button type="button" data-dk="skip" aria-label="דילוג">⏭</button></div>
 </dialog>
 <dialog id="dlg-job" aria-label="פירוט משרה"><div class="dlg jd" id="jd-body"></div></dialog>
+<dialog id="dlg-cvpick" aria-label="איזו גרסה הגשת"><div class="dlg">
+  <h2>📄 עם איזה קו״ח הגשת?</h2><div class="meta" id="cp-job" dir="auto"></div>
+  <div class="field"><label>גרסה</label><div class="opts" id="cp-role"></div></div>
+  <div class="field"><label>שפה</label><div class="opts" id="cp-lang"></div></div>
+  <div class="btns"><button class="btn" type="button" id="cp-none">לא זוכר</button><button class="btn primary" type="button" id="cp-ok">✓ שמירה</button></div>
+</div></dialog>
 <dialog id="dlg-sub" aria-label="הגשה"><div class="dlg">
   <h2 id="sd-h">הגשה</h2>
   <div class="field"><label for="sd-co">חברה</label><input id="sd-co" autocomplete="off"><div class="note" id="sd-warn" hidden></div></div>
   <div class="field"><label for="sd-role">תפקיד</label><input id="sd-role" autocomplete="off"></div>
-  <div class="field"><label for="sd-cv">גרסת קו״ח</label><select id="sd-cv"></select></div>
+  <div class="field"><label>גרסת קו״ח</label><div class="opts" id="sd-cv"></div></div>
   <div class="field"><label>שפה</label><div class="opts" id="sd-lang"></div></div>
   <div class="field"><label>סטטוס</label><div class="opts" id="sd-status"></div></div>
   <div class="field"><label for="sd-date">תאריך הגשה</label><input id="sd-date" type="date"></div>
@@ -930,7 +936,7 @@ function whyAsk(j){
 function applyFlow(j){
   if(NATIVE && ל.formSite(j.url) && NPhone.applyForm) return formApply(j);
   if(DESK){ act(j, 'open'); DOCK.job = j.id; if($('dlg-deck').open) $('dlg-deck').close(); if(j.url) openUrl(ל.applyUrl(j.url)); renderDock(); renderAll(); return; }
-  if(!pref('swipeAsk')){ act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); if(j.url) openUrl(ל.applyUrl(j.url)); return; }
+  if(!pref('swipeAsk')){ if(j.url) openUrl(ל.applyUrl(j.url)); applyPick(j); return; }
   act(j, 'open'); DK.pending = j.id; store(PFX + 'ממתין', j.id); renderDeck();
   if(j.url){ openUrl(ל.applyUrl(j.url)); if(!NATIVE) setTimeout(() => askApplied(), 1200); }
   else { toast('אין קישור למשרה הזו'); askApplied(); }
@@ -954,8 +960,9 @@ async function formApply(j){
   DK.pending = j.id; askApplied();
 }
 /** "כבר הגשתי בעבר": נדב הגיש ישירות באתר, לפני או בלי האפליקציה. נרשם כהגשה (בלי גרסה), והסוכן לומד לא להביא מודעות דומות */
-function appliedBefore(j){
-  act(Object.assign({}, j, {cv: null}), 'apply', {before: true});
+async function appliedBefore(j){
+  const cv = await pickCv(j); if(cv === undefined) return;
+  act(Object.assign({}, j, {cv}), 'apply', {before: true});
   const s = live(SUBS()).find(x => x.id === 'sub-' + j.id); if(s) saveItems('subs', [Object.assign({}, s, {notes: 'הוגש קודם, ישירות באתר', updatedAt: nowIso()})]);
   toast('↩ נרשם כהגשה קודמת. הסוכן לא יביא מודעות דומות', {undo: undoLast});
 }
@@ -1019,9 +1026,9 @@ $('cv-dock').addEventListener('click', async e => {
   const j = jobById(DOCK.job); if(!j) return;
   const k = b.dataset.dock, rec = ל.formCv(j, CVS?.roles);
   if(k === 'link'){ openUrl(ל.applyUrl(j.url)); return; }
-  if(k === 'apply'){ act(rec ? Object.assign({}, j, {cv: {role: rec.role, lang: rec.lang}}) : j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); }
+  if(k === 'apply'){ applyPick(Object.assign({}, j, rec ? {cv: {role: rec.role, lang: rec.lang}} : {})).then(ok => { if(ok){ DOCK.job = null; renderDock(); } }); return; }
   if(k === 'save'){ act(j, 'save'); toast('🔖 נשמר להמשך', {undo: undoLast}); }
-  if(k === 'before') appliedBefore(j);
+  if(k === 'before'){ appliedBefore(j).then(() => { DOCK.job = null; renderDock(); }); return; }
   if(k === 'no'){ act(j, 'no'); toast('✕ הוסר', {undo: undoLast}); }
   if(k === 'paid'){ act(j, 'no'); const d = ל.decisionOf(DECS(), j.id); if(d) saveRecs('decs', [Object.assign({}, d, {reason: 'בתשלום (VIP)'})]); toast('💳 הוסר. הסוכן ילמד'); }
   DOCK.job = null; renderDock();
@@ -1033,7 +1040,7 @@ function askApplied(){
   const j = jobById(id); DK.pending = null; store(PFX + 'ממתין', null);
   if(!j || ל.decisionOf(DECS(), id)?.act !== 'open'){ renderDeck(); return; }
   sheet(`הגשת ל${j.company ? '-' + j.company : 'משרה'}?`, [
-    ['✓ הגשתי', () => { act(j, 'apply'); toast('✓ נשמר בהגשות', {undo: undoLast}); }],
+    ['✓ הגשתי', () => { applyPick(j); }],
     ['🔖 עוד לא, לשמור להמשך', () => { act(j, 'save'); toast('🔖 נשמר להמשך'); }],
     ['✕ לא מתאים', () => { act(j, 'no'); if($('dlg-deck').open && pref('noReason')) whyAsk(j); }],
     ['↩ כבר הגשתי בעבר (ישירות באתר)', () => appliedBefore(j)],
@@ -1113,17 +1120,46 @@ function setStatus(s, k){
 }
 var SD = null;
 function cvRoles(){ const s = new Set((CVS?.roles || []).map(r => r.role)); for(const x of live(SUBS())) if(x.cv?.role) s.add(x.cv.role); return [...s]; }
+/** "עם איזה קו"ח הגשת?" (מ-v13): גרסה ושפה בנפרד, לפני שנרשמת הגשה. ברירת המחדל: הגרסה המומלצת למשרה.
+ *  הגרסאות שהגשת איתן הכי הרבה ראשונות. מחזיר {role, lang}, null ("לא זוכר"), או undefined (סגירה = ביטול) */
+function pickCv(j, pre){
+  const cnt = {}; for(const x of live(SUBS())) if(x.cv?.role) cnt[x.cv.role] = (cnt[x.cv.role] || 0) + 1;
+  const roles = cvRoles().sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0)), ic = r => (CVS?.roles || []).find(x => x.role === r)?.ic || '📄';
+  let cur = Object.assign({}, pre !== undefined ? pre : j?.cv) || {};
+  if(!roles.includes(cur.role)) cur = {role: roles[0] || '', lang: cur.lang || 'he'};
+  if(!cur.lang) cur.lang = 'he';
+  $('cp-job').textContent = j ? [j.titleHe || j.title, j.company].filter(Boolean).join(' · ') : '';
+  const draw = () => {
+    $('cp-role').innerHTML = roles.map(r => `<button type="button" data-cpr="${esc(r)}" class="${cur.role === r ? 'on' : ''}" dir="auto">${ic(r)} ${esc(r)}</button>`).join('');
+    $('cp-lang').innerHTML = [['he', 'עברית'], ['en', 'English']].map(([k, n]) => `<button type="button" data-cpl="${k}" class="${cur.lang === k ? 'on' : ''}">${n}</button>`).join('');
+  };
+  draw();
+  return new Promise(res => {
+    let out;
+    $('cp-role').onclick = e => { const b = e.target.closest('[data-cpr]'); if(b){ cur.role = b.dataset.cpr; draw(); } };
+    $('cp-lang').onclick = e => { const b = e.target.closest('[data-cpl]'); if(b){ cur.lang = b.dataset.cpl; draw(); } };
+    $('cp-ok').onclick = () => { out = cur.role ? {role: cur.role, lang: cur.lang} : null; $('dlg-cvpick').close(); };
+    $('cp-none').onclick = () => { out = null; $('dlg-cvpick').close(); };
+    $('dlg-cvpick').onclose = () => res(out);
+    $('dlg-cvpick').showModal();
+  });
+}
+/** ✓ הגשתי: קודם בוחרים קו"ח, ואז נרשם */
+async function applyPick(j, msg){
+  const cv = await pickCv(j); if(cv === undefined) return false;
+  act(Object.assign({}, j, {cv}), 'apply'); toast((msg || '✓ נשמר בהגשות') + (cv ? ' · ' + ל.cvShort(cv) : ''), {undo: undoLast}); return true;
+}
 function openSub(id, preset){
   const s = id ? SUBS().find(x => x.id === id) : null;
   SD = s ? Object.assign({}, s) : Object.assign({id: 'sub-' + uid(), company: '', role: '', cv: null, status: 'sent', date: today(), url: '', source: '', notes: '', deleted: false}, preset || {});
   $('sd-h').textContent = s ? '📋 הגשה' : '➕ הגשה חדשה';
   $('sd-co').value = SD.company; $('sd-role').value = SD.role; $('sd-date').value = SD.date || ''; $('sd-src').value = SD.source || ''; $('sd-url').value = SD.url || ''; $('sd-notes').value = SD.notes || '';
-  $('sd-cv').innerHTML = '<option value="">לא צוין</option>' + cvRoles().map(r => `<option${SD.cv?.role === r ? ' selected' : ''}>${esc(r)}</option>`).join('');
   sdOpts(); sdWarn(); $('sd-del').hidden = !s;
   $('dlg-sub').showModal();
 }
 function sdOpts(){
   const lg = SD.cv?.lang || '';
+  $('sd-cv').innerHTML = [['', 'לא צוין']].concat(cvRoles().map(r => [r, r])).map(([k, n]) => `<button type="button" data-cvr2="${esc(k)}" class="${(SD.cv?.role || '') === k ? 'on' : ''}" dir="auto">${esc(n)}</button>`).join('');
   $('sd-lang').innerHTML = [['he', '🇮🇱 עברית'], ['en', '🇺🇸 English'], ['', 'לא ידוע']].map(([k, n]) => `<button type="button" data-lg="${k}" class="${lg === k ? 'on' : ''}">${n}</button>`).join('');
   $('sd-status').innerHTML = ל.STATUSES.map(x => `<button type="button" data-ss2="${x.k}" class="${SD.status === x.k ? 'on' : ''}">${esc(x.name)}</button>`).join('');
 }
@@ -1134,13 +1170,14 @@ function sdWarn(){
   w.textContent = prev.length ? `⚠️ כבר הגשת לחברה הזו: ${prev.map(x => `${dShort(x.date)} · ${x.role || ''} · ${x.company}`).join(' | ')}` : '';
 }
 $('sd-co').addEventListener('input', sdWarn);
-$('sd-lang').onclick = e => { const b = e.target.closest('[data-lg]'); if(b){ SD.cv = Object.assign({role: $('sd-cv').value}, SD.cv || {}, {lang: b.dataset.lg}); sdOpts(); } };
+$('sd-lang').onclick = e => { const b = e.target.closest('[data-lg]'); if(b){ SD.cv = Object.assign({role: ''}, SD.cv || {}, {lang: b.dataset.lg}); sdOpts(); } };
+$('sd-cv').onclick = e => { const b = e.target.closest('[data-cvr2]'); if(b){ SD.cv = Object.assign({lang: ''}, SD.cv || {}, {role: b.dataset.cvr2}); sdOpts(); } };
 $('sd-status').onclick = e => { const b = e.target.closest('[data-ss2]'); if(b){ SD.status = b.dataset.ss2; sdOpts(); } };
 $('sd-cancel').onclick = () => $('dlg-sub').close();
 $('sd-del').onclick = () => { const s = SUBS().find(x => x.id === SD.id); $('dlg-sub').close(); if(s){ saveRecs('subs', [Object.assign({}, s, {deleted: true})]); toast('ההגשה נמחקה', {undo: () => saveRecs('subs', [Object.assign({}, s, {deleted: false})])}); } };
 $('sd-save').onclick = () => {
   const co = $('sd-co').value.trim(); if(!co){ $('sd-co').focus(); return toast('צריך שם חברה', {err: true}); }
-  const role = $('sd-cv').value, old = SUBS().find(x => x.id === SD.id);
+  const role = SD.cv?.role || '', old = SUBS().find(x => x.id === SD.id);
   const r = Object.assign({}, SD, {company: co, role: $('sd-role').value.trim(), date: $('sd-date').value || today(), source: $('sd-src').value.trim(), url: $('sd-url').value.trim(), notes: $('sd-notes').value.trim(),
     cv: role ? {role, lang: SD.cv?.lang || ''} : null, deleted: false});
   r.domain = ל.domainOf(r.role + ' ' + (role || ''));
