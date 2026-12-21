@@ -916,7 +916,7 @@ document.querySelector('.tacts').addEventListener('click', e => {
   fly($('dk-area').querySelector('.tcard:not(.back)'), k);
 });
 /** ✕: סיבה בלחיצה אחת (לא חובה). נעלם לבד אחרי 7 שניות */
-const WHY = ['📍 רחוק', '🧭 ניסיון לא מתאים', '🎯 לא התחום שלי', '🎚️ בכיר מדי', '🏢 החברה', '💰 שכר', '💳 בתשלום (VIP)'];
+const WHY = ['📮 כבר הגשתי לחברה', '📍 רחוק', '🧭 ניסיון לא מתאים', '🎯 לא התחום שלי', '🎚️ בכיר מדי', '🏢 החברה', '💰 שכר', '💳 בתשלום (VIP)'];
 let whyT = null;
 function whyAsk(j){
   const box = $('dk-why'); clearTimeout(whyT);
