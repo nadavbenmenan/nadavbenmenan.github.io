@@ -572,6 +572,7 @@ function agentClean(raw) {
     cvTips: arr('cvTips').map(x => ({id: String(x.id), role: String(x.role || ''), text: String(x.text || ''), at: x.at || ''})),
     aliases: arr('aliases').map(x => ({id: String(x.id), a: String(x.a || ''), b: String(x.b || ''), why: String(x.why || '')})),
     runs: arr('runs').slice(-20),
+    imgDone: arr('imgDone').map(x => ({id: String(x.id), text: String(x.text || ''), added: +x.added || 0, at: x.at || ''})).slice(-20),
     replies: arr('replies').map(x => ({id: String(x.id), fid: String(x.fid || ''), text: String(x.text || ''), done: x.done !== false, at: x.at || ''})),
     app: appCfgClean(raw && raw.app),
   };
