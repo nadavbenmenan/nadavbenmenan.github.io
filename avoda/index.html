@@ -1302,10 +1302,48 @@ function renderAgent(){
     <div class="card"><h2><span>✉️</span><span>פידבק לסוכן</span></h2><textarea id="ag-fb" rows="3" placeholder="מה לשנות בחיפוש או באפליקציה? למשל: רק מרכז, יותר BA, להסתיר שכר, משרות מעל שבועיים לסוף"></textarea>
       <div class="btns"><button class="btn primary" type="button" id="ag-send">📨 שליחה</button></div>
       ${fb.slice(0, 8).map(n => { const rp = AGENT.replies.filter(r => r.fid === n.id).pop(); return `<div class="lrn"><span><small class="muted">${esc(whenText(n.at))}</small><br>${esc(n.text)}${rp ? `<br><small class="${rp.done ? 'ok' : 'muted'}">🤖 ${rp.done ? '✓ ' : ''}${esc(rp.text)}</small>` : ''}</span><button type="button" data-fbd="${esc(n.id)}" aria-label="מחיקה">🗑</button></div>`; }).join('')}</div>
+    <div class="card" id="ag-imgs"><h2><span>📷</span><span>צילומי הגשות</span><span class="side">${IMGQ.n ? IMGQ.n + ' מחכים' : ''}</span></h2>
+      <div class="note">צילום מסך של "משרות שהגשתי" בדרושים, AllJobs או לינקדאין, או מייל אישור הגשה. הסוכן קורא אותם בריצה הבאה, ומוסיף להגשות את מה שחסר.</div>
+      <input type="file" id="ag-img" accept="image/*" multiple hidden>
+      <div class="btns"><button class="btn primary" type="button" id="ag-imgb"${IMGQ.busy ? ' disabled' : ''}>${IMGQ.busy ? '⏳ מעלה ' + esc(IMGQ.busy) : '📷 העלאת צילומים'}</button></div>
+      ${AGENT.imgDone?.length ? AGENT.imgDone.slice(-4).reverse().map(x => `<div class="lrn"><span><small class="muted">${esc(whenText(x.at))}</small> ${esc(x.text)}</span></div>`).join('') : ''}</div>
     ${AGENT.cvTips.length ? `<div class="card"><h2><span>📄</span><span>הצעות לקו״ח</span></h2>${AGENT.cvTips.map(t => `<div class="lrn"><span><b dir="ltr">${esc(t.role)}</b>: ${esc(t.text)}</span></div>`).join('')}<div class="note">הצעות בלבד. שינוי בקובץ רק אחרי אישור שלך בצ׳אט</div></div>` : ''}
     ${AGENT.runs.length ? `<div class="card"><h2><span>🕘</span><span>ריצות אחרונות</span></h2>${AGENT.runs.slice(-6).reverse().map(r => `<div class="lrn"><span>${esc(whenText(r.at))} · ${r.found ?? 0} משרות${r.text ? ' · ' + esc(r.text) : ''}</span></div>`).join('')}</div>` : ''}`;
   if(running && Date.now() - (RUN.checked || 0) > 30e3) runCheck();
+  if(tokenOk() && !IMGQ.busy && Date.now() - IMGQ.at > 60e3) imgCount();
 }
+/* ---------- צילומי הגשות לסוכן (מ-v15): תמונות עולות למאגר הפרטי, צילומים/הגשות/. הסוכן קורא, מוסיף הגשות חסרות ומעביר ל-טופל/ ---------- */
+var IMGQ = {n: 0, at: 0, busy: ''};
+const IMG_DIR = 'צילומים/הגשות';
+async function imgCount(){
+  IMGQ.at = Date.now();
+  try{ const r = await gh('GET', IMG_DIR); const n = Array.isArray(r.data) ? r.data.filter(f => f.type === 'file').length : 0;
+    if(n !== IMGQ.n){ IMGQ.n = n; renderAgent(); } }catch(e){}
+}
+/** תמונה ← JPEG מוקטן (עד 1600 פיקסלים), base64 */
+function imgB64(file){
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.85).split(',')[1]); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('לא הצלחתי לקרוא את התמונה')); }; im.src = u; });
+}
+async function imgUpload(files){
+  if(!tokenOk()) return toast('קודם מתחברים (הגדרות ← 🔗 חיבור לסוכן)', {err: true});
+  const st = nowIso().replace(/[-:]/g, '').replace('T', '_').slice(0, 15); let ok = 0;
+  for(const [i, f] of files.entries()){
+    IMGQ.busy = (i + 1) + '/' + files.length; renderAgent();
+    try{ const r = await gh('PUT', `${IMG_DIR}/${st}-${i + 1}.jpg`, {message: 'צילום הגשות מהטלפון', content: await imgB64(f), branch: ל.REPO.branch});
+      if(r.status === 200 || r.status === 201) ok++; else throw new Error('ההעלאה נכשלה (' + r.status + ')'); }
+    catch(e){ toast(e.message || String(e), {err: true, ms: 6000}); }
+  }
+  IMGQ.busy = ''; IMGQ.n += ok; IMGQ.at = 0; renderAgent();
+  if(!ok) return;
+  if(await sure(`✓ ${ok === 1 ? 'צילום אחד עלה' : ok + ' צילומים עלו'}. להריץ את הסוכן עכשיו?`, '▶ הרצה', {danger: false, note: 'אחרת הוא יקרא אותם בריצה של הבוקר'})){
+    try{ await syncNow(); await dispatchRun(); toast('▶ הסוכן התחיל'); }catch(e){ toast(e.message || String(e), {err: true, ms: 7000}); }
+  }
+}
+$('ag-body').addEventListener('change', e => { if(e.target.id === 'ag-img' && e.target.files.length) imgUpload([...e.target.files]); });
 $('ag-body').addEventListener('click', async e => {
   const q = e.target.closest('[data-qa]');
   if(q){ let a = q.dataset.a; const qq = AGENT.questions.find(x => x.id === q.dataset.qa);
@@ -1315,6 +1353,7 @@ $('ag-body').addEventListener('click', async e => {
   if(f){ const x = AGENT.learned.find(y => y.id === f.dataset.fg); saveNote({id: 'fg:' + f.dataset.fg, kind: 'forget', lid: f.dataset.fg, text: x?.text || ''});
     toast('🗑 הסוכן ישכח את זה', {undo: () => saveNote({id: 'fg:' + f.dataset.fg, kind: 'forget', lid: f.dataset.fg, deleted: true})}); return; }
   const d = e.target.closest('[data-fbd]'); if(d){ const n = noteGet(d.dataset.fbd); if(n){ saveRecs('notes', [Object.assign({}, n, {deleted: true})]); toast('נמחק', {undo: () => saveRecs('notes', [Object.assign({}, n, {deleted: false})])}); } return; }
+  if(e.target.closest('#ag-imgb')){ $('ag-img').click(); return; }
   if(e.target.closest('#ag-send')){ const t = $('ag-fb').value.trim(); if(!t) return toast('כותבים משהו קודם', {err: true}); saveNote({id: 'fb:' + uid(), kind: 'feedback', text: t}); toast('📨 נשלח. הסוכן קורא בריצה הבאה'); }
 });
 const ACT_URL = p => `https://api.github.com/repos/${ל.REPO.owner}/${ל.REPO.name}/actions/${p}`;
