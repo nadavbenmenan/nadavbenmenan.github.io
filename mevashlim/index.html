@@ -108,6 +108,18 @@ html.has-timer main.screen{padding-top:calc(var(--st) + 48px)}
 .mini.more{align-items:center;justify-content:center;font-weight:600;color:var(--accent);background:var(--soft);box-shadow:none}
 .pc{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
 .mini .pc{position:absolute;top:7px;left:7px;width:34px;height:34px;font-size:12px;border:2px solid #fff}
+.pt{background:#1C1917CC;color:#fff;border-radius:9px;padding:2px 7px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini .pt{position:absolute;top:72px;right:7px}
+.ill{position:absolute;bottom:6px;left:6px;background:#1C1917B0;color:#fff;border-radius:8px;padding:2px 7px;font-size:11px;line-height:1.4}
+.lrow .ill,.tile .ill{display:none}
+.lrow .mr{min-width:30px;text-align:center;border-radius:9px;background:var(--soft);color:var(--accent);font-weight:800;padding:3px 7px}
+.rate{margin:12px 0}.rate .rh{display:flex;align-items:center;gap:8px;font-weight:700}.rate .rh b{margin-inline-end:auto;font-size:15px}
+.rate .fv{border:0;background:none;font-size:28px;line-height:1;padding:6px}
+.rate .rn{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0 2px}
+.rate .rn button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;padding:0}
+.rate .rn button.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.rate .ai{margin-top:8px;font-size:14px;line-height:1.5}.rate .ai .pt{font-size:14px;margin-inline-end:6px}
+.srcn{text-align:left;flex:none}.srcn b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.srcn small{color:var(--mute);font-size:12px}
 .mini .sv{position:absolute;top:7px;right:7px;font-size:16px;filter:drop-shadow(0 1px 2px #0008)}
 .lrow{position:relative;display:flex;align-items:center;gap:11px;width:100%;border:0;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:8px;margin:0 0 6px;text-align:right}
 .lrow .pic{width:64px;height:64px;border-radius:12px;font-size:28px}
@@ -277,15 +289,6 @@ a.src{color:var(--accent);font-weight:600;text-decoration:none}
 .sub-h{font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14px;line-height:1.45}
 .kv span:nth-child(odd){color:var(--mute)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:8px 0}
-.kpi{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:12px 6px;text-align:center}
-.kpi b{display:block;font-size:24px}.kpi span{font-size:12px;color:var(--mute)}
-.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute);margin:6px 2px}
-.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
-.sr{display:grid;grid-template-columns:104px 1fr 34px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
-.sr>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr>span:last-child{color:var(--mute);text-align:left;font-variant-numeric:tabular-nums}
-.stk{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
-.stk i{display:block;height:100%;min-width:2px}
 /* ---------- הגדרות ---------- */
 .more-row{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:0;background:var(--card);border-radius:14px;padding:13px 12px;margin:0 0 7px;box-shadow:var(--sh)}
 .more-row .i{font-size:21px;width:30px;text-align:center}.more-row .b{flex:1;min-width:0}
@@ -336,7 +339,7 @@ html.desk #dlg-rec .rp-foot{position:sticky}html.desk #dlg-rec{padding-bottom:0}
   <input id="rc-q" class="q" type="search" autocomplete="off" placeholder="שם או מצרך" aria-label="חיפוש במתכונים" hidden>
   <div id="rc-flags"></div>
   <div class="chips" id="rc-src" aria-label="סינון לפי אתר"></div>
-  <div class="chips" id="rc-when" aria-label="מתי"></div>
+  <div class="chips" id="rc-when" aria-label="מיון וסינון"></div>
   <div id="rc-body"></div>
 </main>
 <!-- ===== קטגוריות ===== -->
@@ -364,11 +367,6 @@ html.desk #dlg-rec .rp-foot{position:sticky}html.desk #dlg-rec{padding-bottom:0}
   <div id="ag-body"></div>
 </main>
 <!-- ===== סטטיסטיקה ===== -->
-<main class="screen" id="scr-stats" hidden>
-  <div class="hello"><div class="tb"><h1>סטטיסטיקה</h1></div></div>
-  <div class="seg" id="ss-tabs" role="tablist"></div><div class="chips" id="ss-days"></div><div id="ss-body"></div>
-</main>
-<!-- ===== הגדרות ===== -->
 <main class="screen" id="scr-prefs" hidden>
   <button class="back" type="button" id="pf-back">‹ הגדרות</button>
   <div class="hello"><div class="tb"><h1 id="pf-h">הגדרות</h1></div></div>
@@ -384,7 +382,6 @@ html.desk #dlg-rec .rp-foot{position:sticky}html.desk #dlg-rec{padding-bottom:0}
   <button type="button" data-scr="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.8 2-1.600 5-2.100 9-1.800V4.800c-4-.3-7 .2-9 1.700zM12 6.500V20"/></svg>הספר שלי</button>
   <button type="button" data-scr="src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.500 12h17M12 3.500c2.500 2.600 3.500 5.400 3.500 8.500s-1 5.900-3.500 8.500c-2.500-2.600-3.500-5.400-3.500-8.500s1-5.900 3.500-8.500z"/></svg>מקורות</button>
   <button type="button" data-scr="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.500M9 13h.01M15 13h.01M9.500 16.500h5M2.500 13v2M21.500 13v2"/><circle cx="12" cy="4" r="1"/></svg>סוכן</button>
-  <button type="button" data-scr="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20v-6M12 20V8M18 20V4"/></svg>סטטיסטיקה</button>
   <button type="button" data-scr="prefs" data-gear="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</button>
 </div></nav>
 <button id="fab" type="button" aria-label="הוספה">+</button>
@@ -411,7 +408,7 @@ html.desk #dlg-rec .rp-foot{position:sticky}html.desk #dlg-rec{padding-bottom:0}
 'use strict';
 /* =====================================================================
    מה מבשלים: סוכן Claude מוצא מתכונים בכל לילה (מאגר פרטי mevashlim-data), ואני מחליט בהחלקה.
-   הלשוניות: מתכונים, קטגוריות, הספר שלי, מקורות, סוכן, סטטיסטיקה, הגדרות.
+   הלשוניות: מתכונים, קטגוריות, הספר שלי, מקורות, סוכן, הגדרות.
    כל החישובים ב-ליבה.js (ל.xxx). כאן רק תצוגה, אירועים ושמירה. אין כאן שום נתון אישי.
    ===================================================================== */
 const ל = window.ליבה;
@@ -578,15 +575,21 @@ const D = {file: {}, config: storeJson(CFG_KEY, null) || {}};
 for(const k in FILES) D.file[k] = {v: 1, items: ל.mergeById(storeJson(PFX + FILES[k], null)?.items, null)};
 let PROF = ל.profileClean(storeJson(PFX + 'פרופיל', null));
 let REC = ל.recipesClean(storeJson(PFX + 'מתכונים', null)) || {items: [], run: null};
-let AGENT = ל.agentClean(storeJson(PFX + 'סוכן', null)), SRC = ל.sourcesClean(storeJson(PFX + 'מקורות', null));
+/** מי משתמש במכשיר הזה: תיקייה משלו במאגר (אנשים/<מזהה>). מי שהיה מחובר לפני גרסה 2 הוא p1 */
+let PID = store(PFX + 'אדם') || '';
+if(!PID && !NEW_USER && store(TOK_KEY)) store(PFX + 'אדם', PID = 'p1');
+let AGENT = ל.agentClean(storeJson(PFX + 'סוכן', null), PID), SRC = ל.sourcesClean(storeJson(PFX + 'מקורות', null));
 ל.setAppCfg(AGENT.app);
 const pref = k => ל.pref(D.config, k);
 const BOOK = () => D.file.book.items, DECS = () => D.file.decs.items, NOTES = () => D.file.notes.items, PLAN = () => D.file.plan.items, SHOP = () => D.file.shop.items;
 /** הכול מחושב פעם אחת לכל שינוי: {recs, byId, o (הקשר לליבה), items} */
 let _c = null;
+/** מתכונים ותיקים: קבצים של "ספרייה" במאגר, נשמרים ב-IndexedDB (גדולים מדי ל-localStorage) */
+const LIBS = {};
+function allRecs(){ const l = Object.values(LIBS); if(!l.length) return REC.items; const m = new Map(); for(const x of l.flat()) m.set(x.id, x); for(const x of REC.items) m.set(x.id, x); return [...m.values()]; }
 function C(){
   if(_c) return _c;
-  const fixes = ל.notesOf(NOTES(), 'catfix'), recs = fixes.length ? REC.items.map(r => ל.applyCatFix(r, fixes)) : REC.items, byId = new Map(recs.map(r => [r.id, r]));
+  const fixes = ל.notesOf(NOTES(), 'catfix'), all = allRecs(), recs = fixes.length ? all.map(r => ל.applyCatFix(r, fixes)) : all, byId = new Map(recs.map(r => [r.id, r]));
   const o = {profile: PROF, book: BOOK(), learn: ל.learnFrom(DECS(), BOOK(), recs)}; o.cands = ל.candidates(recs, DECS(), o);
   return _c = {recs, byId, o, items: ל.catItems(recs, DECS(), o)};
 }
@@ -595,7 +598,7 @@ function item(id){
   if(!id) return null; const c = C(), x = c.items.find(y => y.b ? y.b.id === id || y.b.recipeId === id : y.r.id === id); if(x) return x;
   const r = c.byId.get(id); return r ? Object.assign({r, b: null, act: ל.decisionOf(DECS(), id)?.act || '', cls: ''}, ל.matchScore(r, PROF, c.o.learn)) : null;
 }
-const deck = o => ל.deckView(C().recs, DECS(), Object.assign({}, C().o, {source: D.config.srcFilter || '', when: D.config.whenFilter || 'all'}, o));
+const deck = o => ל.deckView(C().recs, DECS(), Object.assign({}, C().o, {source: D.config.srcFilter || '', when: D.config.whenFilter || 'all', quick: D.config.quick || [], sort: D.config.sort || 'match'}, o));
 function persist(name){ store(PFX + FILES[name], JSON.stringify(D.file[name])); }
 function saveItems(name, recs){
   if(!recs || !recs.length) return;
@@ -605,7 +608,11 @@ function saveItems(name, recs){
 }
 const saveNote = rec => saveItems('notes', [Object.assign({deleted: false, at: nowIso()}, rec)]);
 function saveConfig(c, quiet){ D.config = Object.assign({}, D.config, c); store(CFG_KEY, JSON.stringify(D.config)); if(!quiet){ applyTheme(); changed(); } }
-function saveProf(p, quiet){ PROF = ל.profileClean(Object.assign({}, PROF, p, {updatedAt: nowIso()})); store(PFX + 'פרופיל', JSON.stringify(PROF)); _c = null; if(!quiet) changed(); syncSoon(); }
+const waiting = () => ל.deckView(C().recs, DECS(), Object.assign({}, C().o, {cat: 'all'}));
+/** שינוי בהעדפות: הרשימה מתעדכנת מיד בטלפון, בלי הסוכן, והודעה אומרת מה השתנה */
+let PD = null, pdT = null;
+function prefDiff(o){ if(!PD) PD = waiting(); clearTimeout(pdT); setTimeout(() => toast('⏳ מעדכן את המתכונים…', {ms: 5000})); pdT = setTimeout(() => { const d = ל.listDiff(PD, waiting()); PD = null; toast('✓ ' + [o?.msg, d.text || (o?.msg ? '' : 'אין שינוי ברשימה')].filter(Boolean).join('. '), o?.undo ? {undo: o.undo, ms: 6000} : {ms: 4000}); }, 600); }
+function saveProf(p, quiet, o){ if(!quiet && !NEW_USER && Object.keys(p).some(k => !['name', 'w', 'serves'].includes(k))) prefDiff(o); PROF = ל.profileClean(Object.assign({}, PROF, p, {updatedAt: nowIso()})); store(PFX + 'פרופיל', JSON.stringify(PROF)); _c = null; if(!quiet) changed(); syncSoon(); }
 function changed(){ _c = null; renderAll(); if(NATIVE) nativeSchedule(); }
 
 /* ---------- תמונות מהטלפון: נשמרות בדפדפן של האפליקציה (IndexedDB), ועולות למאגר הפרטי כשמחוברים ---------- */
@@ -633,12 +640,14 @@ const HUES = {main: 18, side: 42, salad: 120, soup: 28, bake: 36, dessert: 335, 
 const hueOf = s => { let h = 0; for(const c of String(s)) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
 /** תמונה, ומתחתיה תמיד האמוג'י של המנה (אם התמונה לא נטענת) */
 function pic(r, inner, eager){
-  const u = r.img || '', loc = u && !/^https?:/.test(u), known = loc && picCache.get(u);
-  return `<span class="pic" style="--h:${HUES[(r.type || [])[0]] ?? 24}">${ל.dishEmoji(r)}${u ? `<img ${loc ? `data-loc="${esc(u)}" src="${known || 'data:,'}"` : `src="${esc(u)}"`} alt="" draggable="false"${eager ? '' : ' loading="lazy"'} referrerpolicy="no-referrer" onerror="picFail(this)">` : ''}${inner || ''}</span>`;
+  const u = r.img || '', loc = /^https?:/.test(u) || !u ? r.pic || '' : u, known = loc && picCache.get(loc);   // קישור שפג (אינסטגרם): picFail עובר לעותק שבמאגר
+  return `<span class="pic" style="--h:${HUES[(r.type || [])[0]] ?? 24}">${ל.dishEmoji(r)}${u || loc ? `<img${loc ? ` data-loc="${esc(loc)}"` : ''} src="${esc(known || (/^https?:/.test(u) ? u : 'data:,'))}" alt="" draggable="false"${eager ? '' : ' loading="lazy"'} referrerpolicy="no-referrer" onerror="picFail(this)">` : ''}${r.ill ? '<span class="ill">להמחשה</span>' : ''}${inner || ''}</span>`;
 }
 const pc = s => `<span class="pc" style="background:${ל.matchColor(s)}" aria-label="התאמה ${s} אחוז">${s}</span>`;
+/** הציון (לפי המשקלים שלי). לא מוצג עד שהסוכן נתן ציון */
+const pt = x => x.pts ? `<span class="pt" aria-label="ציון ${x.pts}">★ ${x.pts}</span>` : '';
 const hid = k => ל.appCfg().hide.includes(k);
-const metaLine = r => [!hid('time') && r.total && '⏱ ' + ל.durText(r.total), !hid('level') && ל.levelName(r.level)].filter(Boolean).join(' · ');
+const metaLine = r => [!hid('time') && r.total && '⏱ ' + ל.about(r, 'total', ל.durText(r.total)), !hid('level') && ל.levelName(r.level)].filter(Boolean).join(' · ');
 
 /* =====================================================================
    החלטות: כל פעולה נכנסת לערימת "הקודם" (עד 3000), והביטול מחזיר גם את הספר ואת התכנון
@@ -656,19 +665,12 @@ function undoLast(){
   saveItems('decs', [ל.undoRec(u)]); return u;
 }
 const undoToast = msg => toast(msg, {undo: () => { const u = undoLast(); if(u) toast('↩ בוטל'); if($('dlg-rec').open) renderRec(); }});
-/** "לנסות": רשומה חדשה בספר (עותק של השם והתמונה), ואז "מתי?" */
+/** ✓: רשומה חדשה בספר (עותק של השם והתמונה), ישר ובלי שאלות */
 function takeRec(id, status){
   const x = item(id); if(!x) return null; if(x.b) return x.b;
   const b = ל.newBook({recipeId: x.r.id, title: ל.titleOf(x.r), img: x.r.img, status: status || 'try'}); saveItems('book', [b]); decideRec(x.r.id, 'try', {u: {bookId: b.id}}); return b;
 }
-function tryFlow(id, done){
-  const x = item(id), b = takeRec(id); if(!b) return;
-  const fin = msg => { done?.(); undoToast(msg); };
-  if(!pref('askWhen')) return fin('✓ נוסף לספר, "לנסות"');
-  let picked = false; const set = (st, date, msg) => { picked = true; saveItems('book', [Object.assign({}, BOOK().find(y => y.id === b.id), {status: st})]); if(date) setPlan(date, b.id, true); fin(msg); };
-  sheet('מתי?', [['⚡ הערב', () => set('week', today(), '⚡ מתוכנן להערב')], ['📅 השבוע', () => set('week', '', '📅 נוסף לשבוע')], ['🕐 מתישהו', () => { picked = true; fin('✓ נוסף לספר, "לנסות"'); }]], {sub: ל.titleOf(x.r)});
-  $('dlg-ksheet').addEventListener('close', () => setTimeout(() => { if(!picked) fin('✓ נוסף לספר, "לנסות"'); }, 30), {once: true});
-}
+function tryFlow(id, done){ if(!takeRec(id)) return; done?.(); undoToast('✓ נוסף לספר שלי'); }
 const bookGet = id => live(BOOK()).find(b => b.id === id);
 function setStatus(id, st){ const b = bookGet(id); if(!b || b.status === st) return; saveItems('book', [Object.assign({}, b, {status: st})]); toast(ל.statusOf(st).ic + ' ' + ל.statusOf(st).name, {undo: () => saveItems('book', [b])}); }
 function delBook(ids){
@@ -681,7 +683,7 @@ function delBook(ids){
 /* =====================================================================
    מתכונים: הבית
    ===================================================================== */
-const miniHtml = x => `<button type="button" class="mini" data-rid="${esc(x.r.id)}" draggable="${DESK}">${pic(x.r, '')}${pc(x.score)}${x.act === 'save' ? '<span class="sv" aria-label="שמור">🔖</span>' : ''}<span class="t" dir="auto">${esc(ל.titleOf(x.r))}</span><span class="c">${esc(metaLine(x.r))}</span></button>`;
+const miniHtml = x => `<button type="button" class="mini" data-rid="${esc(x.r.id)}" draggable="${DESK}">${pic(x.r, '')}${pc(x.score)}${pt(x)}${x.act === 'save' ? '<span class="sv" aria-label="שמור">🔖</span>' : ''}<span class="t" dir="auto">${esc(ל.titleOf(x.r))}</span><span class="c">${esc(metaLine(x.r))}</span></button>`;
 let recQ = '';
 function renderRecs(){
   const c = C(), name = PROF.name || '', all = ל.deckView(c.recs, DECS(), Object.assign({}, c.o, {cat: 'all'}));
@@ -692,20 +694,24 @@ function renderRecs(){
     + (q.length ? `<div class="flag"><span>🤖 ${q.length === 1 ? 'לסוכן יש שאלה' : `לסוכן יש ${q.length} שאלות`}</span><button type="button" data-goq>לענות ›</button></div>` : '');
   const src = ל.sourceCounts(c.recs, DECS(), c.o), sf = D.config.srcFilter || '', wf = D.config.whenFilter || 'all';
   if(sf && !src.some(s => s.name === sf)) src.push({name: sf, n: 0});
-  $('rc-src').hidden = src.length < 2 && !sf; $('rc-when').hidden = !all.length && wf === 'all';
+  const qk = D.config.quick || [], so = D.config.sort || 'match'; $('rc-src').hidden = src.length < 2 && !sf; $('rc-when').hidden = !all.length && wf === 'all' && !qk.length;
   $('rc-src').innerHTML = [['', '🌐 כל האתרים', ''], ...src.map(s => [s.name, s.name, s.n])].map(([k, n, t]) => `<button type="button" data-src="${esc(k)}" class="${k === sf ? 'on' : ''}" dir="auto">${esc(n)}${t === '' ? '' : ` <small>${t}</small>`}</button>`).join('');
-  $('rc-when').innerHTML = ל.WHENS.map(w => `<button type="button" data-when="${w.k}" class="${w.k === wf ? 'on' : ''}">${w.name}</button>`).join('');
-  const rows = ל.homeRows(c.recs, DECS(), Object.assign({}, c.o, {source: sf, when: wf, q: recQ}));
+  const none = wf === 'all' && !qk.length;
+  $('rc-when').innerHTML = `<button type="button" data-sort>⇅ ${ל.DECK_SORTS.find(x => x[0] === so)?.[1] || 'התאמה אליי'}</button><button type="button" data-when="all" class="${none ? 'on' : ''}">הכול</button>`
+    + ל.QUICK.map(k => `<button type="button" data-quick="${k.k}" aria-pressed="${qk.includes(k.k)}" class="${qk.includes(k.k) ? 'on' : ''}">${k.ic} ${k.name}</button>`).join('') + ל.WHENS.filter(w => w.k !== 'all').map(w => `<button type="button" data-when="${w.k}" class="${w.k === wf ? 'on' : ''}">${w.name}</button>`).join('');
+  const rows = ל.homeRows(c.recs, DECS(), Object.assign({}, c.o, {source: sf, when: wf, q: recQ, quick: qk, sort: so}));
   $('rc-body').innerHTML = rows.map(w => `<button type="button" class="row-h${w.cls ? ' cls' : ''}" data-deck="${w.key}"><b>${w.ic} ${esc(w.name)}</b><span>${w.list.length} ›</span></button>
     <div class="strip">${w.list.slice(0, 20).map(miniHtml).join('')}${w.list.length > 20 ? `<button type="button" class="mini more" data-deck="${w.key}">עוד ${w.list.length - 20} ›</button>` : ''}</div>`).join('')
-    || `<div class="empty">${recQ || sf || wf !== 'all' ? 'לא נמצא מתכון' : c.recs.length ? '🎉 עברת על הכול' : tokenOk() ? 'הסוכן ירוץ בלילה. אפשר גם להריץ עכשיו: סוכן ← ▶' : 'עוד אין מתכונים. מחברים את הסוכן בהגדרות, או מוסיפים מתכון עם +'}</div>`;
+    || `<div class="empty">${recQ || sf || !none ? 'לא נמצא מתכון' : c.recs.length ? '🎉 עברת על הכול' : tokenOk() ? 'הסוכן ירוץ בלילה. אפשר גם להריץ עכשיו: סוכן ← ▶' : 'עוד אין מתכונים. מחברים את הסוכן בהגדרות, או מוסיפים מתכון עם +'}</div>`;
 }
 $('rc-q').oninput = () => { recQ = $('rc-q').value; renderRecs(); };
 $('rc-find').onclick = () => { const h = $('rc-q').hidden; $('rc-q').hidden = !h; if(h) $('rc-q').focus(); else{ recQ = $('rc-q').value = ''; renderRecs(); } };
 $('rc-tinder').onclick = () => openDeck(D.config.deckCat || 'all');
 $('scr-rec').addEventListener('click', e => {
   const t = e.target, s = t.closest('[data-src]'), w = t.closest('[data-when]'), d = t.closest('[data-deck]'), m = t.closest('[data-rid]');
-  if(s) return saveConfig({srcFilter: s.dataset.src}); if(w) return saveConfig({whenFilter: w.dataset.when});
+  if(s) return saveConfig({srcFilter: s.dataset.src}); if(w){ const k = w.dataset.when; return saveConfig(k === 'all' ? {whenFilter: 'all', quick: []} : {whenFilter: D.config.whenFilter === k ? 'all' : k}); }
+  const qb = t.closest('[data-quick]')?.dataset.quick, ql = D.config.quick || []; if(qb) return saveConfig({quick: ql.includes(qb) ? ql.filter(x => x !== qb) : [...ql, qb]});
+  if(t.closest('[data-sort]')) return sheet('מיון', ל.DECK_SORTS.map(([k, n]) => [(k === (D.config.sort || 'match') ? '✓ ' : '• ') + n, () => saveConfig({sort: k})]));
   if(d) return openDeck(d.dataset.deck); if(m) return openRec(m.dataset.rid);
   if(t.closest('[data-nt]')){ store(PFX + 'הודעה.נסגרה', ל.appCfg().notice); return renderRecs(); } if(t.closest('[data-goq]')) return show('agent');
 });
@@ -713,11 +719,11 @@ $('scr-rec').addEventListener('click', e => {
 function recMenu(id, inPage){
   const x = item(id); if(!x) return; const r = x.r, b = x.b, re = () => { if($('dlg-rec').open) renderRec(); };
   const text = () => ל.recipeText(inPage ? scaledRec(r) : r);
-  if(b) return sheet(ל.titleOf(r), [!inPage && ['📖 פתיחה', () => openRec(id)], ['✓ הכנתי', () => openMade(b.id)], ['📅 ליום בשבוע', () => pickDay(b.id)], ['🛒 לקניות', () => addShop([r])], ['👨‍🍳 בישול', () => openCook(b.id)],
+  if(b) return sheet(ל.titleOf(r), [!inPage && ['📖 פתיחה', () => openRec(id)], [b.fav ? '🤍 הסרה ממועדפים' : '❤️ למועדפים', () => { setFav(b.id); re(); }], ['✓ הכנתי', () => openMade(b.id)], ['📅 ליום בשבוע', () => pickDay(b.id)], ['🛒 לקניות', () => addShop([r])], ['👨‍🍳 בישול', () => openCook(b.id)],
     ['📤 וואטסאפ', () => whatsapp(text())], ['📋 העתקה', () => copyText(text())], ['✏️ עריכה', () => editBook(b.id)], !inPage && screen === 'book' && ['☑️ סימון כמה מתכונים', () => selStart(b.id)], ['🗑 מחיקה', () => { if($('dlg-rec').open) $('dlg-rec').close(); delBook([b.id]); }]],
     {top: `<div class="stq">${ל.STATUSES.map(s => `<button type="button" data-st="${s.k}" class="${s.k === b.status ? 'on' : ''}"><i>${s.ic}</i>${s.name}</button>`).join('')}</div>`, onTop: (e, close) => { const s = e.target.closest('[data-st]'); if(s){ close(); setStatus(b.id, s.dataset.st); re(); } }});
   const sv = x.act === 'save', a = (k, m) => { decideRec(r.id, k); undoToast(m); re(); };
-  sheet(ל.titleOf(r), [!inPage && ['📄 פתיחה', () => openRec(id)], ['✓ לנסות', () => tryFlow(r.id, re)], sv ? ['🔖 הסרה משמורים', () => { const d = ל.decisionOf(DECS(), r.id); if(d) saveItems('decs', [Object.assign({}, d, {deleted: true})]); toast('הוסר משמורים'); re(); }] : ['🔖 שמירה', () => a('save', '🔖 נשמר להמשך')],
+  sheet(ל.titleOf(r), [!inPage && ['📄 פתיחה', () => openRec(id)], ['✓ לספר שלי', () => tryFlow(r.id, re)], sv ? ['🔖 הסרה משמורים', () => { const d = ל.decisionOf(DECS(), r.id); if(d) saveItems('decs', [Object.assign({}, d, {deleted: true})]); toast('הוסר משמורים'); re(); }] : ['🔖 שמירה', () => a('save', '🔖 נשמר להמשך')],
     ['✕ לא בשבילי', () => { a('no', '✕ הוסר'); if($('dlg-rec').open) $('dlg-rec').close(); }], ['⏭ דילוג', () => a('skip', '⏭ יחזור בסוף')], ['✏️ קטגוריות', () => editCats(r.id)], r.url && ['🔗 למקור', () => openUrl(r.url)], ['📤 וואטסאפ', () => whatsapp(text())], ['📋 העתקה', () => copyText(text())]]);
 }
 for(const s of ['scr-rec', 'scr-cats', 'scr-book']) onHold($(s), '[data-rid]', el => recMenu(el.dataset.rid));
@@ -730,25 +736,26 @@ function deckList(){ const l = deck({cat: DK.cat}), i = DK.front ? l.findIndex(x
 function openDeck(cat){ DK.cat = cat; DK.front = null; $('dk-why').hidden = true; if(!$('dlg-deck').open) $('dlg-deck').showModal(); renderDeck(); $('dk-cats').querySelector('.on')?.scrollIntoView({inline: 'center', block: 'nearest'}); }
 function cardHtml(x, back){
   const r = x.r, fav = r.ingredients.filter(i => i.main && !i.head).slice(0, 6);
-  const mt = [!hid('time') && (r.prep && r.total ? `⏱ ${r.prep} / ${ל.durText(r.total)}` : r.total ? '⏱ ' + ל.durText(r.total) : ''), r.serves && '🍽 ' + r.serves, !hid('level') && ל.levelName(r.level), !hid('kosher') && ל.kosherName(r.kosher)].filter(Boolean).join(' · ');
-  return `<div class="tcard${back ? ' back' : ''}" data-card="${esc(r.id)}"${back ? ' aria-hidden="true"' : ''}><div class="stamp yes">לנסות</div><div class="stamp nope">לא</div><div class="stamp keep">🔖 שמירה</div>${pic(r, '', true)}
-    <div class="in"><div class="top"><div class="tt" dir="auto">${esc(ל.titleOf(r))}</div><div class="pct" style="color:${ל.matchColor(x.score)}">${x.score}%</div></div><div class="mt">${esc(mt)}</div>
+  const mt = [!hid('time') && (r.prep && r.total ? `⏱ ${r.prep} / ${ל.about(r, 'total', ל.durText(r.total))}` : r.total ? '⏱ ' + ל.about(r, 'total', ל.durText(r.total)) : ''), r.serves && '🍽 ' + ל.about(r, 'serves', r.serves), !hid('level') && ל.levelName(r.level), !hid('kosher') && ל.kosherName(r.kosher)].filter(Boolean).join(' · ');
+  return `<div class="tcard${back ? ' back' : ''}" data-card="${esc(r.id)}"${back ? ' aria-hidden="true"' : ''}><div class="stamp yes">לספר</div><div class="stamp nope">לא</div><div class="stamp keep">🔖 שמירה</div>${pic(r, '', true)}
+    <div class="in"><div class="top"><div class="tt" dir="auto">${esc(ל.titleOf(r))}</div><div class="pct" style="color:${ל.matchColor(x.score)}">${x.score}%</div></div><div class="mt">${pt(x)} ${ל.popOf(r) === 'hot' ? '🔥 ' : ''}${esc(mt)}</div>
     ${x.why.length || x.missing.length ? `<ul class="why">${x.why.map(w => `<li class="y">${esc(w)}</li>`).join('')}${x.missing.map(w => `<li class="n">${esc(w)}</li>`).join('')}</ul>` : ''}
     ${fav.length && !hid('ingredients') ? `<div class="ings">${fav.map(i => ל.inPantry(PROF.pantry, i.name) ? `<span class="y">✓ ${esc(ל.ingName(i.name))}</span>` : `<span>✗ ${esc(ל.ingName(i.name))}</span>`).join('')}</div>` : ''}
     <div class="ft" dir="rtl">${[x.r.via === 'muse' && '📲 ממיוז', !hid('source') && r.source && esc(r.source), r.foundAt && 'נמצא ' + ל.timeAgo(r.foundAt, Date.now()), r.lang === 'en' ? '🌐 תורגם' : '🇮🇱 עברית'].filter(Boolean).join(' · ')}</div></div></div>`;
 }
 function renderDeck(){
   if(!$('dlg-deck').open) return;
-  const cats = [{k: 'all', n: 'הכול'}, ...ל.axisOf('type').cats.map(c => ({k: c.key, n: c.ic + ' ' + c.name})), ...ל.CLASSES.map(c => ({k: c.k, n: c.ic + ' ' + c.short})), {k: 'saved', n: '🔖 שמורים'}].map(c => Object.assign(c, {c: deck({cat: c.k}).length})).filter(c => c.c || c.k === 'all' || c.k === DK.cat);
+  const cats = [{k: 'all', n: 'הכול'}, {k: 'q-protein', n: '💪 עתיר חלבון'}, ...ל.axisOf('type').cats.map(c => ({k: c.key, n: c.ic + ' ' + c.name})), ...ל.CLASSES.map(c => ({k: c.k, n: c.ic + ' ' + c.short})), {k: 'saved', n: '🔖 שמורים'}].map(c => Object.assign(c, {c: deck({cat: c.k}).length})).filter(c => c.c || c.k === 'all' || c.k === DK.cat);
   $('dk-cats').innerHTML = cats.map(c => `<button type="button" data-dc="${c.k}" class="${c.k === DK.cat ? 'on' : ''}">${esc(c.n)} <small>${c.c}</small></button>`).join('');
-  const sf = D.config.srcFilter; $('dk-src').innerHTML = sf ? `<button type="button" aria-label="ביטול הסינון לפי אתר">📍 <bdi>${esc(sf)}</bdi> ✕</button>` : '';
+  const sf = D.config.srcFilter; $('dk-src').innerHTML = sf ? `<button type="button" aria-label="ביטול הסינון לפי אתר">📍 <bdi>${esc(sf)}</bdi> ✕</button> ` : '';
+  $('dk-src').innerHTML += ל.QUICK.filter(k => (D.config.quick || []).includes(k.k)).map(k => `<button type="button" data-qx="${k.k}" aria-label="ביטול הסינון ${k.name}">${k.ic} ${k.name} ✕</button> `).join('');
   const l = deckList();
   $('dk-area').innerHTML = l.length ? (l[1] ? cardHtml(l[1], true) : '') + cardHtml(l[0]) : '<div class="dk-empty"><div><b>🎉 עברת על הכול</b>הסוכן מביא חדשים בלילה</div></div>';
   document.querySelectorAll('.tacts button').forEach(b => b.disabled = b.dataset.dk === 'undo' ? !UNDO.length : !l.length);
   const top = $('dk-area').querySelector('.tcard:not(.back)'); if(top) bindDrag(top, l[0].r.id);
 }
 $('dk-cats').onclick = e => { const b = e.target.closest('[data-dc]'); if(!b) return; DK.cat = b.dataset.dc; DK.front = null; if(DK.cat === 'all' || ל.catInfo('type', DK.cat)) saveConfig({deckCat: DK.cat}, true); renderDeck(); };
-$('dk-src').onclick = e => { if(e.target.closest('button')) saveConfig({srcFilter: ''}); };
+$('dk-src').onclick = e => { const b = e.target.closest('button'), q = b?.dataset.qx; if(b) saveConfig(q ? {quick: D.config.quick.filter(x => x !== q)} : {srcFilter: ''}); };
 /** גרירה: ימינה = לנסות, שמאלה = לא, למעלה = שמירה. נגיעה בלי תנועה = דף המתכון */
 function bindDrag(el, id){
   let x0 = 0, y0 = 0, dx = 0, dy = 0, drag = false; const st = c => el.querySelector('.stamp.' + c).style;
@@ -785,7 +792,7 @@ function whyAsk(id){
   const box = $('dk-why'); clearTimeout(whyT); whyT = setTimeout(() => { box.hidden = true; }, 7000);
   box.innerHTML = `<div class="note">למה לא? (לא חובה)</div><div class="chips wrap">${ל.REASONS.map(w => `<button type="button" data-why="${w.k}">${w.ic} ${w.name}</button>`).join('')}</div>`; box.hidden = false;
   box.onclick = e => { const b = e.target.closest('[data-why],[data-ing]'); if(!b) return; const d = ל.decisionOf(DECS(), id);
-    if(b.dataset.ing){ const n = b.dataset.ing, was = PROF.dislike; box.hidden = true; saveProf({dislike: [...was, n]}); toast(`"${n}" נוסף ל"פחות אוהב"`, {undo: () => saveProf({dislike: was})}); return; }
+    if(b.dataset.ing){ const n = b.dataset.ing, was = PROF.dislike; box.hidden = true; const lv = PROF.love; saveProf({dislike: [...was, n], love: lv.filter(x => x !== n)}, false, {msg: `"${n}" נוסף ל"לא אוהב"`, undo: () => saveProf({dislike: was, love: lv})}); return; }
     const w = ל.REASONS.find(x => x.k === b.dataset.why); if(d) saveItems('decs', [Object.assign({}, d, {reason: w.name})]); clearTimeout(whyT);
     if(w.k !== 'ing'){ box.hidden = true; return; }
     const ings = [...new Set((C().byId.get(id)?.ingredients || []).filter(i => !i.head).map(i => ל.ingName(i.name)))].filter(n => !PROF.dislike.includes(n)); whyT = setTimeout(() => { box.hidden = true; }, 15000);
@@ -801,6 +808,14 @@ function openRec(id){ const x = item(id); if(!x) return toast('המתכון כב
   if(!$('dlg-rec').open) $('dlg-rec').showModal(); renderRec(); $('dlg-rec').scrollTop = 0; }
 const timerBtns = (s, i) => ל.stepTimers(s).map(t => `<button type="button" class="tmb" data-tm="${t.min}" data-step="${i}">⏱ ${esc(ל.durText(t.min))}</button>`).join('');
 const madeLine = m => `${ל.dm(m.at)} · ${'⭐'.repeat(m.stars)}${m.note ? ' · ' + m.note : ''}`;
+function setFav(id){ const b = bookGet(id); if(b) saveItems('book', [Object.assign({}, b, {fav: !b.fav})]); }
+/** הציון של הסוכן, ולידו (במתכון שבספר) הציון שלי והלב */
+function rateHtml(x){
+  const b = x.b, a = x.r.ai, pop = ל.popText(x.r); if(!b && !x.pts && !pop) return '';
+  return `<div class="card rate">${b ? `<div class="rh"><b>הציון שלי</b><button type="button" class="fv" data-a="fav" aria-pressed="${!!b.fav}" aria-label="מועדף">${b.fav ? '❤️' : '🤍'}</button></div><div class="rn" role="radiogroup" aria-label="הציון שלי, 1 עד 10">${Array.from({length: 10}, (_, i) => `<button type="button" role="radio" aria-checked="${b.rate === i + 1}" data-rt="${i + 1}" class="${b.rate === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('')}</div>` : ''}
+    ${x.pts ? `<div class="ai">${pt(x)}<b>ציון AI</b>${a.why ? ' · ' + esc(a.why) : ''}<div class="note" style="margin:4px 0 0">${ל.CRITERIA.filter(c => a[c.k]).map(c => `${c.ic} ${c.name} ${a[c.k]}`).join(' · ')}</div></div>` : b ? '<div class="note">הסוכן ייתן ציון בריצה הבאה</div>' : ''}
+    ${pop ? `<div class="ai">${ל.popOf(x.r) === 'hot' ? '🔥 פופולרי' : '🌙 פחות פופולרי'} · ${esc(pop)}</div>` : ''}</div>`;
+}
 const catTags = r => [...r.type.map(k => ['type', k]), ['cuisine', r.cuisine], ['main', r.main], ...r.occasion.map(k => ['occasion', k]), ...r.diet.map(k => ['diet', k])].map(([a, k]) => ל.catInfo(a, k)).filter(c => c && c.key !== 'other').map(c => `<span class="tag">${c.ic} ${esc(c.name)}</span>`).join('');
 function renderRec(){
   if(!$('dlg-rec').open) return; const x = item(RP.id); if(!x){ $('dlg-rec').close(); return; }
@@ -813,7 +828,8 @@ function renderRec(){
     ${r.lang === 'en' ? '<span class="tag">🌐 תורגם מאנגלית</span>' : r.lang === 'he' && !b?.ingredients?.length ? '<span class="tag">🇮🇱 במקור בעברית</span>' : ''}${r.via === 'muse' ? '<span class="tag">📲 ממיוז</span>' : ''}${r.checked === false ? '<span class="tag w">⚠️ לא אומת בדף המקור</span>' : ''}
     ${r.agentNote ? `<div class="note" dir="auto">🤖 ${esc(r.agentNote)}</div>` : ''}
     <div class="acts3"><button type="button" class="btn" data-a="shop">🛒 הוסף לסל</button><button type="button" class="btn" data-a="wa">📤 וואטסאפ</button>${stepsAll.length ? '<button type="button" class="btn primary" data-a="cook">👨‍🍳 מצב בישול</button>' : ''}</div>
-    <div class="facts">${fact('⏱', src.prep && ל.durText(src.prep), 'הכנה')}${fact('⏲', src.total && ל.durText(src.total), 'כולל')}${fact('🍽', r.serves, 'מנות')}${fact('📶', ל.levelName(src.level), 'קושי')}${fact(ל.KOSHER_ICONS[src.kosher] || '', ל.kosherName(src.kosher), 'כשרות')}</div>
+    <div class="facts">${fact('⏱', src.prep && ל.about(src, 'prep', ל.durText(src.prep)), 'הכנה')}${fact('⏲', src.total && ל.about(src, 'total', ל.durText(src.total)), 'כולל')}${fact('🍽', ל.about(src, 'serves', r.serves), 'מנות')}${fact('📶', ל.levelName(src.level), 'קושי')}${fact(ל.KOSHER_ICONS[src.kosher] || '', ל.kosherName(src.kosher), 'כשרות')}</div>
+    ${rateHtml(x)}
     <div>${catTags(src)}<button type="button" class="tag" data-a="cats" aria-label="תיקון קטגוריות">✏️</button></div>
     ${x.why.length || x.missing.length ? `<ul class="why" style="margin-top:10px">${x.why.map(w => `<li class="y">${esc(w)}</li>`).join('')}${x.missing.map(w => `<li class="n">${esc(w)}</li>`).join('')}</ul>` : ''}
     ${r.ingredients.length ? `<div class="serv">${src.serves ? `<div class="st"><span>מנות</span><button type="button" data-sv="-1" aria-label="פחות מנות">−</button><b id="rp-sv">${ל.qtyText(r.serves)}</b><button type="button" data-sv="1" aria-label="עוד מנות">+</button></div>` : '<div class="st">כמות</div>'}
@@ -824,22 +840,25 @@ function renderRec(){
     ${!ל.blank(b?.notes) ? `<h3>הערות</h3><div class="note" dir="auto" style="font-size:15px;color:inherit">${esc(b.notes)}</div>` : ''}
     ${made.length ? `<h3>הכנתי</h3>${made.map(m => `<div class="note">${esc(madeLine(m))}</div>`).join('')}` : ''}
     ${src.url ? `<p><a class="src" href="${esc(src.url)}" data-a="src">🔗 המתכון המקורי${src.source ? ': ' + esc(src.source) : ''}</a>${src.postedAt ? `<span class="note"> · ${ל.dm(src.postedAt)}</span>` : ''}</p>` : src.source ? `<div class="note">מקור: ${esc(src.source)}</div>` : ''}
+    ${src.ill && src.imgBy ? `<div class="note">📷 תמונה להמחשה: ${esc(src.imgBy)}</div>` : ''}${(src.est || []).length ? '<div class="note">"כ-" = הערכה של הסוכן. במקור זה לא כתוב</div>' : ''}
     ${b ? '<div class="btns"><button type="button" class="btn del" data-a="del">🗑 מחיקת המתכון</button></div>' : ''}`;
   const f = (k, ic, t, c) => `<button type="button" data-a="${k}" class="${c || ''}"><i>${ic}</i>${t}</button>`;
-  $('rp-foot').innerHTML = (src.url ? f('src', '🔗', 'מקור') : '') + f('shop', '🛒', 'לקניות') + (stepsAll.length ? f('cook', '👨‍🍳', 'בישול') : '') + (b ? f('day', '📅', 'ליום') + f('made', '✓', 'הכנתי', 'go') : f('save', '🔖', x.act === 'save' ? 'שמור' : 'שמירה', x.act === 'save' ? 'on' : '') + f('no', '✕', 'לא') + f('yes', '✓', 'לנסות', 'go'));
+  $('rp-foot').innerHTML = (src.url ? f('src', '🔗', 'מקור') : '') + f('shop', '🛒', 'לקניות') + (stepsAll.length ? f('cook', '👨‍🍳', 'בישול') : '') + (b ? f('day', '📅', 'ליום') + f('made', '✓', 'הכנתי', 'go') : f('save', '🔖', x.act === 'save' ? 'שמור' : 'שמירה', x.act === 'save' ? 'on' : '') + f('no', '✕', 'לא') + f('yes', '✓', 'לספר', 'go'));
   $('dlg-rec').scrollTop = top;
 }
 function recAct(k, el){
   const x = item(RP.id); if(!x) return; const r = x.r, b = x.b;
   if(k === 'shop') return addShop([scaledRec(r)]); if(k === 'wa') return whatsapp(ל.recipeText(scaledRec(r))); if(k === 'cook') return openCook(RP.id); if(k === 'src') return openUrl(r.url);
   if(k === 'cats') return b && !b.recipeId ? editBook(b.id) : editCats(r.id); if(k === 'day') return pickDay(b.id); if(k === 'made') return openMade(b.id);
+  if(k === 'fav'){ setFav(b.id); return renderRec(); }
   if(k === 'del') return sure('למחוק את המתכון?').then(y => { if(y){ $('dlg-rec').close(); delBook([b.id]); } });
   if(k === 'yes') return tryFlow(r.id, () => { const nb = item(r.id)?.b; if(nb) RP.id = nb.id; renderRec(); });
   if(k === 'no'){ $('dlg-rec').close(); decideRec(r.id, 'no'); return undoToast('✕ הוסר'); }
   if(k === 'save'){ if(x.act === 'save'){ const d = ל.decisionOf(DECS(), r.id); saveItems('decs', [Object.assign({}, d, {deleted: true})]); toast('הוסר משמורים'); } else{ decideRec(r.id, 'save'); undoToast('🔖 נשמר להמשך'); } }
 }
 $('dlg-rec').addEventListener('click', e => {
-  const a = e.target.closest('[data-a]'), f = e.target.closest('[data-f]'), s = e.target.closest('[data-sv]'), t = e.target.closest('[data-tm]');
+  const a = e.target.closest('[data-a]'), f = e.target.closest('[data-f]'), s = e.target.closest('[data-sv]'), t = e.target.closest('[data-tm]'), n = e.target.closest('[data-rt]');
+  if(n){ const b = item(RP.id)?.b, v = +n.dataset.rt; if(b) saveItems('book', [Object.assign({}, b, {rate: b.rate === v ? 0 : v})]); return renderRec(); }
   if(a){ e.preventDefault(); return recAct(a.dataset.a); } if(f){ RP.f = +f.dataset.f; return renderRec(); }
   if(s){ const r = item(RP.id).r, n = Math.max(1, Math.round(r.serves * RP.f) + +s.dataset.sv); RP.f = n / r.serves; return renderRec(); }
   if(t) return stepTimer(RP.id, +t.dataset.step, +t.dataset.tm);
@@ -853,7 +872,7 @@ async function editCats(id){
   const v = await ask('✏️ קטגוריות', [], {ok: 'שמירה', html: catPicker(r), init: d => catPickerBind(d, r.sub), read: d => catPickerRead(d)}); if(!v) return;
   if(!v.type.length) v.type = ['other']; saveNote(Object.assign({id: 'cf:' + r.id, kind: 'catfix', recipeId: r.id}, v)); toast('✓ נשמר. הסוכן ילמד מזה'); renderRec();
 }
-const catPicker = r => ל.CAT_AXES.map(a => `<div class="field"><label>${a.name}</label><div class="opts" data-ax="${a.key}"${a.multi ? ' data-multi' : ''}>${a.cats.filter(c => !c.auto).map(c => `<button type="button" data-k="${c.key}" class="${[].concat(r[a.key] || []).includes(c.key) ? 'on' : ''}">${c.ic} ${esc(c.name)}</button>`).join('')}</div>${a.key === 'type' ? `<div class="opts" data-ax="sub" data-multi style="margin-top:8px"></div>` : ''}</div>`).join('');
+const catPicker = r => ל.CAT_AXES.filter(a => a.cats.some(c => !c.auto)).map(a => `<div class="field"><label>${a.name}</label><div class="opts" data-ax="${a.key}"${a.multi ? ' data-multi' : ''}>${a.cats.filter(c => !c.auto).map(c => `<button type="button" data-k="${c.key}" class="${[].concat(r[a.key] || []).includes(c.key) ? 'on' : ''}">${c.ic} ${esc(c.name)}</button>`).join('')}</div>${a.key === 'type' ? `<div class="opts" data-ax="sub" data-multi style="margin-top:8px"></div>` : ''}</div>`).join('');
 function catPickerBind(d, sub){
   const box = d.querySelector('[data-ax=sub]'); let on = new Set(sub || []);
   const subs = () => { on = new Set([...on, ...[...box.querySelectorAll('.on')].map(b => b.dataset.k)]); const seen = new Map(); d.querySelectorAll('[data-ax=type] .on').forEach(b => (ל.catInfo('type', b.dataset.k)?.subs || []).forEach(s => seen.set(s.key, s.name)));
@@ -871,8 +890,8 @@ const axisNow = () => ל.axisOf(D.config.catAxis || 'type').key;
 /** שורה של מתכון (קטגוריות, ספר, תוצאות חיפוש) */
 function lrow(x, o){
   const r = x.r, b = x.b, m = b && ל.lastMade(b), n = b?.made?.length || 0, id = b ? b.id : r.id, cls = x.cls && ל.CLASSES.find(c => c.k === x.cls);
-  const s = o?.book ? [ל.catName('type', r.type[0]), m ? `הוכן ${nMany(n, 'פעם אחת', 'פעמים')} · אחרון ${ל.dm(m.at)}` : 'נבחר ' + ל.dm(b.at)] : [r.total && ל.durText(r.total), ל.levelName(r.level), b && n ? (n > 1 ? `הוכן ${n} פעמים` : '✓ הכנתי ' + ל.dm(m.at)) : r.source];
-  const e = b ? (o?.book && m ? `<span class="stars" aria-label="${m.stars} כוכבים">${'⭐'.repeat(m.stars)}</span>` : `<span role="img" aria-label="${ל.statusOf(b.status).name}">${ל.statusOf(b.status).ic}</span>`) : (cls ? `<small>${cls.ic}</small>` : '') + (x.act === 'save' ? '<small>🔖</small>' : '') + pc(x.score);
+  const s = o?.book ? [ל.catName('type', r.type[0]), m ? `הוכן ${nMany(n, 'פעם אחת', 'פעמים')} · אחרון ${ל.dm(m.at)}` : 'נבחר ' + ל.dm(b.at)] : [r.total && ל.about(r, 'total', ל.durText(r.total)), ל.levelName(r.level), b && n ? (n > 1 ? `הוכן ${n} פעמים` : '✓ הכנתי ' + ל.dm(m.at)) : r.source];
+  const mine = ל.myRate(b), e = b ? (b.fav ? '<span aria-label="מועדף">❤️</span>' : '') + (mine ? `<span class="mr" aria-label="הציון שלי ${mine}">${mine}</span>` : `<span role="img" aria-label="${ל.statusOf(b.status).name}">${ל.statusOf(b.status).ic}</span>`) + (o?.book ? pt(x.pts == null ? {pts: ל.recipeScore(r, PROF)} : x) : '') : (cls ? `<small>${cls.ic}</small>` : '') + (x.act === 'save' ? '<small>🔖</small>' : '') + pt(x) + pc(x.score);
   return `<button type="button" class="lrow${SEL?.has(id) ? ' sel' : ''}" data-rid="${esc(id)}" draggable="${DESK}">${SEL && o?.book ? `<input type="checkbox" tabindex="-1"${SEL.has(id) ? ' checked' : ''} aria-label="סימון">` : ''}${pic(r)}<span class="b"><span class="t" dir="auto">${esc(ל.titleOf(r))}</span><span class="s">${esc(s.filter(Boolean).join(' · '))}</span></span><span class="e">${e}</span></button>`;
 }
 function renderCats(){
@@ -917,11 +936,11 @@ onHold($('ct-body'), '[data-cat]', el => {
    ===================================================================== */
 const BK = {status: 'all', q: ''};
 let SEL = null;
-const pendingUrls = () => ל.notesOf(NOTES(), 'addurl').filter(n => !REC.items.some(r => r.url === n.url) && !live(BOOK()).some(b => b.url === n.url));
+const pendingUrls = () => ל.notesOf(NOTES(), 'addurl').filter(n => !C().recs.some(r => r.url === n.url) && !live(BOOK()).some(b => b.url === n.url));
 function renderBook(){
   const c = C(), n = ל.bookCounts(BOOK()), l = ל.bookList(BOOK(), c.byId, {status: BK.status, q: BK.q}), left = live(SHOP()).filter(x => !x.done).length, pend = BK.status === 'all' || BK.status === 'try' ? pendingUrls() : [];
   $('bk-sub').textContent = n.all ? nRec(n.all) : ''; $('bk-shop').innerHTML = '🛒' + (left ? `<span class="n">${left}</span>` : '');
-  $('bk-chips').innerHTML = [{k: 'all', name: 'הכול', ic: ''}, ...ל.STATUSES].map(s => `<button type="button" data-st="${s.k}" class="${BK.status === s.k ? 'on' : ''}">${s.ic} ${s.name} <small>${n[s.k]}</small></button>`).join('');
+  $('bk-chips').innerHTML = [{k: 'all', name: 'הכול', ic: ''}, {k: 'fav', name: 'מועדפים', ic: '❤️'}, ...ל.STATUSES].map(s => `<button type="button" data-st="${s.k}" class="${BK.status === s.k ? 'on' : ''}">${s.ic} ${s.name} <small>${n[s.k]}</small></button>`).join('');
   $('bk-list').innerHTML = pend.map(p => `<div class="lrow"><span class="pic">⏳</span><span class="b"><span class="t"><bdi>${esc(ל.domainOf(p.url))}</bdi></span><span class="s">הסוכן יקרא בלילה</span></span><button type="button" class="btn del" data-pd="${esc(p.id)}" aria-label="ביטול">🗑</button></div>`).join('') + l.map(x => lrow(x, {book: true})).join('')
     || `<div class="empty">${n.all ? 'לא נמצא מתכון' : 'עוד אין כאן מתכונים.<br>✓ על מתכון מוסיף אותו לכאן'}</div>`;
   $('selbar').hidden = !SEL; if(SEL) $('selbar').innerHTML = `<b>${SEL.size} סומנו</b><button type="button" data-s="shop" aria-label="לקניות">🛒</button><button type="button" data-s="wa" aria-label="וואטסאפ">📤</button><button type="button" data-s="week" aria-label="השבוע">📅</button><button type="button" data-s="del" aria-label="מחיקה">🗑</button><button type="button" data-s="x" aria-label="סיום">✕</button>`;
@@ -950,7 +969,7 @@ function openMade(id){
     if(g){ const v = g.dataset.g === '1'; again = again === v ? undefined : v; $('md-body').querySelectorAll('[data-g]').forEach(y => y.classList.toggle('on', again !== undefined && (y.dataset.g === '1') === again)); } };
   $('md-save').onclick = () => { const cur = bookGet(id), made = {at: nowIso(), stars, note: $('md-note').value.trim()}; if(again !== undefined) made.again = again; const st = ל.bookStatusAfterMade(stars, again);
     const pl = live(PLAN()).filter(p => p.recipeId === id && !p.done && p.id <= today()).sort((a, c) => a.id < c.id ? 1 : -1)[0];
-    saveItems('book', [Object.assign({}, cur, {made: [...(cur.made || []), made], status: st})]); if(pl) saveItems('plan', [Object.assign({}, pl, {done: true})]);
+    saveItems('book', [Object.assign({}, cur, {made: [...(cur.made || []), made], status: st, rate: cur.rate || stars * 2})]); if(pl) saveItems('plan', [Object.assign({}, pl, {done: true})]);
     $('dlg-made').close(); if($('dlg-rec').open) renderRec(); toast(`${ל.statusOf(st).ic} נשמר: ${ל.statusOf(st).name}`, {undo: () => { saveItems('book', [cur]); if(pl) saveItems('plan', [pl]); if($('dlg-rec').open) renderRec(); }}); };
   $('dlg-made').showModal();
 }
@@ -1049,7 +1068,7 @@ function recipeFromHtml(html){
 function htmlText(raw){ const d = new DOMParser().parseFromString(raw, 'text/html'); d.querySelectorAll('script,style,noscript,nav,footer,header,aside').forEach(x => x.remove()); d.querySelectorAll('br').forEach(x => x.replaceWith('\n')); d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,tr,section,article').forEach(x => x.append('\n')); d.querySelectorAll('li').forEach(x => x.prepend('- ')); return (d.body?.textContent || '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n'); }
 function fileRecipe(id){
   pickFile('.txt,.docx,.pdf,.html,.htm,image/*', async ([f]) => { const n = f.name.toLowerCase();
-    if(f.type.startsWith('image/')) return toast('צילום של מתכון: הסוכן קורא אותו. סוכן ← 📷 העלאת צילומים', {ms: 7000, btn: 'לשם', undo: () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); show('agent'); }});
+    if(f.type.startsWith('image/')) return toast('צילום של מתכון: הסוכן קורא אותו. סוכן ← 📷 צילומים', {ms: 7000, btn: 'לשם', undo: () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); show('agent'); }});
     toast('קורא את המסמך…', {ms: 20000});
     try{ let t;
       if(/\.docx$/.test(n)) t = ל.docxText(await unzipEntry(await f.arrayBuffer(), 'word/document.xml')); else if(/\.pdf$/.test(n)){ t = await pdfText(await f.arrayBuffer()); if(t.replace(/\s/g, '').length < 40) throw new Error('PDF סרוק, בלי טקסט. אפשר לצלם ולהעלות במסך סוכן'); } else if(/\.doc$/.test(n)) throw new Error('קובץ Word ישן (doc): לשמור כ-docx או להעתיק את הטקסט');
@@ -1211,26 +1230,29 @@ function tick(){ const list = timerList(); if(!list.length && !$('timer-bar') &&
 setInterval(tick, 1000);
 
 /* =====================================================================
-   מקורות: "הסוכן קורא" = רק מה שהוא באמת הביא ממנו מתכונים בריצה האחרונה
+   מקורות: מה הסוכן קורא ומה מיוז מביא, וכמה כל אחד הביא
    ===================================================================== */
 let srcEdit = false;
 function renderSrc(){
-  const ag = ל.sourcesView(SRC.items, NOTES(), 'agent', today()).flatMap(g => g.list), me = ל.sourcesView(SRC.items, NOTES(), 'me', today()), n = me.reduce((a, g) => a + g.list.length, 0);
-  $('sr-sub').textContent = `🤖 ${ag.length} · 👤 ${n}`; $('sr-edit').textContent = srcEdit ? '✓' : '✏️'; $('fab').hidden = false;
-  const del = s => srcEdit ? `<button type="button" class="btn del" data-sd="${esc(s.id)}" aria-label="מחיקת ${esc(s.name)}">🗑</button>` : '';
-  const last = s => s.pending ? '⏳ הסוכן ינסה בריצה הבאה' : s.last ? '🤖 ' + (s.last.note || (s.last.ok ? 'אין חדש' : 'לא נקרא')) : '';
-  $('sr-body').innerHTML = `<div class="card"><h2>🤖 הסוכן קורא</h2>${ag.map(s => `<div class="it"><button type="button" class="b" data-open="${esc(s.url)}"><span class="t" dir="auto">${esc(s.name)}</span><span class="s">✓ ${nRec(s.last.n)} · ${ל.timeAgo(s.last.at, Date.now())}</span></button>${del(s)}</div>`).join('') || '<div class="note">עוד אין. אחרי הריצה הראשונה יופיעו כאן האתרים שנקראו בהצלחה</div>'}</div>
-    <div class="card"><h2>👤 צריך לעבור</h2>${me.map(g => `<div class="sub-h">${ל.SOURCE_KINDS[g.kind]}</div>${g.list.map(s => `<div class="it"><button type="button" class="b" data-open="${esc(s.url)}"><span class="t" dir="auto">${esc(s.name)}</span>${last(s) ? `<span class="s">${esc(last(s))}</span>` : ''}</button>${srcEdit ? '' : `<button type="button" data-vis="${esc(s.id)}" class="${s.today ? 'on' : ''}" aria-pressed="${s.today}" aria-label="עברתי היום על ${esc(s.name)}">✓</button>`}${del(s)}</div>`).join('')}`).join('') || '<div class="note">אין מקורות שצריך לעבור עליהם ביד</div>'}</div>`;
+  const v = ל.sourceStats(SRC.items, C().recs, NOTES(), AGENT.run), sum = l => l.reduce((a, s) => a + s.total, 0);
+  $('sr-sub').textContent = nRec(sum(v.agent) + sum(v.muse)); $('sr-edit').textContent = srcEdit ? '✓' : '✏️'; $('fab').hidden = false;
+  const num = s => `<span class="srcn"><b>${s.total}</b><small>${s.last ? '+' + s.last + ' באחרונה' : 'אין חדש'}</small></span>`, del = s => srcEdit && s.id ? `<button type="button" class="btn del" data-sd="${esc(s.id)}" aria-label="מחיקת ${esc(s.name)}">🗑</button>` : '';
+  const st = s => s.pending ? '⏳ הסוכן ינסה בריצה הבאה' : s.at ? (s.ok ? 'נקרא ' : 'לא נקרא ') + ל.timeAgo(s.at, Date.now()) : '';
+  $('sr-body').innerHTML = `<div class="card"><h2>🤖 הסוכן<span class="side">${nRec(sum(v.agent))}</span></h2>${v.agent.map(s => `<div class="it"><button type="button" class="b" data-open="${esc(s.url)}"><span class="t" dir="auto">${esc(s.name)}</span>${st(s) ? `<span class="s">${esc(st(s))}</span>` : ''}</button>${num(s)}${del(s)}</div>`).join('') || '<div class="note">עוד אין. אחרי הריצה הראשונה יופיעו כאן האתרים</div>'}
+      ${v.blocked.length ? `<div class="note" style="margin-top:10px">לא נקראים (חסומים או בתשלום): ${srcEdit ? '' : v.blocked.map(s => `<bdi>${esc(s.name)}</bdi>`).join(', ')}</div>${srcEdit ? v.blocked.map(s => `<div class="it"><span class="b" dir="auto">${esc(s.name)}</span>${del(s)}</div>`).join('') : ''}` : ''}</div>
+    <div class="card"><h2>📲 מיוז<span class="side">${nRec(sum(v.muse))}</span></h2>${v.muse.map(s => `<div class="it"><span class="b"><span class="t">${s.name}</span></span>${num(s)}</div>`).join('')}</div>
+    <div class="note">"באחרונה" = בריצה האחרונה של הסוכן</div>`;
 }
 $('sr-edit').onclick = () => { srcEdit = !srcEdit; renderSrc(); };
 async function addSource(){ const v = await ask('🌐 מקור חדש', [{label: 'שם', req: true}, {label: 'קישור', ph: 'https://', ltr: true, req: true}], {ok: 'הוספה', note: 'הסוכן ינסה לקרוא אותו בריצה הבאה'}); if(!v) return; if(!/^https?:\/\/\S+\.\S+/.test(v[1])) return toast('הקישור לא תקין', {err: true}); saveNote({id: 'src:' + uid(), kind: 'srcadd', name: v[0], url: v[1]}); toast('✓ נוסף'); }
-$('sr-body').onclick = e => { const o = e.target.closest('[data-open]'), v = e.target.closest('[data-vis]'), d = e.target.closest('[data-sd]');
-  if(o) return openUrl(o.dataset.open); if(v){ const id = 'vis:' + v.dataset.vis; return saveNote({id, kind: 'visited', sid: v.dataset.vis, date: today(), deleted: v.classList.contains('on')}); }
+$('sr-body').onclick = e => { const o = e.target.closest('[data-open]'), d = e.target.closest('[data-sd]');
+  if(o) return openUrl(o.dataset.open);
   if(d){ const sid = d.dataset.sd, mine = NOTES().find(n => n.id === sid && n.kind === 'srcadd'); if(mine){ saveItems('notes', [Object.assign({}, mine, {deleted: true})]); return toast('נמחק', {undo: () => saveItems('notes', [mine])}); } const rec = {id: 'sd:' + sid, kind: 'srcdel', sid}; saveNote(rec); toast('🗑 נמחק', {undo: () => saveNote(Object.assign({}, rec, {deleted: true}))}); } };
 
 /* =====================================================================
    סוכן: הרצה, שאלות, פרופיל, צילומים, מיוז, מה למדתי, פידבק, ריצות
    ===================================================================== */
+const DOC_RE = /\.(jpe?g|png|webp|pdf|docx|txt)$/i;
 let RUN = storeJson(PFX + 'ריצה', {}), IMG = {n: 0, at: 0, busy: ''};
 const running = () => RUN.status && RUN.status !== 'completed';
 function renderAgent(){
@@ -1241,7 +1263,7 @@ function renderAgent(){
     <div class="note">${run ? `ריצה אחרונה: ${ל.ago(run.at, now)} · ${run.sites} אתרים · ${nRec(run.n)}${run.failed ? ` · ${run.failed} נכשלו` : ''}` : 'עוד לא הייתה ריצה'}</div>
     ${qs.length ? `<div class="card"><h2>❓ שאלות</h2>${qs.map(q => `<div class="field"><div dir="auto" style="margin-bottom:8px">${esc(q.q)}</div><div class="opts">${q.options.map(o => `<button type="button" data-qa="${esc(q.id)}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}<button type="button" data-qa="${esc(q.id)}" aria-label="תשובה חופשית">✏️</button></div></div>`).join('')}</div>` : ''}
     <div class="card"><h2>🥘 פרופיל טעם<button type="button" class="tag side" data-g="prof" style="margin:0">✏️ עריכה</button></h2><div class="kv">${ל.profileLines(PROF).map(([k, v]) => `<span>${k}</span><span dir="auto">${esc(v)}</span>`).join('')}</div></div>
-    <div class="card"><h2>📷 צילומי מתכונים<span class="side">${IMG.busy ? 'מעלה ' + IMG.busy : IMG.n ? IMG.n + ' מחכים' : ''}</span></h2><div class="note">צילום מספר, מחברת או מסך. הסוכן קורא ומכניס לספר</div><button type="button" class="btn" data-g="img">📷 העלאת צילומים</button>${a.imgDone.slice(-3).reverse().map(x => `<div class="note" dir="auto">✓ ${esc(x.text)}</div>`).join('')}</div>
+    <div class="card"><h2>📷 צילומים וקבצים<span class="side">${IMG.busy ? 'מעלה ' + IMG.busy : IMG.n ? IMG.n + ' מחכים' : ''}</span></h2><div class="note">צילום, PDF או Word, גם כמה יחד וגם כמה מתכונים בקובץ אחד. הסוכן קורא ומכניס לספר שלך</div><div class="btns" style="margin-top:4px"><button type="button" class="btn" data-g="img">📷 צילומים</button><button type="button" class="btn" data-g="doc">📄 PDF / Word</button></div>${a.imgDone.slice(-3).reverse().map(x => `<div class="note" dir="auto">✓ ${esc(x.text)}</div>`).join('')}</div>
     <div class="card"><h2>📲 מתכונים ממיוז<span class="side">${inb.length ? inb.length + ' ממתינות' : ''}</span></h2><div class="note">מיוז מביא מהרשתות, והסוכן מסנן ומכניס</div><div class="btns" style="margin-top:4px"><button type="button" class="btn" data-g="inbox">📥 הדבקה</button><button type="button" class="btn" data-g="muse">📋 מה לתת למיוז</button></div>
       ${a.inboxDone.slice(-3).reverse().map(x => `<div class="note" dir="auto">✓ ${esc(x.text || `נכנסו ${x.added}, סוננו ${x.dropped}`)}${x.at ? ' · ' + ל.timeAgo(x.at, now) : ''}</div>`).join('')}</div>
     ${ln.length ? `<div class="card"><h2>💡 מה למדתי</h2>${ln.map(x => `<div class="it"><span class="b" dir="auto">${esc(x.text)}</span><button type="button" data-fg="${esc(x.id)}" aria-label="לשכוח">🗑</button></div>`).join('')}</div>` : ''}
@@ -1258,16 +1280,21 @@ $('ag-body').addEventListener('click', async e => {
   if(d){ const n = NOTES().find(x => x.id === d.dataset.fd); saveItems('notes', [Object.assign({}, n, {deleted: true})]); return toast('נמחק', {undo: () => saveItems('notes', [n])}); }
   if(g === 'conn'){ show('prefs'); pfGo('conn'); } if(g === 'prof') openProfile(); if(g === 'inbox') pasteInbox(); if(g === 'muse') museInfo();
   if(g === 'img'){ if(!tokenOk()) return toast('קודם מחברים את הסוכן (הגדרות ← 🔗 חיבור לסוכן)', {err: true}); pickFile('image/*', imgUpload, true); }
+  if(g === 'doc'){ if(!tokenOk()) return toast('קודם מחברים את הסוכן (הגדרות ← 🔗 חיבור לסוכן)', {err: true}); pickFile('.pdf,.docx,.txt', imgUpload, true); }
   if(g === 'fb'){ const t = $('ag-fb').value.trim(); if(!t) return $('ag-fb').focus(); $('ag-fb').value = ''; saveNote({id: 'fb:' + uid(), kind: 'feedback', text: t}); toast('✉️ נשלח. הסוכן קורא בריצה הבאה'); }
 });
 function museInfo(){ ask('📋 מה לתת למיוז', [], {ok: '📋 העתקה', no: 'סגירה', html: `<div class="note">מעתיקים למיוז, ובמקום המסומן מדביקים את המפתח שלו. המפתח הזה יכול רק להוסיף הודעות לתיבה: בלי גישה לספר, לפרופיל ולמתכונים.</div><textarea rows="11" readonly dir="auto" aria-label="ההודעה למיוז">${esc(ל.museText())}</textarea>${tokenOk() ? '' : '<div class="note">⚠️ הכתובת תעבוד רק אחרי שהמאגר הפרטי יוקם. עד אז: 📥 הדבקה</div>'}`}).then(v => { if(v) copyText(ל.museText()); }); }
+const fileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('הקובץ לא נקרא')); r.readAsDataURL(f); });
+/** צילום מוקטן, או קובץ כמו שהוא. השם מתחיל במזהה שלי, כדי שהסוכן ידע לאיזה ספר להכניס */
 async function imgUpload(files){
   const p = ל.localParts(Date.now(), ל.TZ_IL), st = `${p.date}_${p.time.replace(':', '-')}`; let ok = 0;
+  if(!PID) await syncNow(true); if(!PID) return;
   for(const [i, f] of files.entries()){ IMG.busy = `${i + 1}/${files.length}`; renderAll();
-    try{ const d = await shrinkImage(f, 1600), r = await gh('PUT', `צילומים/מתכונים/${st}-${i + 1}.jpg`, {message: 'צילום מתכון מהטלפון', content: d.split(',')[1], branch: ל.REPO.branch}); if(r.status !== 200 && r.status !== 201) throw new Error('ההעלאה נכשלה (' + r.status + ')'); ok++; }catch(e){ toast(e.message || String(e), {err: true, ms: 6000}); } }
-  IMG.busy = ''; IMG.n += ok; IMG.at = Date.now(); renderAll(); if(ok && await sure(`✓ ${ok === 1 ? 'צילום אחד עלה' : ok + ' צילומים עלו'}. להריץ את הסוכן עכשיו?`, '▶ הרצה', {no: 'בלילה'})) runNow();
+    try{ const im = f.type.startsWith('image/'), ext = im ? 'jpg' : (/\.(pdf|docx|txt)$/i.exec(f.name) || [])[1]?.toLowerCase(); if(!ext) throw new Error(/\.doc$/i.test(f.name) ? 'קובץ Word ישן (doc): לשמור כ-docx ולהעלות שוב' : 'אפשר רק צילום, PDF, Word או טקסט'); if(!im && f.size > 15e6) throw new Error(`${f.name}: גדול מ-15MB`);
+      const r = await gh('PUT', `צילומים/מתכונים/${PID}~${st}-${uid().slice(-4)}.${ext}`, {message: 'מתכון מהטלפון', content: im ? (await shrinkImage(f, 1600)).split(',')[1] : await fileB64(f), branch: ל.REPO.branch}); if(r.status !== 200 && r.status !== 201) throw new Error('ההעלאה נכשלה (' + r.status + ')'); ok++; }catch(e){ toast(e.message || String(e), {err: true, ms: 6000}); } }
+  IMG.busy = ''; IMG.n += ok; IMG.at = Date.now(); renderAll(); if(ok && await sure(`✓ ${ok === 1 ? 'קובץ אחד עלה' : ok + ' קבצים עלו'}. להריץ את הסוכן עכשיו?`, '▶ הרצה', {no: 'בלילה'})) runNow();
 }
-async function imgCount(){ if(!tokenOk() || Date.now() - IMG.at < 6e4) return; IMG.at = Date.now(); try{ const r = await gh('GET', 'צילומים/מתכונים'), n = r.status === 200 && Array.isArray(r.data) ? r.data.filter(x => /\.(jpe?g|png|webp)$/i.test(x.name)).length : 0; if(n !== IMG.n){ IMG.n = n; if(screen === 'agent') renderAgent(); } }catch(e){} }
+async function imgCount(){ if(!tokenOk() || Date.now() - IMG.at < 6e4) return; IMG.at = Date.now(); try{ const r = await gh('GET', 'צילומים/מתכונים'), n = r.status === 200 && Array.isArray(r.data) ? r.data.filter(x => DOC_RE.test(x.name) && (!x.name.includes('~') || x.name.startsWith(PID + '~'))).length : 0; if(n !== IMG.n){ IMG.n = n; if(screen === 'agent') renderAgent(); } }catch(e){} }
 const ACT_URL = p => `https://api.github.com/repos/${ל.REPO.owner}/${ל.REPO.name}/actions/${p}`;
 $('ag-run').onclick = async () => { if(!tokenOk()) return toast('קודם מחברים את הסוכן (הגדרות ← 🔗 חיבור לסוכן)', {err: true}); if(await sure('להריץ את הסוכן עכשיו?', '▶ הרצה', {note: 'בערך 20 דקות. אפשר לסגור את האפליקציה'})) runNow(); };
 async function runNow(){ try{ await syncNow(); await dispatchRun(); toast('▶ הסוכן התחיל'); }catch(e){ toast(e.message || String(e), {err: true, ms: 7000}); } }
@@ -1300,33 +1327,15 @@ function profField(f){
 }
 function profWire(box, redraw){
   box.addEventListener('click', async e => { const k = e.target.closest('[data-pk]'), n = e.target.closest('[data-pn]'), a = e.target.closest('[data-pa]');
-    if(k){ const f = ל.PROFILE_FIELDS.find(x => x.k === k.dataset.pk), v = k.dataset.v, cur = PROF[f.k]; saveProf({[f.k]: Array.isArray(cur) ? (cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]) : typeof cur === 'number' ? +v : v}); return redraw(); }
+    const flip = {love: 'dislike', dislike: 'love'}, without = (k, l) => flip[k] ? {[flip[k]]: PROF[flip[k]].filter(x => !l.includes(x))} : {};   // אוהב ולא אוהב לא יחד
+    if(k){ const f = ל.PROFILE_FIELDS.find(x => x.k === k.dataset.pk), v = k.dataset.v, cur = PROF[f.k], add = Array.isArray(cur) && !cur.includes(v); saveProf(Object.assign({[f.k]: Array.isArray(cur) ? (add ? [...cur, v] : cur.filter(x => x !== v)) : typeof cur === 'number' ? +v : v}, add ? without(f.k, [v]) : {})); return redraw(); }
     if(n){ const f = ל.PROFILE_FIELDS.find(x => x.k === n.dataset.pn); saveProf({[f.k]: Math.max(f.min, Math.min(f.max, PROF[f.k] + +n.dataset.d))}); return redraw(); }
-    if(a){ const v = await ask('הוספה', [{label: 'אפשר כמה, עם פסיקים', req: true}], {ok: 'הוספה'}); if(v){ saveProf({[a.dataset.pa]: [...PROF[a.dataset.pa], ...v[0].split(/[,\n]/).map(x => x.trim()).filter(Boolean)]}); redraw(); } } });
+    if(a){ const v = await ask('הוספה', [{label: 'אפשר כמה, עם פסיקים', req: true}], {ok: 'הוספה'}); if(v){ const l = v[0].split(/[,\n]/).map(x => x.trim()).filter(Boolean); saveProf(Object.assign({[a.dataset.pa]: [...PROF[a.dataset.pa], ...l]}, without(a.dataset.pa, l))); redraw(); } } });
   box.addEventListener('change', e => { const t = e.target.closest('[data-pt]'); if(t) saveProf({[t.dataset.pt]: t.value.trim()}); });
 }
 const profForm = () => ל.PROFILE_FIELDS.map(profField).join('');
 function openProfile(){ $('pr-body').innerHTML = profForm(); $('dlg-profile').showModal(); }
 profWire($('pr-body'), () => { $('pr-body').innerHTML = profForm(); });
-
-/* =====================================================================
-   סטטיסטיקה
-   ===================================================================== */
-const SS = {tab: 'pick', days: 0};
-function renderStats(){
-  $('ss-tabs').innerHTML = [['pick', 'בחירה'], ['cook', 'בישול']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${SS.tab === k}" data-t="${k}" class="${SS.tab === k ? 'on' : ''}">${n}</button>`).join(''); $('ss-days').innerHTML = [[0, 'הכול'], [30, '30 יום'], [7, '7 ימים']].map(([k, n]) => `<button type="button" data-d="${k}" class="${SS.days === k ? 'on' : ''}">${n}</button>`).join('');
-  const kpi = l => `<div class="kpis"${l.length === 4 ? ' style="grid-template-columns:1fr 1fr"' : ""}>${l.map(([v, n]) => `<div class="kpi"><b>${v}</b><span>${n}</span></div>`).join('')}</div>`, card = (t, h) => h ? `<div class="card"><h2>${t}</h2>${h}</div>` : '', c = C();
-  const bars = (l, val, max, color, txt) => l.map(x => `<div class="sr"><span dir="auto">${esc(x.name)}</span><div class="stk"><i style="width:${max ? val(x) / max * 100 : 0}%;background:${color}"></i></div><span>${txt(x)}</span></div>`).join('');
-  if(SS.tab === 'pick'){
-    const s = ל.statsPick(c.recs, DECS(), {days: SS.days, ignoreDays: +pref('ignoreDays'), profile: PROF, learn: c.o.learn}), any = s.by.cat.length;
-    $('ss-body').innerHTML = kpi([[s.found, 'נמצאו'], [s.picked, 'נבחרו ✓'], [s.rejected, 'נדחו ✕']]) + (any ? `<div class="leg">${ל.STAT_KEYS.map(k => `<span><i style="background:${k.color}"></i>${k.name}</span>`).join('')}</div>` + ל.STAT_BY.map(b => card(b.name, s.by[b.k].slice(0, 12).map(x => `<div class="sr"><span dir="auto">${esc(x.name)}</span><div class="stk" role="img" aria-label="${ל.STAT_KEYS.filter(k => x[k.k]).map(k => k.name + ' ' + x[k.k]).join(', ')}">${ל.STAT_KEYS.filter(k => x[k.k]).map(k => `<i style="width:${x[k.k] / x.n * 100}%;background:${k.color}" title="${k.name}: ${x[k.k]}"></i>`).join('')}</div><span>${x.n}</span></div>`).join(''))).join('') : '<div class="empty">עוד אין החלטות בטווח הזה</div>') + card('סיבות הדחייה', bars(s.reasons, x => x.n, s.reasons[0]?.n, '#B91C1C', x => x.n));
-  }else{
-    const s = ל.statsCook(BOOK(), c.byId, {days: SS.days}); $('ss-body').innerHTML = kpi([[s.made, 'הכנות'], [s.distinct, 'מתכונים שונים'], [s.avg ? s.avg + '⭐' : '–', 'דירוג ממוצע'], [s.tryToMade + '%', 'מ"לנסות" להכנה']])
-      + (s.made ? `<div class="note">${s.avgDays ? `בממוצע ${s.avgDays} ימים מהבחירה ועד ההכנה` : ''}</div>` + [['cat', 'דירוג לפי קטגוריה'], ['source', 'דירוג לפי מקור'], ['cuisine', 'דירוג לפי מטבח']].map(([k, t]) => card(t, bars(s.by[k].slice(0, 12), x => x.avg, 5, '#B45309', x => x.avg))).join('') : '<div class="empty">עוד לא סומן "✓ הכנתי" בטווח הזה</div>')
-      + card('🏆 הכי מוכנים', s.top.map(x => `<div class="it"><button type="button" class="b" data-rid="${esc(x.id)}"><span class="t" dir="auto">${esc(x.title)}</span></button><span>${x.n}</span></div>`).join('')) + card('👎 לא הצליחו', s.failed.map(x => `<div class="it"><button type="button" class="b" data-rid="${esc(x.id)}"><span class="t" dir="auto">${esc(x.title)}</span></button></div>`).join(''));
-  }
-}
-$('scr-stats').addEventListener('click', e => { const t = e.target.closest('[data-t]'), d = e.target.closest('[data-d]'), r = e.target.closest('[data-rid]'); if(t) SS.tab = t.dataset.t; else if(d) SS.days = +d.dataset.d; else if(r) return openRec(r.dataset.rid); else return; renderStats(); });
 
 /* =====================================================================
    סנכרון עם המאגר הפרטי (GitHub Contents API). קריאה אחת של רשימת הקבצים, ומושכים רק מה שהשתנה
@@ -1349,7 +1358,7 @@ async function ghGet(path){
 async function ghPut(path, text, sha, msg){
   const r = await gh('PUT', path, {message: msg, content: ל.b64encode(text), sha: sha || undefined, branch: ל.REPO.branch}); if(r.status === 409 || r.status === 422) throw Object.assign(new Error('התנגשות'), {conflict: true}); if([401, 403, 404].includes(r.status)) throw authErr(r.status, true); if(r.status !== 200 && r.status !== 201) throw new Error('השמירה נכשלה (' + r.status + ')'); return r.data?.content?.sha;
 }
-const AGENT_FILES = [['מתכונים', ל.recipesClean, c => { REC = c; }], ['סוכן', ל.agentClean, c => { AGENT = c; ל.setAppCfg(c.app); }], ['מקורות', ל.sourcesClean, c => { SRC = c; }]];
+const AGENT_FILES = [['מתכונים', ל.recipesClean, c => { REC = c; }], ['סוכן', x => ל.agentClean(x, PID), c => { AGENT = c; ל.setAppCfg(c.app); }], ['מקורות', ל.sourcesClean, c => { SRC = c; }]];
 const PHONE_FILES = ['book', 'decs', 'notes', 'plan', 'shop'];
 const hash = s => { let h = 5381; for(let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return h + ':' + s.length; };
 const itemsKey = l => JSON.stringify(ל.fileOut(l, 0).items);
@@ -1358,16 +1367,39 @@ function syncNow(manual){
   if(!tokenOk()){ if(manual) toast('קודם מדביקים אסימון', {err: true}); return Promise.resolve(); }
   return syncBusy || (syncBusy = syncRun(manual).finally(() => { syncBusy = null; }));
 }
+/** פעם אחת בכל מכשיר חדש: אדם חדש, או להמשיך כמי שכבר קיים (טלפון חדש) */
+let pickBusy = null, pickAsked = false;
+const pickPerson = () => pickBusy || (pickBusy = pickRun().finally(() => { pickBusy = null; }));
+async function pickRun(){
+  const r = await gh('GET', ל.PEOPLE); if(r.status === 401 || r.status === 403) throw authErr(r.status);
+  const ids = r.status === 200 && Array.isArray(r.data) ? r.data.map(x => x.name).filter(ל.validWho) : [], who = await Promise.all(ids.map(async id => { let n = ''; try{ n = JSON.parse((await ghGet(ל.personPath(id, 'פרופיל.json'))).text).name; }catch(e){} return {id, name: String(n || '').trim() || 'בלי שם'}; }));
+  const set = id => { PID = id; store(PFX + 'אדם', id); AGENT = ל.agentClean(storeJson(PFX + 'סוכן', null), PID); return id; }, fresh = () => set('p' + Math.random().toString(36).slice(2, 10).padEnd(8, '0'));
+  if(!who.length) return fresh(); pickAsked = true;
+  return new Promise(res => { let done = false; const fin = v => { done = true; res(v); };
+    sheet('מי משתמש במכשיר הזה?', [['➕ אדם חדש', () => fin(fresh())], ...who.map(w => [`👤 להמשיך כ${/^[א-ת]/.test(w.name) ? '' : '-'}${w.name}`, () => { PROF = Object.assign({}, PROF, {updatedAt: ''}); fin(set(w.id)); }])], {sub: 'לכל אחד ספר, העדפות וציונים משלו. המתכונים משותפים'});
+    $('dlg-ksheet').addEventListener('close', () => setTimeout(() => { if(!done) fin(''); }, 50), {once: true}); });
+}
 async function syncRun(manual){
   try{
     const ls = await gh('GET', ''); if(ls.status === 401 || ls.status === 403 || ls.status === 404) throw authErr(ls.status); if(!Array.isArray(ls.data)) throw new Error('שגיאה ' + ls.status);
-    const sha = Object.fromEntries(ls.data.map(f => [f.name.normalize('NFC'), f.sha])); if(!sha['מתכונים.json']) throw Object.assign(new Error('במאגר חסר מתכונים.json. ההקמה לא הושלמה'), {auth: true});
+    if(!PID && ((!manual && pickAsked) || !await pickPerson())) throw Object.assign(new Error('לא נבחר מי משתמש במכשיר. לוחצים "סנכרון עכשיו"'), {auth: true});
+    const names = l => Object.fromEntries(l.map(f => [f.name.normalize('NFC'), f.sha])), sha = names(ls.data); if(!sha['מתכונים.json']) throw Object.assign(new Error('במאגר חסר מתכונים.json. ההקמה לא הושלמה'), {auth: true});
     await Promise.all(AGENT_FILES.map(async ([n, clean, set]) => { if(!sha[n + '.json'] || sha[n + '.json'] === SYNC[n]) return; const f = await ghGet(n + '.json'); let raw = null; try{ raw = JSON.parse(f.text); }catch(e){} const c = raw && clean(raw); if(c){ set(c); _c = null; store(PFX + n, f.text); SYNC[n] = f.sha; } }));
-    for(const name of PHONE_FILES) await syncFile(FILES[name] + '.json', sha[FILES[name] + '.json'], name);
-    await syncProf(sha['פרופיל.json']); await syncPics();
+    if(sha[ל.LIB] && sha[ל.LIB] !== SYNC.lib) await syncLib(sha[ל.LIB]);
+    if(!SYNC.pf || SYNC.who !== PID || sha[ל.PEOPLE] !== SYNC.people){ const p = await gh('GET', `${ל.PEOPLE}/${PID}`); if(p.status !== 200 && p.status !== 404) throw new Error('שגיאה ' + p.status); SYNC.pf = p.status === 200 && Array.isArray(p.data) ? names(p.data) : {}; SYNC.people = sha[ל.PEOPLE] || ''; SYNC.who = PID; }
+    for(const name of PHONE_FILES){ await syncFile(ל.personPath(PID, FILES[name] + '.json'), SYNC.pf[FILES[name] + '.json'], name); SYNC.pf[FILES[name] + '.json'] = SYNC[name]; }
+    await syncProf(SYNC.pf['פרופיל.json']); SYNC.pf['פרופיל.json'] = SYNC.prof; await syncPics();
     SYNC.at = nowIso(); SYNC_ERR = ''; store(SYNC_KEY, JSON.stringify(SYNC)); if(manual) toast('✓ מסונכרן'); _c = null; renderAll(); if(NATIVE) nativeSchedule(); askNew();
   }catch(e){ store(SYNC_KEY, JSON.stringify(SYNC)); SYNC_ERR = navigator.onLine === false ? '' : e.message || String(e); if(manual || (e.auth && !SYNC.warned)) toast(navigator.onLine === false ? 'אין רשת. יסתנכרן כשיחזור החיבור' : '🔗 ' + SYNC_ERR, {err: true, ms: 6000}); SYNC.warned = !!e.auth; renderAll(); }
 }
+/** ספרייה: קובצי מתכונים ותיקים. מושכים רק קובץ שהשתנה */
+async function syncLib(tree){
+  const l = await gh('GET', ל.LIB); if(l.status !== 200 || !Array.isArray(l.data)) return; const was = SYNC.libs || {}, now = {};
+  for(const f of l.data.filter(x => /\.json$/.test(x.name))){ if(was[f.name] === f.sha && LIBS[f.name]){ now[f.name] = f.sha; continue; }
+    const t = await ghGet(ל.LIB + '/' + f.name); let raw = null; try{ raw = JSON.parse(t.text); }catch(e){} if(!raw) continue; LIBS[f.name] = ל.recipesClean(raw).items; await picDb('readwrite', s => s.put(t.text, 'lib:' + f.name)); now[f.name] = f.sha; }
+  SYNC.libs = now; SYNC.lib = tree; _c = null;
+}
+async function libLoad(){ let miss = false; for(const n of Object.keys(SYNC.libs || {})){ const t = await picDb('readonly', s => s.get('lib:' + n)); try{ LIBS[n] = ל.recipesClean(JSON.parse(t)).items; }catch(e){ miss = true; } } if(miss) SYNC.lib = ''; if(Object.keys(LIBS).length) changed(); }
 /** קובץ של הטלפון: ממזגים עם מה שבמאגר, וכותבים רק אם יש הבדל. התנגשות: עד 3 ניסיונות */
 async function syncFile(path, sha, name){
   if(sha && sha === SYNC[name] && SYNC['h:' + name] === hash(itemsKey(D.file[name].items))) return;
@@ -1382,8 +1414,8 @@ async function syncFile(path, sha, name){
 /** הפרופיל: המאוחר מנצח (טלפון ומחשב) */
 async function syncProf(sha){
   if(sha && sha === SYNC.prof && SYNC.profAt === PROF.updatedAt) return;
-  for(let t = 0; t < 3; t++){ try{ const f = sha || t ? await ghGet('פרופיל.json') : null; let r = null; try{ r = f && JSON.parse(f.text); }catch(e){} let s = f?.sha;
-      if(r && (r.updatedAt || '') > (PROF.updatedAt || '')){ PROF = ל.profileClean(r); store(PFX + 'פרופיל', JSON.stringify(PROF)); _c = null; } else if(!r || (PROF.updatedAt || '') > (r.updatedAt || '')) s = await ghPut('פרופיל.json', JSON.stringify(PROF, null, 1), f?.sha, 'מהטלפון: פרופיל');
+  for(let t = 0; t < 3; t++){ try{ const f = sha || t ? await ghGet(ל.personPath(PID, 'פרופיל.json')) : null; let r = null; try{ r = f && JSON.parse(f.text); }catch(e){} let s = f?.sha;
+      if(r && (r.updatedAt || '') > (PROF.updatedAt || '')){ PROF = ל.profileClean(r); store(PFX + 'פרופיל', JSON.stringify(PROF)); _c = null; } else if(!r || (PROF.updatedAt || '') > (r.updatedAt || '')) s = await ghPut(ל.personPath(PID, 'פרופיל.json'), JSON.stringify(PROF, null, 1), f?.sha, 'מהטלפון: פרופיל');
       SYNC.prof = s; SYNC.profAt = PROF.updatedAt; return; }catch(e){ if(!e.conflict || t === 2) throw e; } }
 }
 async function syncPics(){ const l = storeJson(PFX + 'תמונות לשליחה', []); for(const p of l){ const d = await picLoad(p); if(d){ const r = await gh('PUT', p, {message: 'תמונה מהטלפון', content: d.split(',')[1], branch: ל.REPO.branch}); if(![200, 201, 422].includes(r.status)) return; } store(PFX + 'תמונות לשליחה', JSON.stringify(storeJson(PFX + 'תמונות לשליחה', []).filter(x => x !== p))); } }
@@ -1406,9 +1438,9 @@ DARK_MQ.addEventListener?.('change', () => applyTheme()); addEventListener('resi
 /* =====================================================================
    ניווט
    ===================================================================== */
-const SCREENS = ['rec', 'cats', 'book', 'src', 'agent', 'stats', 'prefs'], HOME_SCR = 'rec', NAV_FIXED = ['rec', 'prefs'];
+const SCREENS = ['rec', 'cats', 'book', 'src', 'agent', 'prefs'], HOME_SCR = 'rec', NAV_FIXED = ['rec', 'prefs'];
 let screen = 'rec';
-const RENDER = {rec: renderRecs, cats: renderCats, book: renderBook, src: renderSrc, agent: renderAgent, stats: renderStats, prefs: () => renderPrefs()};
+const RENDER = {rec: renderRecs, cats: renderCats, book: renderBook, src: renderSrc, agent: renderAgent, prefs: () => renderPrefs()};
 const FAB = {rec: 'הוספה', book: 'מתכון חדש', src: 'מקור חדש'};
 function show(s){
   if(!SCREENS.includes(s)) s = HOME_SCR; if(SEL && s !== 'book') selEnd(); if(s === 'prefs' && screen !== 'prefs') pfPage = null; if(s === 'cats' && screen === 'cats') CT.cat = null;
@@ -1606,7 +1638,7 @@ function reminders(now){
   const out = [], c = C(), n = ל.deckView(c.recs, DECS(), Object.assign({}, c.o, {cat: 'all'})).length, tr = ל.bookCounts(BOOK()).try;
   for(let k = 0; k < 14; k++){ const d = ל.addDays(today(), k);
     if(pref('eveningOn')){ const at = ל.zonedMs(d, pref('eveningAt'), ל.TZ_IL), e = ל.eveningNote(BOOK(), c.byId, PLAN(), n, d); if(at > now) out.push({id: 'e' + d, at, title: 'מה מבשלים הערב? 🍲', body: e.body, go: e.go, ch: 'evening'}); }
-    if(pref('planOn') && ל.weekday(d) === 5){ const at = ל.zonedMs(d, pref('planAt'), ל.TZ_IL); if(at > now) out.push({id: 'p' + d, at, title: '📅 תכנון שבוע', body: tr ? `יש ${nRec(tr)} ב"לנסות"` : 'מה מבשלים השבוע?', go: 'plan', ch: 'plan'}); } }
+    if(pref('planOn') && ל.weekday(d) === 5){ const at = ל.zonedMs(d, pref('planAt'), ל.TZ_IL); if(at > now) out.push({id: 'p' + d, at, title: '📅 תכנון שבוע', body: tr ? `יש ${nRec(tr)} בספר שעוד לא הכנת` : 'מה מבשלים השבוע?', go: 'plan', ch: 'plan'}); } }
   return out;
 }
 const intId = s => { let h = 0; for(const c of String(s)) h = (h * 31 + c.codePointAt(0)) | 0; return Math.abs(h) % 2000000000 + 1; };
@@ -1641,10 +1673,13 @@ const act = (k, t, c) => `<button type="button" class="btn ${c || ''}" data-p="$
 const connState = () => !tokenOk() ? ['⚪', 'לא מחובר'] : SYNC_ERR ? ['🟠', 'מחובר חלקית'] : ['🟢', 'מחובר'];
 const PAGES = [
   ['conn', '🔗', 'חיבור לסוכן', () => connState().join(' ') + (SYNC.at && tokenOk() ? ' · ' + whenText(SYNC.at) : ''), () => `<div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">${connState()[0]}</span><span class="b"><span class="t">${connState()[1]}</span><span class="s">${esc(SYNC_ERR || (SYNC.at && tokenOk() ? 'סנכרון אחרון: ' + whenText(SYNC.at) : 'האסימון מחבר את האפליקציה למאגר הפרטי'))}</span></span></div>
+    ${PID && tokenOk() ? `<div class="note">👤 ${esc(PROF.name || 'בלי שם')}: הספר, ההעדפות והציונים במכשיר הזה הם רק שלך. המתכונים משותפים</div>` : ''}
     <div class="field"><label for="co-tok">אסימון גישה (נשמר רק כאן, לא בגיבוי)</label><input id="co-tok" type="password" autocomplete="off" dir="ltr" placeholder="${tokenOk() ? '•••••••• מחובר' : 'github_pat_…'}"></div><div class="btns">${act('tok', '🔗 חיבור', 'primary')}${tokenOk() ? act('sync', '🔄 סנכרון עכשיו') + act('out', 'ניתוק', 'del') : ''}</div>
     <div class="note">אסימון מסוג Fine-grained, רק על ${ל.REPO.name}, עם שתי הרשאות: Contents ו-Actions (קריאה וכתיבה).</div>`],
-  ['recs', '🍽️', 'מתכונים ותזכורות', () => 'תזכורת ערב ' + (pref('eveningOn') ? pref('eveningAt') : 'כבויה'), () => ['eveningOn', 'eveningAt', 'planOn', 'planAt', 'askWhen', 'askReason', 'ignoreDays', 'showEmpty'].map(prefRow).join('') + profField(ל.PROFILE_FIELDS.find(f => f.k === 'serves')) + (NATIVE ? '' : '<div class="note">התזכורות עובדות רק באפליקציה שבטלפון</div>')],
+  ['recs', '🍽️', 'מתכונים ותזכורות', () => 'תזכורת ערב ' + (pref('eveningOn') ? pref('eveningAt') : 'כבויה'), () => ['eveningOn', 'eveningAt', 'planOn', 'planAt', 'askReason', 'showEmpty'].map(prefRow).join('') + profField(ל.PROFILE_FIELDS.find(f => f.k === 'serves')) + (NATIVE ? '' : '<div class="note">התזכורות עובדות רק באפליקציה שבטלפון</div>')],
   ['prof', '🥘', 'פרופיל טעם', () => 'מה אוהבים, אלרגיות, זמן, ציוד', () => profForm()],
+  ['score', '★', 'חישוב הציון', () => 'מה חשוב לך בציון של מתכון', () => `<div class="note">הסוכן נותן לכל מתכון 1–10 בחמישה נושאים. כאן קובעים כמה כל נושא נחשב, והציון מתעדכן מיד. נושא בלי נתון לא מוריד.</div>` + ל.CRITERIA.map(c => field(c.ic + ' ' + c.name, optRow('w:' + c.k, ל.WEIGHTS, PROF.w[c.k]))).join('') + `<div class="btns">${act('wreset', '↺ ברירת מחדל')}</div>`
+    + (l => l.length ? `<h2 class="sec-h">הציון הכי גבוה עכשיו</h2>${l.map(x => lrow(x)).join('')}` : '<div class="note">עוד אין ציונים. הסוכן ייתן בריצה הבאה</div>')(C().items.filter(x => x.pts).sort((a, b) => b.pts - a.pts).slice(0, 3))],
   ['look', '🎨', 'תצוגה ולשוניות', () => ({system: 'לפי הטלפון', light: 'בהיר', dark: 'כהה'})[D.config.theme || 'system'], () => field('מראה: בהיר / כהה', optRow('theme', [['system', 'לפי הטלפון'], ['light', 'בהיר'], ['dark', 'כהה']], D.config.theme || 'system')) + field('גודל תצוגה', optRow('size', SIZES, D.config.size || 'auto'))
     + field('צבע ראשי', `<div class="sws">${ACCENTS.map(a => `<button type="button" data-o="accent" data-v="${a[0]}" style="background:${a[2]}" class="${(D.config.accent || '') === a[0] ? 'on' : ''}" aria-label="${a[1]}"></button>`).join('')}</div>`)
     + field('סדר הלשוניות והסתרה', navButtons().map((b, i, l) => { const k = b.dataset.scr, h = (D.config.navHidden || []).includes(k); return `<div class="navrow"><span style="${h ? 'opacity:.45' : ''}">${esc(navName(b))}</span>${NAV_FIXED.includes(k) ? '' : `<button type="button" class="btn" data-hide="${k}" aria-label="${h ? 'הצגת' : 'הסתרת'} ${esc(navName(b))}">${h ? '👁' : '🙈'}</button>`}${k === 'prefs' ? '' : `<button type="button" class="btn" data-mv="${i}" data-by="-1" aria-label="למעלה"${i ? '' : ' disabled'}>▲</button><button type="button" class="btn" data-mv="${i}" data-by="1" aria-label="למטה"${i < l.length - 2 ? '' : ' disabled'}>▼</button>`}</div>`; }).join(''))
@@ -1665,7 +1700,7 @@ function renderPrefs(){
 }
 function pfGo(k){ pfPage = k; $('pf-q').value = ''; renderPrefs(); scrollTo(0, 0); }
 $('pf-back').onclick = () => pfGo(null); $('pf-menu').onclick = e => { const b = e.target.closest('[data-go]'); if(b) pfGo(b.dataset.go); };
-const PF_ALIAS = {conn: 'טוקן token סנכרון מאגר גיטהאב github', recs: 'התראה התראות בוקר ערב', look: 'לילה ערכת נושא theme dark סרגל זום גופן', sound: 'ווליום רעש צלצול', data: 'excel backup ייבוא', about: 'עדכון update'};
+const PF_ALIAS = {score: 'ציון דירוג משקל ai', conn: 'טוקן token סנכרון מאגר גיטהאב github', recs: 'התראה התראות בוקר ערב', look: 'לילה ערכת נושא theme dark סרגל זום גופן', sound: 'ווליום רעש צלצול', data: 'excel backup ייבוא', about: 'עדכון update'};
 const PF_SEL = '.field > label, .sw > span, button[data-p], h2';
 function pfFind(q){
   const out = []; for(const [k, i, t, , html] of PAGES){ const box = pageBox(k); box.innerHTML = html(); if(ל.fuzzyHit(q, t + ' ' + (PF_ALIAS[k] || ''))) out.push({k, i, t, n: -1, s: ''}); box.querySelectorAll(PF_SEL).forEach((el, n) => { const own = el.childNodes[0]?.textContent.trim() || el.textContent.trim(), extra = el.matches('.field > label') ? [...el.parentNode.querySelectorAll('.opts button')].map(b => b.textContent).join(' ') : el.textContent; if(own && ל.fuzzyHit(q, own + ' ' + extra)) out.push({k, i, t: own, n, s: t}); }); } return out.slice(0, 30);
@@ -1674,7 +1709,9 @@ $('pf-q').oninput = () => { const q = $('pf-q').value.trim(); renderPrefs(); if(
 $('pf-res').onclick = e => { const b = e.target.closest('[data-go]'); if(!b) return; const n = +b.dataset.n, k = b.dataset.go; pfGo(k); if(n < 0) return; const el = pageBox(k).querySelectorAll(PF_SEL)[n], row = el?.closest('.field, .sw') || el; row?.scrollIntoView({block: 'center'}); row?.classList.add('pf-flash'); };
 $('pf-pages').addEventListener('change', e => { const x = e.target.closest('[data-sp]'); if(!x) return; const p = ל.PREFS.find(y => y.k === x.dataset.sp); if(x.type === 'checkbox') return saveConfig({[p.k]: x.checked}); if(p.type === 'time' && ל.validTime(x.value)){ x.blur(); saveConfig({[p.k]: x.value}); toast('✓ נשמר', {ms: 1800}); } });
 $('pf-pages').addEventListener('click', async e => {
+  const rw = e.target.closest('[data-rid]'); if(rw) return openRec(rw.dataset.rid);
   const o = e.target.closest('[data-o]'), p = e.target.closest('[data-p]')?.dataset.p, h = e.target.closest('[data-hide]'), m = e.target.closest('[data-mv]');
+  if(o && o.dataset.o.startsWith('w:')) return saveProf({w: Object.assign({}, PROF.w, {[o.dataset.o.slice(2)]: +o.dataset.v})}); if(p === 'wreset') return saveProf({w: null});
   if(o){ const k = o.dataset.o, v = o.dataset.v; saveConfig(k.startsWith('sp:') ? {[k.slice(3)]: +v || v} : {[k]: v}); if(/^timer/.test(k)){ unlockAudio(); beep(1); } return; }
   if(h){ const s = new Set(D.config.navHidden || []); s.has(h.dataset.hide) ? s.delete(h.dataset.hide) : s.add(h.dataset.hide); const c = {navHidden: [...s]}; if(s.has(D.config.startScreen)) c.startScreen = HOME_SCR; return saveConfig(c); }
   if(m){ const ids = navButtons().map(b => b.dataset.scr), i = +m.dataset.mv, j = i + +m.dataset.by; [ids[i], ids[j]] = [ids[j], ids[i]]; return saveConfig({navOrder: ids}); }
@@ -1701,8 +1738,8 @@ async function permsSetup(){ if(!NATIVE || store(PFX + 'הרשאות.הוצג'))
 let OB = 0; const OB_N = 9;
 function onbDraw(){
   const last = OB > OB_N, q = OB > 0 && !last, fs = ל.PROFILE_FIELDS.filter(f => f.w === OB);
-  $('o-body').innerHTML = !OB ? `<div class="mid" style="text-align:center"><img src="icon-192.png" width="120" height="120" alt="" style="border-radius:28px;margin:0 auto 18px"><h2 style="font-size:30px">מה מבשלים</h2><div class="note" style="font-size:16px">הסוכן מוצא מתכונים, ואתה בוחר</div></div><div class="btns col"><button type="button" class="btn primary" data-ob="next">✨ התחלה</button><button type="button" class="btn" data-ob="restore">♻️ שחזור מגיבוי</button></div>`
-    : `<div class="dots" aria-label="שלב ${OB} מתוך ${OB_N + 1}">${Array.from({length: OB_N + 1}, (_, i) => `<i class="${i + 1 === OB ? 'on' : ''}"></i>`).join('')}</div><div class="mid">${q ? fs.map(profField).join('') : `<h2>🔗 חיבור לסוכן</h2><div class="note">האסימון מחבר למאגר הפרטי, ונשמר רק בטלפון הזה. אפשר גם אחר כך, בהגדרות</div><div class="field"><label for="ob-tok">אסימון</label><input id="ob-tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></div>`}</div>
+  $('o-body').innerHTML = !OB ? `<div class="mid" style="text-align:center"><img src="icon-192.png" width="120" height="120" alt="" style="border-radius:28px;margin:0 auto 18px"><h2 style="font-size:30px">מה מבשלים</h2><div class="note" style="font-size:16px">הסוכן מוצא מתכונים, ואתה בוחר</div></div><div class="btns col"><button type="button" class="btn primary" data-ob="next">✨ התחלה</button><button type="button" class="btn" data-ob="key">🔗 כבר יש לי מפתח</button><button type="button" class="btn" data-ob="restore">♻️ שחזור מגיבוי</button></div>`
+    : `<div class="dots" aria-label="שלב ${OB} מתוך ${OB_N + 1}">${Array.from({length: OB_N + 1}, (_, i) => `<i class="${i + 1 === OB ? 'on' : ''}"></i>`).join('')}</div><div class="mid">${q ? fs.map(profField).join('') : `<h2>🔗 חיבור לסוכן</h2><div class="note">האסימון מחבר למאגר המתכונים, ונשמר רק בטלפון הזה. אפשר גם אחר כך, בהגדרות</div><div class="field"><label for="ob-tok">אסימון</label><input id="ob-tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></div>`}</div>
       <div class="btns">${q ? '<button type="button" class="btn" data-ob="skip">דילוג</button><button type="button" class="btn primary" data-ob="next">הבא ›</button>' : '<button type="button" class="btn" data-ob="end">אחר כך</button><button type="button" class="btn primary" data-ob="conn">חיבור</button>'}</div>`;
 }
 function onbBack(){ if(OB > 0){ OB--; onbDraw(); } }
@@ -1711,7 +1748,7 @@ function onbEnd(tok){
   if(tok){ store(TOK_KEY, tok); SYNC = {}; syncNow(true).then(go); } else go();
 }
 profWire($('o-body'), onbDraw);
-$('o-body').addEventListener('click', e => { const k = e.target.closest('[data-ob]')?.dataset.ob; if(!k) return; if(k === 'restore') return restoreBackup(); if(k === 'end') return onbEnd(); if(k === 'conn'){ const t = $('ob-tok').value.trim(); return t ? onbEnd(t) : $('ob-tok').focus(); } if(k === 'next'){ const i = $('o-body').querySelector('[data-pt]'); if(i) saveProf({[i.dataset.pt]: i.value.trim()}, true); } OB++; onbDraw(); $('dlg-onboard').scrollTop = 0; });
+$('o-body').addEventListener('click', e => { const k = e.target.closest('[data-ob]')?.dataset.ob; if(!k) return; if(k === 'restore') return restoreBackup(); if(k === 'end') return onbEnd(); if(k === 'key'){ OB = OB_N + 1; onbDraw(); return; } if(k === 'conn'){ const t = $('ob-tok').value.trim(); return t ? onbEnd(t) : $('ob-tok').focus(); } if(k === 'next'){ const i = $('o-body').querySelector('[data-pt]'); if(i) saveProf({[i.dataset.pt]: i.value.trim()}, true); } OB++; onbDraw(); $('dlg-onboard').scrollTop = 0; });
 $('dlg-onboard').addEventListener('cancel', e => e.preventDefault());
 
 /* ---------- אתחול ---------- */
@@ -1719,7 +1756,7 @@ if(!store(CFG_KEY)) store(CFG_KEY, JSON.stringify(D.config));
 DESK = !!DESK_MQ?.matches; show(SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : D.config.startScreen || HOME_SCR); deskApply();
 document.documentElement.classList.remove('booting');
 if(NEW_USER){ onbDraw(); $('dlg-onboard').showModal(); } else setTimeout(permsSetup, 1500);
-nativeInit(); tick(); setTimeout(syncAuto, 1200);
+nativeInit(); tick(); libLoad().finally(() => setTimeout(syncAuto, 1200));
 if(LOCAL){ setTimeout(() => checkUpdate(), 2500); backupDaily(); }
 else if(!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => {
