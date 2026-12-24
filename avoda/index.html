@@ -300,6 +300,8 @@ textarea{font:inherit;color:var(--ink);background:var(--soft);border:1px solid v
 .row-h b{color:var(--navy)}
 .row-h button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13.5px;padding:4px}
 [data-theme=dark] .row-h button{color:var(--navy)}
+.row-h.cls{border-top:1px dashed var(--line);padding-top:12px}
+.row-h.cls b{color:var(--mute);font-weight:600}
 .strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;scroll-snap-type:x proximity}
 .strip::-webkit-scrollbar{display:none}
 .mini{flex:0 0 152px;height:118px;border-radius:16px;padding:10px;color:#fff;display:flex;flex-direction:column;text-align:right;border:0;scroll-snap-align:start;box-shadow:var(--sh);position:relative;overflow:hidden}
@@ -758,9 +760,14 @@ function saveNote(rec){ saveRecs('notes', [Object.assign({deleted: false, at: no
 /** הקשר לבדיקת "כבר הגשת": כינויים פעילים ו"לא אותה חברה", מחושב פעם אחת לכל ציור */
 function coCtx(){
   const aliases = ל.aliasesActive(AGENT, NOTES());
-  return {aliases, root: ל.aliasRoot(aliases), notSame: new Set(ל.notesOf(NOTES(), 'notsame').map(n => n.jobId))};
+  const root = ל.aliasRoot(aliases), coNo = new Set();
+  for(const d of live(DECS())) if(d.act === 'no' && /כבר הגשתי לחברה/.test(d.reason || '')){ const j = jobById(d.id); if(j && j.company) coNo.add(root(j.company)); }
+  return {aliases, root, coNo, notSame: new Set(ל.notesOf(NOTES(), 'notsame').map(n => n.jobId))};
 }
 const appliedFor = (job, ctx) => ל.appliedTo(SUBS(), job.company, ctx.aliases, {root: ctx.root, notSame: ctx.notSame, jobId: job.id});
+/** מ-v16: "כבר הגשתי לחברה" = יש הגשה לחברה, או ✕ עם הסיבה "כבר הגשתי לחברה" על משרה אחרת שלה. משרה כזו בשורה "חברות שכבר הגשתי" */
+const appliedFn = ctx => j => !!j.company && (appliedFor(j, ctx).length > 0 || (ctx.coNo.has(ctx.root(j.company)) && !ctx.notSame.has(j.id)));
+const DV = o => ל.deckView(JOBS.items, DECS(), Object.assign({source: SRCF(), applied: appliedFn(coCtx())}, o));
 
 /* =====================================================================
    משרות: שורות לפי תחום (בית), ומצב טינדר על כל המסך
@@ -790,11 +797,11 @@ function miniHtml(j, ctx){
 /** סינון לפי אתר (מ-v8): "" = כל האתרים. חל על הבית ועל הטינדר */
 const SRCF = () => D.config.srcFilter || '';
 function renderJobs(){
-  const srcs = ל.sourceCounts(JOBS.items, DECS()), sf = SRCF();
+  const ctx = coCtx(), apf = appliedFn(ctx), srcs = ל.sourceCounts(JOBS.items, DECS(), apf), sf = SRCF();
   $('jb-src').hidden = srcs.length < 2 && !sf;
   $('jb-src').innerHTML = `<button type="button" data-srcf="" class="${sf ? '' : 'on'}">🌐 כל האתרים</button>` + (sf && !srcs.some(x => x.name === sf) ? [{name: sf, n: 0}] : []).concat(srcs)
     .map(x => `<button type="button" data-srcf="${esc(x.name)}" class="${x.name === sf ? 'on' : ''}" dir="auto">${x.form ? '✍️ ' : ''}${esc(x.name)} <small>${x.n}</small></button>`).join('');
-  const rows = ל.homeRows(JOBS.items, DECS(), null, sf), all = ל.deckView(JOBS.items, DECS(), {domain: 'all', source: sf}), ctx = coCtx(), run = JOBS.run || AGENT.run;
+  const rows = ל.homeRows(JOBS.items, DECS(), null, sf, apf), all = ל.deckView(JOBS.items, DECS(), {domain: 'all', source: sf, applied: apf}), run = JOBS.run || AGENT.run;
   const nm = D.config.userName ? ', ' + D.config.userName : '';
   const h = ל.localParts(Date.now(), ל.TZ_IL).h;
   $('jb-h').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : 'ערב טוב') + nm;
@@ -804,7 +811,7 @@ function renderJobs(){
   $('jb-flags').innerHTML = (ל.appCfg().notice ? `<div class="flag">📌 ${esc(ל.appCfg().notice)}</div>` : '') + (!tokenOk() ? `<div class="flag">🔗 <b>לחבר את הסוכן:</b> מדביקים אסימון אחד בהגדרות, והמשרות, ההגשות והמקורות מגיעים מהמאגר הפרטי.<div class="btns"><button class="btn primary" type="button" data-go="coach">🔗 לחיבור</button></div></div>` : '')
     + (SYNC_ERR && tokenOk() ? `<div class="flag warn">⚠️ ${esc(SYNC_ERR)}</div>` : '')
     + (run?.at && ל.localParts(Date.parse(run.at), ל.TZ_IL).date === today() && run.found != null ? `<div class="flag">🆕 הסוכן מצא <b>${run.found} משרות</b> ${esc(whenText(run.at))}${qs ? ` · <b>${qs === 1 ? 'שאלה אחת' : qs + ' שאלות'}</b> מחכות לך` : ''}</div>` : qs ? `<div class="flag" data-scr-go="agent" role="button">❓ <b>${qs === 1 ? 'שאלה אחת' : qs + ' שאלות'} מהסוכן</b> מחכות לך ›</div>` : '');
-  $('jb-body').innerHTML = rows.length ? rows.map(r => `<div class="row-h"><b>${r.ic} ${esc(r.name)}</b><button type="button" data-deck="${r.k}">${r.list.length} ›</button></div>
+  $('jb-body').innerHTML = rows.length ? rows.map(r => `<div class="row-h${r.cls ? ' cls' : ''}"><b>${r.ic} ${esc(r.name)}</b><button type="button" data-deck="${r.k}">${r.list.length} ›</button></div>
     <div class="strip">${r.list.slice(0, 15).map(j => miniHtml(j, ctx)).join('')}</div>`).join('')
     : sf ? `<div class="empty">✓ אין עוד משרות מ${esc(sf)}. <button class="btn" type="button" data-srcf="">🌐 כל האתרים</button></div>`
     : `<div class="empty">${JOBS.items.length ? '✓ עברת על כל המשרות. הסוכן מחפש שוב מחר ב-05:00' : tokenOk() ? 'עוד אין משרות. הסוכן מחפש כל בוקר ב-05:00 (או ▶ הרץ עכשיו בלשונית סוכן)' : 'אחרי החיבור, המשרות שהסוכן מצא יופיעו כאן'}</div>`;
@@ -826,14 +833,14 @@ function jobSheet(j){
 /* ---------- מצב טינדר ---------- */
 var DK = {domain: 'all', front: null, pending: null};
 function deckList(){
-  let L = DK.domain === 'saved' ? ל.deckView(JOBS.items, DECS(), {saved: true, source: SRCF()}) : ל.deckView(JOBS.items, DECS(), {domain: DK.domain, source: SRCF()});
+  let L = DK.domain === 'saved' ? DV({saved: true}) : DV({domain: DK.domain});
   if(DK.pending) L = L.filter(j => j.id !== DK.pending);
   const i = DK.front ? L.findIndex(j => j.id === DK.front) : -1;
   if(i > 0) L = [L[i], ...L.slice(0, i), ...L.slice(i + 1)];
   return L;
 }
 function openDeck(domain, front){
-  DK.domain = domain || 'all'; DK.front = front || null; saveConfigQuiet({deckDomain: DK.domain === 'saved' ? 'all' : DK.domain});
+  DK.domain = domain || 'all'; DK.front = front || null; saveConfigQuiet({deckDomain: ל.DOMAINS.some(d => d.k === DK.domain) ? DK.domain : 'all'});
   $('dk-why').hidden = true;
   if(!$('dlg-deck').open) $('dlg-deck').showModal();
   renderDeck();
@@ -860,8 +867,8 @@ function cardHtml(j, ctx, back){
 }
 function renderDeck(){
   if(!$('dlg-deck').open) return;
-  const sf = SRCF(), cnt = k => k === 'saved' ? ל.deckView(JOBS.items, DECS(), {saved: true, source: sf}).length : ל.deckView(JOBS.items, DECS(), {domain: k, source: sf}).length;
-  const cats = [{k: 'all', short: 'הכול'}, ...ל.DOMAINS, {k: 'saved', short: '🔖 שמורות'}].map(d => [d, cnt(d.k)]).filter(([d, n]) => n || d.k === DK.domain || d.k === 'all');
+  const sf = SRCF(), cnt = k => (k === 'saved' ? DV({saved: true}) : DV({domain: k})).length;
+  const cats = [{k: 'all', short: 'הכול'}, ...ל.DOMAINS, ...ל.CLASSES, {k: 'saved', short: '🔖 שמורות'}].map(d => [d, cnt(d.k)]).filter(([d, n]) => n || d.k === DK.domain || d.k === 'all');
   $('dk-cats').innerHTML = (sf ? `<button type="button" data-srcf="" class="on" dir="auto" aria-label="ביטול הסינון לפי אתר">📍 ${esc(sf)} ✕</button>` : '') + cats.map(([d, n]) => `<button type="button" data-dc="${d.k}" class="${d.k === DK.domain ? 'on' : ''}">${esc(d.short)} <small>${n}</small></button>`).join('');
   const L = deckList(), ctx = coCtx();
   $('dk-area').innerHTML = L.length ? (L[1] ? cardHtml(L[1], ctx, true) : '') + cardHtml(L[0], ctx)
@@ -869,7 +876,7 @@ function renderDeck(){
   document.querySelectorAll('.tacts button').forEach(b => b.disabled = b.dataset.dk === 'undo' ? !UNDO.length : !L.length);
   const top = $('dk-area').querySelector('.tcard:not(.back)'); if(top) bindDrag(top, L[0]);
 }
-$('dk-cats').onclick = e => { const b = e.target.closest('[data-dc]'); if(b){ DK.domain = b.dataset.dc; DK.front = null; saveConfigQuiet({deckDomain: DK.domain === 'saved' ? 'all' : DK.domain}); renderDeck(); } };
+$('dk-cats').onclick = e => { const b = e.target.closest('[data-dc]'); if(b){ DK.domain = b.dataset.dc; DK.front = null; saveConfigQuiet({deckDomain: ל.DOMAINS.some(d => d.k === DK.domain) ? DK.domain : 'all'}); renderDeck(); } };
 /** גרירה: ימינה = הגשה, שמאלה = לא, למעלה = שמירה. נגיעה בלי תנועה = פירוט (או ההגשות הקודמות, על התג) */
 function bindDrag(el, job){
   let x0 = 0, y0 = 0, dx = 0, dy = 0, drag = false;
@@ -1559,7 +1566,7 @@ function renderAll(){
 }
 /** מספר אדום על הלשונית: משרות שמחכות, שאלות מהסוכן */
 function navBadges(){
-  const n = {jobs: ל.deckView(JOBS.items, DECS(), {domain: 'all'}).length, agent: ל.openQuestions(AGENT, NOTES()).length};
+  const n = {jobs: DV({domain: 'all', source: ''}).length, agent: ל.openQuestions(AGENT, NOTES()).length};
   for(const [k, v] of Object.entries(n)){
     const b = document.querySelector(`#nav button[data-scr="${k}"]`); if(!b) continue;
     let i = b.querySelector('.nb'); if(!v){ if(i) i.remove(); continue; }
