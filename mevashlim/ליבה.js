@@ -1,0 +1,1264 @@
+/* ליבה של "מה מבשלים": כל החישובים, בלי תלות בדפדפן.
+   הדף טוען כ-window.ליבה (בדף: ל.xxx), והבדיקות ב-Node עם require.
+   חלקים: עזר · זמן · הגדרות · קטגוריות · מצרכים וכמויות · פירוק טקסט · פרופיל והתאמה · חפיסה · קטגוריות (תצוגה) · ספר ·
+          תכנון וקניות · סטטיסטיקה · סוכן ומקורות · סנכרון.
+   אין כאן שום נתון אישי: הפרופיל, הספר והמתכונים מגיעים מהטלפון ומהמאגר הפרטי, לא מהקוד. */
+(function (root, factory) {
+  const m = factory();
+  if (typeof module === 'object' && module.exports) module.exports = m;
+  else root.ליבה = m;
+})(typeof self !== 'undefined' ? self : this, function () {
+'use strict';
+
+/* ---------- עזר (מהתבנית) ---------- */
+const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const pad = n => String(n).padStart(2, '0');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+let _seq = 0;
+function uid(prefix) {
+  return (prefix || '') + Date.now().toString(36) + (++_seq).toString(36) + Math.random().toString(36).slice(2, 6);
+}
+const nowIso = ms => new Date(ms ?? Date.now()).toISOString();
+const stamp = (r, at) => Object.assign({}, r, {updatedAt: nowIso(at)});
+const num = v => { const n = typeof v === 'string' ? +v.replace(',', '.') : +v; return isFinite(n) ? n : null; };
+
+/** לפי id: ה-updatedAt המאוחר מנצח. מחיקה (deleted) נשמרת 30 יום ואז נעלמת. (כמו בניהול שיגרה) */
+function mergeById(a, b, now) {
+  const m = new Map();
+  for (const r of [...(a || []), ...(b || [])]) {
+    if (!r || !r.id) continue;
+    const c = m.get(r.id);
+    if (!c || (r.updatedAt || '') > (c.updatedAt || '')
+       || ((r.updatedAt || '') === (c.updatedAt || '') && JSON.stringify(r) > JSON.stringify(c))) m.set(r.id, r);
+  }
+  const limit = new Date((now ?? Date.now()) - 30 * DAY).toISOString();
+  return [...m.values()].filter(r => !(r.deleted && (r.updatedAt || '') < limit));
+}
+const live = list => (list || []).filter(r => r && !r.deleted);
+
+/* ---------- זמן: ישראל, כולל שעון קיץ (מהתבנית) ---------- */
+const TZ_IL = 'Asia/Jerusalem';
+const _fmt = {};
+function fmtFor(tz) {
+  if (!(tz in _fmt)) {
+    try {
+      _fmt[tz] = new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit',
+        day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+    } catch (e) { _fmt[tz] = null; }
+  }
+  return _fmt[tz];
+}
+function lastSunday(y, mon) { const d = new Date(Date.UTC(y, mon + 1, 0)); return d.getUTCDate() - d.getUTCDay(); }
+function offsetByRule(ms) {
+  const y = new Date(ms).getUTCFullYear();
+  const a = Date.UTC(y, 2, lastSunday(y, 2) - 2, 0), b = Date.UTC(y, 9, lastSunday(y, 9), 0) - HOUR;
+  return (ms >= a && ms < b ? 3 : 2) * HOUR;
+}
+function tzOffset(ms, tz) {
+  const f = fmtFor(tz || TZ_IL);
+  if (!f) return offsetByRule(ms);
+  const p = {};
+  for (const x of f.formatToParts(new Date(ms))) p[x.type] = x.value;
+  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  return asUtc - Math.floor(ms / SEC) * SEC;
+}
+/** רגע מוחלט (ms) של תאריך ושעה בישראל */
+function zonedMs(date, time, tz) {
+  const [y, mo, d] = date.split('-').map(Number), [h, mi] = (time || '00:00').split(':').map(Number);
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  let ms = guess - tzOffset(guess, tz);
+  ms = guess - tzOffset(ms, tz);
+  return ms;
+}
+function localParts(ms, tz) {
+  const d = new Date(ms + tzOffset(ms, tz));
+  const date = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  return {date, time: pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()), h: d.getUTCHours(), m: d.getUTCMinutes(), wd: d.getUTCDay()};
+}
+const todayIL = ms => localParts(ms ?? Date.now(), TZ_IL).date;
+function addDays(date, n) {
+  const [y, m, d] = date.split('-').map(Number);
+  const x = new Date(Date.UTC(y, m - 1, d + n));
+  return x.getUTCFullYear() + '-' + pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate());
+}
+/** כמה ימים מ-a עד b (תאריכים YYYY-MM-DD) */
+function daysBetween(a, b) {
+  const p = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  return Math.round((p(b) - p(a)) / DAY);
+}
+const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const HE_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+const weekday = date => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+/** "ראשון 13.12" */
+function dayShort(date) { const [, m, d] = date.split('-').map(Number); return DAY_NAMES[weekday(date)] + ' ' + d + '.' + m; }
+/** "יום ראשון, 13 בדצמבר" */
+function dayLong(date) { const [, m, d] = date.split('-').map(Number); return 'יום ' + DAY_NAMES[weekday(date)] + ', ' + d + ' ב' + HE_MONTHS[m - 1]; }
+function validTime(t) { return /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t || '')); }
+/** יום ראשון של השבוע (השבוע מתחיל ביום ראשון) */
+const weekStart = date => addDays(date, -weekday(date));
+/** 75 דקות ← "1:15 שע׳", 40 ← "40 דק׳" */
+function minText(min) {
+  min = Math.round(+min || 0);
+  return min >= 60 ? Math.floor(min / 60) + ':' + pad(min % 60) + ' שע׳' : min + ' דק׳';
+}
+const mmss = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + pad(sec % 60); };
+
+/* ---------- הגדרות ---------- */
+const PREFS = [
+  {k: 'eveningOn', label: '🍲 תזכורת ערב: מה מבשלים הערב?', type: 'toggle', def: true},
+  {k: 'eveningAt', label: 'שעת תזכורת הערב', type: 'time', def: '16:30'},
+  {k: 'planOn', label: '📅 תזכורת שישי לתכנון השבוע', type: 'toggle', def: false},
+  {k: 'planAt', label: 'שעת תזכורת התכנון', type: 'time', def: '09:00'},
+  {k: 'askWhen', label: 'אחרי ✓ לשאול "מתי?"', type: 'toggle', def: true},
+  {k: 'askReason', label: 'אחרי ✕ להציע סיבה (לא חובה)', type: 'toggle', def: true},
+  {k: 'ignoreDays', label: 'מתכון שלא נגעתי בו נחשב "התעלמות" אחרי', type: 'choice', def: 14, options: [[7, 'שבוע'], [14, 'שבועיים'], [30, 'חודש']]},
+  {k: 'showEmpty', label: 'להציג קטגוריות ריקות', type: 'toggle', def: true},
+  {k: 'haptic', label: 'רטט', type: 'toggle', def: true},
+  {k: 'exitAsk', label: 'לשאול לפני יציאה', type: 'toggle', def: true},
+  {k: 'cookAwake', label: 'המסך נשאר דולק במצב בישול', type: 'toggle', def: true},
+];
+function pref(config, k) { const p = PREFS.find(x => x.k === k); return config && config[k] != null ? config[k] : p ? p.def : undefined; }
+
+/* =====================================================================
+   טבלת הקטגוריות: 5 צירים. הסוכן מסווג רק לפי המפתחות האלה (הוראות לסוכן.md).
+   hidden: "אחר" בציר שאין לו "אחר" משלו. מוצג רק כשיש בו משהו
+   ===================================================================== */
+const S = (key, name) => ({key, name});
+const CAT_AXES = [
+  {key: 'type', name: 'סוג מנה', multi: true, cats: [
+    {key: 'main', ic: '🍗', name: 'עיקריות', subs: [S('chicken', 'עוף'), S('beef', 'בקר'), S('fish', 'דגים'), S('veg', 'צמחוני'), S('stirfry', 'מוקפץ'), S('oven', 'בתנור'), S('pot', 'בסיר'), S('bbq', 'על האש')]},
+    {key: 'side', ic: '🥔', name: 'תוספות', subs: [S('rice', 'אורז ודגנים'), S('potato', 'תפוחי אדמה'), S('veggies', 'ירקות'), S('pasta', 'פסטה')]},
+    {key: 'salad', ic: '🥗', name: 'סלטים', subs: [S('green', 'ירוקים'), S('grain', 'עם דגנים'), S('legume', 'עם קטניות'), S('warm', 'חמים')]},
+    {key: 'soup', ic: '🍲', name: 'מרקים', subs: [S('veggies', 'ירקות'), S('legume', 'קטניות'), S('meat', 'עוף ובשר'), S('cold', 'קרים')]},
+    {key: 'bake', ic: '🥖', name: 'מאפים ולחמים', subs: [S('bread', 'לחמים'), S('savory', 'מאפים מלוחים'), S('pie', 'פשטידות'), S('pizza', 'פיצה ופוקאצ׳ה')]},
+    {key: 'dessert', ic: '🍰', name: 'קינוחים', subs: [S('cake', 'עוגות'), S('cookie', 'עוגיות'), S('cream', 'קרים וקרמים'), S('fruit', 'פירות'), S('nobake', 'בלי אפייה')]},
+    {key: 'breakfast', ic: '🍳', name: 'ארוחות בוקר', subs: [S('egg', 'ביצים'), S('pancake', 'פנקייקים'), S('porridge', 'דייסות'), S('sandwich', 'כריכים')]},
+    {key: 'snack', ic: '🥨', name: 'נשנושים', subs: [S('dip', 'מטבלים'), S('bite', 'חטיפים'), S('finger', 'אצבעות')]},
+    {key: 'sauce', ic: '🥫', name: 'רטבים וממרחים', subs: [S('sauce', 'רטבים'), S('spread', 'ממרחים'), S('spice', 'תיבולים')]},
+    {key: 'other', ic: '🍽️', name: 'אחר', subs: [], hidden: true},
+  ]},
+  {key: 'cuisine', name: 'מטבח', multi: false, cats: [
+    {key: 'il', ic: '🇮🇱', name: 'ישראלי'}, {key: 'it', ic: '🇮🇹', name: 'איטלקי'}, {key: 'asia', ic: '🥢', name: 'אסייתי'},
+    {key: 'mx', ic: '🇲🇽', name: 'מקסיקני'}, {key: 'med', ic: '🫒', name: 'ים-תיכוני'}, {key: 'ma', ic: '🇲🇦', name: 'מרוקאי וצפון אפריקאי'},
+    {key: 'in', ic: '🇮🇳', name: 'הודי'}, {key: 'us', ic: '🇺🇸', name: 'אמריקאי'}, {key: 'other', ic: '🌍', name: 'אחר'},
+  ]},
+  {key: 'main', name: 'מצרך', multi: false, cats: [
+    {key: 'chicken', ic: '🐔', name: 'עוף'}, {key: 'beef', ic: '🥩', name: 'בקר'}, {key: 'fish', ic: '🐟', name: 'דגים'},
+    {key: 'egg', ic: '🥚', name: 'ביצים'}, {key: 'cheese', ic: '🧀', name: 'גבינות'}, {key: 'legume', ic: '🫘', name: 'קטניות'},
+    {key: 'pasta', ic: '🍝', name: 'פסטה'}, {key: 'grain', ic: '🍚', name: 'אורז ודגנים'}, {key: 'veg', ic: '🥦', name: 'ירקות'},
+    {key: 'other', ic: '🍽️', name: 'אחר', hidden: true},
+  ]},
+  {key: 'occasion', name: 'אירוע', multi: true, cats: [
+    {key: 'quick', ic: '⚡', name: 'ערב מהיר', auto: true}, {key: 'friday', ic: '🕯️', name: 'ארוחת שישי'}, {key: 'guests', ic: '🎉', name: 'אירוח'},
+    {key: 'lunchbox', ic: '🎒', name: 'קופסת אוכל'}, {key: 'freezer', ic: '🧊', name: 'מראש ולהקפאה'}, {key: 'bbq', ic: '🔥', name: 'על האש'}, {key: 'holiday', ic: '🕎', name: 'חגים'},
+  ]},
+  {key: 'diet', name: 'תזונה', multi: true, cats: [
+    {key: 'veg', ic: '🌱', name: 'צמחוני'}, {key: 'vegan', ic: '🌿', name: 'טבעוני'}, {key: 'gf', ic: '🌾', name: 'בלי גלוטן'},
+    {key: 'protein', ic: '💪', name: 'עשיר בחלבון'}, {key: 'light', ic: '🪶', name: 'קל'},
+  ]},
+];
+const CATS0 = JSON.parse(JSON.stringify(CAT_AXES));
+const axisOf = k => CAT_AXES.find(a => a.key === k) || CAT_AXES[0];
+const catInfo = (axis, key) => axisOf(axis).cats.find(c => c.key === key) || null;
+const catName = (axis, key) => { const c = catInfo(axis, key); return c ? c.name : ''; };
+
+const LEVEL_NAMES = {1: 'קל', 2: 'בינוני', 3: 'מאתגר'};
+const levelName = l => LEVEL_NAMES[l] || '';
+const KOSHER_NAMES = {meat: 'בשרי', dairy: 'חלבי', parve: 'פרווה', mixed: 'בשר וחלב', treif: 'לא כשר'};
+const KOSHER_ICONS = {meat: '🥩', dairy: '🧀', parve: '🌿', mixed: '⚠️', treif: '⚠️'};
+const kosherName = k => KOSHER_NAMES[k] || '';
+
+/* ---------- הגדרות תצוגה שהסוכן משנה לפי בקשה בפידבק (סוכן.json ← app) ---------- */
+const CARD_FIELDS = ['time', 'level', 'kosher', 'ingredients', 'source'];
+let CFG = {hide: [], notice: '', categories: null};
+function appCfgClean(a) {
+  a = a && typeof a === 'object' ? a : {};
+  const cats = {}; let any = false;
+  for (const ax of CATS0) {
+    const l = a.categories && Array.isArray(a.categories[ax.key]) ? a.categories[ax.key].filter(c => c && c.key && c.name) : [];
+    if (l.length < 2) continue;
+    any = true;
+    cats[ax.key] = l.map(c => ({key: String(c.key), ic: String(c.ic || '🍽️'), name: String(c.name),
+      subs: (Array.isArray(c.subs) ? c.subs : []).filter(s => s && s.key && s.name).map(s => ({key: String(s.key), name: String(s.name)}))}));
+  }
+  return {hide: (Array.isArray(a.hide) ? a.hide : []).filter(x => CARD_FIELDS.includes(x)), notice: String(a.notice || '').slice(0, 400), categories: any ? cats : null};
+}
+/** מחליף את ההגדרות הפעילות, ואת הקטגוריות במקום (כולם מחזיקים את אותו מערך). "אחר" ו"ערב מהיר" תמיד נשארים */
+function setAppCfg(a) {
+  CFG = appCfgClean(a);
+  CATS0.forEach((ax, i) => {
+    const over = CFG.categories && CFG.categories[ax.key], base = JSON.parse(JSON.stringify(ax.cats));
+    CAT_AXES[i].cats = !over ? base : over.concat(base.filter(c => (c.key === 'other' || c.auto) && !over.some(o => o.key === c.key)));
+  });
+  return CFG;
+}
+const appCfg = () => CFG;
+
+/* =====================================================================
+   מצרכים וכמויות
+   ===================================================================== */
+const FINAL = {'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ף': 'פ', 'ך': 'כ'};
+/** ניקוד, גרשיים, אותיות סופיות ורווחים: צורה אחת להשוואה */
+const fold = s => String(s || '').replace(/[\u0591-\u05C7]/g, '').replace(/['"`׳״’‘“”]/g, '׳').replace(/[םןץףך]/g, c => FINAL[c])
+  .replace(/יי/g, 'י').replace(/וו/g, 'ו').toLowerCase().replace(/\s+/g, ' ').trim();
+/** שורש פשוט: בלי רבים, ה' בסוף או סמיכות. חריגים: מילים שהסיומת היא חלק מהן */
+const STEM_KEEP = new Set(['ענבימ', 'מצות', 'תות', 'קרי', 'סלרי', 'צילי', 'רוזמרינ', 'קארי', 'טרי']);
+function stem(w) {
+  if (STEM_KEEP.has(w)) return w;
+  for (const suf of ['ימ', 'ות', 'ה', 'י']) if (w.endsWith(suf) && w.length - suf.length >= (suf.length === 2 ? 2 : 3)) return w.slice(0, -suf.length);
+  if (w.length === 4 && w.endsWith('ה')) return w.slice(0, 3);
+  return w;
+}
+const words = s => fold(s).replace(/[^\u05d0-\u05eaa-z0-9׳%]+/g, ' ').split(' ').filter(Boolean);
+const stems = s => words(s).map(stem);
+
+const DESC = new Set('קצוץ קצוצה קצוצים קצוצות טרי טריה טריים טריות גדול גדולה גדולים גדולות קטן קטנה קטנים קטנות דק דקה דקים כתוש כתושה כתושים כתושות פרוס פרוסה פרוסים מגורד מגורדת מגורדים מגוררת מגורר בינוני בינונית בינוניים בינוניות קלוף קלופה קלופים קלופות חתוך חתוכה חתוכים חתוכות שטוף שטופה שטופים קפוא קפואה קפואים קפואות מבושל מבושלת מבושלים מסונן מסוננים מסוננת גס דק׳ היטב לקישוט להגשה לטיגון לזילוף בערך סחוט סחוטים סחוטה מופרד מופרדים מנופה מומס מומסת רך רכה רכים בשל בשלה בשלים בשלות אופציונלי מפורק מפורקת חצוי חצויים'.split(' ').map(fold));
+const DESC_STEMS = new Set([...DESC].map(stem));
+/** יחידות: צורה בטקסט ← צורה אחת. [יחיד, רבים, סמיכות יחיד] */
+const UNIT_FORMS = [
+  ['כוס', 'כוסות'], ['כף', 'כפות'], ['כפית', 'כפיות'], ['ק״ג', 'ק״ג', '', 'קג', 'קילו', 'קילוגרם', 'kg'], ['גרם', 'גרם', '', 'גר׳', 'ג׳', 'גר', 'ג', 'g', 'gr'],
+  ['מ״ל', 'מ״ל', '', 'מל', 'ml'], ['ליטר', 'ליטר', '', 'ליטרים'], ['חבילה', 'חבילות', 'חבילת'], ['שקית', 'שקיות'], ['פחית', 'פחיות'],
+  ['קופסה', 'קופסאות', 'קופסת', 'קופסא', 'קופסות'], ['צנצנת', 'צנצנות'], ['מיכל', 'מיכלים', '', 'מיכלי'], ['גביע', 'גביעים', '', 'גביעי'], ['חופן', 'חופנים'],
+  ['קורט', 'קורט'], ['צרור', 'צרורות'], ['ענף', 'ענפים', '', 'ענפי'], ['שן', 'שיני', 'שן', 'שיניים'], ['פרוסה', 'פרוסות', 'פרוסת'], ['ראש', 'ראשי'],
+  ['יחידה', 'יחידות', '', 'יח׳', 'יח'], ['טיפה', 'טיפות', 'טיפת'], ['מקל', 'מקלות'], ['בקבוק', 'בקבוקים'], ['שקיק', 'שקיקים'], ['כדור', 'כדורי'],
+];
+const UNIT_MAP = new Map();
+for (const f of UNIT_FORMS) for (const x of f) if (x) UNIT_MAP.set(fold(x), f[0]);
+const PLURAL_UNITS = new Set(UNIT_FORMS.filter(f => f[1] !== f[0]).map(f => fold(f[1])).concat(['שיניים', 'גרם', 'גר׳', 'ג׳', 'גר', 'ג', 'ענפי', 'מיכלי', 'גביעי', 'ליטרים'].map(fold)));
+const FRAC = {'½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125};
+const QWORDS = {'חצי': .5, 'רבע': .25, 'שליש': 1 / 3, 'אחד': 1, 'אחת': 1, 'שני': 2, 'שתי': 2, 'שניים': 2, 'שתיים': 2, 'שלושה': 3, 'שלוש': 3, 'ארבעה': 4, 'ארבע': 4, 'חמישה': 5, 'חמש': 5, 'שישה': 6, 'שש': 6};
+const QN = '(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?\\s*[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛])';
+function qVal(s) {
+  s = String(s).trim().replace(',', '.'); let m;
+  if ((m = /^(\d+)\s+(\d+)\/(\d+)$/.exec(s))) return +m[1] + m[2] / m[3];
+  if ((m = /^(\d+)\/(\d+)$/.exec(s))) return +m[2] ? m[1] / m[2] : null;
+  if ((m = /^([\d.]*)\s*([½¼¾⅓⅔⅛])$/.exec(s))) return (+m[1] || 0) + FRAC[m[2]];
+  return num(s);
+}
+const isHead = x => !!(x && (x.head || /[:：]\s*$/.test(String(x.name || ''))));
+/** שורה של מצרך ← {q, unit, name}. "2 בצלים גדולים", "בצל 1", "חצי כוס סוכר", "כוס וחצי קמח", "קמח - 500 גרם", "לרוטב:" */
+function parseIng(line) {
+  if (line && typeof line === 'object') {
+    const o = {q: line.q == null || line.q === '' ? null : num(line.q), q2: num(line.q2) > 0 ? num(line.q2) : null, unit: String(line.unit || ''), name: String(line.name || '').trim()};
+    if (o.q != null && o.q <= 0) o.q = null; if (o.q == null || o.q2 <= o.q) o.q2 = null; if (o.q2 == null) delete o.q2;
+    if (UNIT_MAP.has(fold(o.unit))) o.unit = UNIT_MAP.get(fold(o.unit));
+    if (line.main) o.main = true; if (isHead(line)) { o.head = true; o.q = null; o.unit = ''; }
+    return o;
+  }
+  let s = String(line || '').replace(/^[\s•▪·*\-–—]+/, '').replace(/\s+/g, ' ').trim();
+  if (/[:：]$/.test(s) && !/\d/.test(s)) return {q: null, unit: '', name: s, head: true};
+  let q = null, q2 = null, unit = '', m;
+  const takeUnit = () => {
+    const u = /^([^\s]+)(?:\s+של)?(?:\s+(.*))?$/.exec(s);
+    const key = u && fold(u[1].replace(/[.,]$/, ''));
+    if (u && u[2] && UNIT_MAP.has(key)) { unit = UNIT_MAP.get(key); s = u[2]; return true; }
+    return false;
+  };
+  if ((m = new RegExp(`^(${QN})(?:\\s*[-–]\\s*(${QN}))?\\s*(?=[^\\d\\s%])`).exec(s))) {
+    q = qVal(m[1]); q2 = m[2] ? qVal(m[2]) : null; s = s.slice(m[0].length); takeUnit();
+  } else if ((m = /^(שלושת רבעי|שלושה רבעי)\s+/.exec(s))) { q = .75; s = s.slice(m[0].length); takeUnit(); }
+  else if ((m = /^([א-ת]+)\s+/.exec(s)) && QWORDS[m[1]]) { q = QWORDS[m[1]]; s = s.slice(m[0].length); takeUnit(); }
+  else if (!PLURAL_UNITS.has(fold((/^\S+/.exec(s) || [''])[0])) && takeUnit()) q = 1;   // "כפית כמון" = 1, אבל "שיני שום" בלי מספר = בלי כמות
+  // "כוס וחצי קמח"
+  if (q != null && (m = /^ו(חצי|רבע|שליש)\s+/.exec(s))) { q += QWORDS[m[1]]; s = s.slice(m[0].length); }
+  // הכמות בסוף: "בצל 1", "קמח - 500 גרם"
+  if (q == null && (m = new RegExp(`^(.*?[א-תa-z)])\\s*[-–:,]?\\s+(${QN})\\s*([^\\s\\d]+)?$`, 'i').exec(s))) {
+    const u = m[3] ? UNIT_MAP.get(fold(m[3])) : '';
+    if ((!m[3] || u) && qVal(m[2]) > 0 && !/^0\d/.test(m[2])) { /* "קמח 00" הוא שם, לא כמות */ q = qVal(m[2]); unit = u || ''; s = m[1].replace(/\s*[-–:,]\s*$/, ''); }
+  }
+  if (q != null && !(q > 0)) q = null;
+  const o = {q, unit, name: s.trim()}; if (q != null && q2 > q) o.q2 = q2; return o;
+}
+/** שם המצרך לתצוגה בקניות: בלי סוגריים, הערות ותיאורים ("בצלים גדולים קצוצים" ← "בצלים") */
+function ingName(name) {
+  const s = String(name || '').replace(/\([^)]*\)/g, ' ').split(/,|;| או | - | – |\/ /)[0].replace(/לפי הטעם|לפי טעם|לטעם/g, ' ').replace(/\s+/g, ' ').trim();
+  const w = s.split(' ').filter(x => { const f = fold(x); return !(DESC.has(f) || DESC_STEMS.has(stem(f))); });
+  return (w.length ? w.join(' ') : s) || String(name || '').trim();
+}
+/** שם מנורמל להשוואה: "2 בצלים גדולים קצוצים" ← "בצל" */
+const _norm = new Map();
+function normIng(name) {
+  const k = String(name || ''); let v = _norm.get(k);
+  if (v == null) { v = stems(ingName(parseIng(k).name)).filter(x => x !== 'של').join(' '); if (_norm.size > 20000) _norm.clear(); _norm.set(k, v); }
+  return v;
+}
+/** משפחות: מי שכותב "דגים" מתכוון גם לסלמון. חשוב במיוחד ב"בשום אופן" (אלרגיות) */
+const ING_GROUPS = {
+  'דגים': 'סלמון טונה אמנון לברק דניס בקלה מושט מוסר פורל הרינג סרדינים אנשובי קרפיון לוקוס בורי מקרל נסיכה זהבון הליבוט',
+  'פירות ים': 'שרימפס קלמרי סרטן סרטנים צדפות מולים לובסטר תמנון חסילונים שרימפסים',
+  'אגוזים': 'אגוז שקדים קשיו פקאן פיסטוק לוז מקדמיה פיסטוקים פרלינה מרציפן נוטלה',
+  'בקר': 'סטייק אנטריקוט אסאדו סינטה שריר',
+  'עוף': 'פרגיות פרגית כרעיים כנפיים שוקיים הודו',
+  'גלוטן': 'קמח פסטה לחם בורגול קוסקוס חיטה שעורה כוסמין פתיתים אטריות ספגטי',
+  'קטניות': 'עדשים שעועית חומוס אפונה פול לוביה מש',
+  'מוצרי חלב': 'חלב גבינה גבינת חמאה שמנת יוגורט פרמזן מוצרלה פטה קוטג׳ ריקוטה מסקרפונה לבנה',
+  'חריף': 'צ׳ילי ג׳לפניו חריסה סחוג סריראצ׳ה שאטה',
+};
+const GROUPS = new Map(Object.entries(ING_GROUPS).map(([k, v]) => [stems(k).join(' '), v.split(' ').map(x => stem(fold(x)))]));
+GROUPS.set(stem(fold('חלב')), []);
+const PREFIX = /^[והבלמש]/;
+const wordEq = (w, x) => w === x || (w.length > 3 && PREFIX.test(w) && w.slice(1) === x);
+/** האם מצרך מהפרופיל ("עוף", "שמן זית", "דגים") נמצא בשם של מצרך במתכון */
+function ingMatch(item, name) {
+  const a = stems(item), b = stems(ingName(name) === name ? name : ingName(name) + ' ' + name);
+  if (!a.length || !b.length) return false;
+  for (let i = 0; i + a.length <= b.length; i++) if (a.every((x, j) => wordEq(b[i + j], x))) return true;
+  const g = GROUPS.get(a.join(' '));
+  return !!(g && b.some(w => g.some(x => wordEq(w, x))));
+}
+/** בבית תמיד: השם עצמו, או השם עם תיאור שלא משנה ("פלפל שחור גרוס" = פלפל, "פלפל אדום" לא) */
+const PANTRY_SOFT = new Set(stems('שחור גרוס לבן דק גס ימי כתית מעולה יבש סגול בסמטי יסמין פנה ספגטי עגול רב תכליתי רגיל דק אטלנטי הימלאיה אורגני קריסטל חופש צהוב טחון ים שלם').concat(['l', 'm']));
+function inPantry(pantry, name) {
+  const b = normIng(name).split(' ').filter(Boolean);
+  return (pantry || []).some(p => { const a = normIng(p).split(' ').filter(Boolean);
+    return a.length && a.length <= b.length && a.every((x, i) => x === b[i]) && b.slice(a.length).every(w => PANTRY_SOFT.has(w)); });
+}
+
+const NICE = [[0, ''], [.25, '¼'], [1 / 3, '⅓'], [.5, '½'], [2 / 3, '⅔'], [.75, '¾'], [1, '']];
+/** שבר נוח: ¼ ⅓ ½ ⅔ ¾. מ-20 ומעלה מספר שלם (אפיון התצוגה, סעיף 4). כמות קטנה לא נעלמת */
+function niceQty(x) {
+  if (!(x > 0)) return null;
+  if (x >= 20) return Math.round(x);
+  if (x < .19) return .125;
+  const w = Math.floor(x + 1e-9), f = x - w; let best = NICE[0];
+  for (const o of NICE) if (Math.abs(f - o[0]) < Math.abs(f - best[0]) - 1e-9) best = o;
+  return w + best[0] || .25;
+}
+function scaleQty(ings, from, to) {
+  const f = +to > 0 && +from > 0 ? to / from : 1;
+  return (ings || []).map(x => { const o = parseIng(x); return f === 1 || o.q == null ? o : Object.assign(o, {q: niceQty(o.q * f)}, o.q2 ? {q2: niceQty(o.q2 * f)} : {}); });
+}
+/** 1.5 ← "1½". ערך שהוא לא שבר נוח מוצג כמספר, לא מעוגל */
+function qtyText(q) {
+  if (!(q > 0)) return '';
+  if (Math.abs(q - .125) < .01) return '⅛';
+  const n = niceQty(q);
+  if (Math.abs(n - q) > .02) return String(+q.toFixed(2));
+  const w = Math.floor(n + 1e-9), f = NICE.find(o => Math.abs(n - w - o[0]) < .01);
+  return (w || '') + (f ? f[1] : '') || String(n);
+}
+function unitText(unit, q) { const f = UNIT_FORMS.find(x => x[0] === unit); return !f ? unit || '' : q > 1 ? f[1] : f[2] || f[0]; }
+function fmtQty(q, unit, name) { return [qtyText(q), unitText(unit, q), name].filter(Boolean).join(' '); }
+const ingText = x => isHead(x) ? String(x.name) : x.q2 ? `${qtyText(x.q)}-${fmtQty(x.q2, x.unit, x.name)}` : fmtQty(x.q, x.unit, x.name);
+
+/** איחוד רשימות מצרכים: אותו שם ואותה יחידה מתחברים. בלי כמות: פעם אחת. כותרות לא נכנסות */
+function mergeIngredients(lists) {
+  const m = new Map();
+  for (const l of lists || []) for (const raw of l || []) {
+    const x = parseIng(raw); if (x.head || !x.name) continue; if (x.q2) x.q = x.q2;   // בטווח קונים לפי הגדול
+    const key = normIng(x.name); if (!key) continue;
+    const unit = x.unit === 'יחידה' ? '' : x.unit;
+    const id = key + '|' + (x.q == null ? '' : unit), from = raw && raw.from ? [].concat(raw.from) : [];
+    const c = m.get(id), name = ingName(x.name);
+    if (!c) { m.set(id, {key, name, qty: x.q, unit: x.q == null ? '' : unit, from: [...from]}); continue; }
+    if (x.q != null) { if (x.q > c._max || c._max == null && x.q > c.qty) c.name = name; c._max = Math.max(c._max || c.qty || 0, x.q); c.qty = (c.qty || 0) + x.q; }
+    for (const f of from) if (!c.from.includes(f)) c.from.push(f);
+  }
+  const all = [...m.values()].map(x => { delete x._max; return x; });
+  // "מלח" בלי כמות כשיש כבר "1 כפית מלח": לא נכנס פעמיים
+  return all.filter(x => x.qty != null || !all.some(y => y !== x && y.key === x.key && y.qty != null));
+}
+
+/* ---------- מחלקה בסופר ---------- */
+const AISLES = ['ירקות ופירות', 'בשר ודגים', 'מוצרי חלב וביצים', 'מזווה', 'תבלינים', 'קפואים', 'אחר'];
+const AISLE_WORDS = {
+  'ירקות ופירות': 'בצל,שום,עגבניה,מלפפון,גזר,תפוח,תפוחי אדמה,תפו׳א,בטטה,חציל,קישוא,פלפל,פלפל חריף,ברוקולי,כרובית,כרוב,חסה,תרד,מנגולד,קייל,סלרי,שומר,כרישה,פטריות,דלעת,דלורית,סלק,צנון,צנונית,קולורבי,אבוקדו,לימון,מיץ לימון,ליים,תפוז,קלמנטינה,בננה,תות,אבטיח,מלון,ענבים,מנגו,אננס,רימון,אגס,אפרסק,שזיף,פטרוזיליה,כוסברה,שמיר,נענע,בזיליקום,עירית,רוזמרין,תימין,מרווה,ג׳ינג׳ר,צ׳ילי,בצל ירוק,שעועית ירוקה,אספרגוס,תירס,נבטים,רוקט,ארטישוק,לפת,פירות,ירקות,אוכמניות,פטל,תאנים,דובדבנים,עשבי תיבול',
+  'בשר ודגים': 'עוף,חזה עוף,כרעיים,שוקיים,כנפיים,פרגיות,פרגית,הודו,בשר,בקר,כבש,טלה,סטייק,אנטריקוט,אסאדו,נקניק,נקניקיות,קבב,דג,דגים,סלמון,טונה טרייה,אמנון,דניס,לברק,בקלה,מושט,מוסר,פילה,כבד,פסטרמה,סינטה,צלעות,שריר,צלי,שרימפס,קלמרי,המבורגר,בייקון',
+  'מוצרי חלב וביצים': 'חלב,גבינה,גבינת,שמנת,יוגורט,חמאה,ביצה,ביצים,חלמון,חלבון,פטה,פרמזן,מוצרלה,ריקוטה,קוטג׳,מסקרפונה,לבנה,צ׳דר,בולגרית,מרגרינה,טופו,חמאת',
+  'מזווה': 'קמח,סוכר,אורז,פסטה,ספגטי,פנה,נודלס,אטריות,קוסקוס,בורגול,קינואה,עדשים,חומוס,גרגירי חומוס,שעועית,פתיתים,שמן,שמן זית,חומץ,רוטב,רסק,רסק עגבניות,עגבניות מרוסקות,עגבניות משומרות,עגבניות מיובשות,קטשופ,מיונז,חרדל,טחינה,דבש,סילאן,מייפל,שוקולד,קקאו,אבקת אפייה,סודה לשתייה,סודה,שמרים,קורנפלור,פירורי לחם,לחם,פיתה,פיתות,טורטייה,טורטיות,חלב קוקוס,קרם קוקוס,קוקוס,אגוזים,אגוזי,שקדים,קשיו,פקאן,פיסטוק,צנוברים,שומשום,צימוקים,תמרים,חמאת בוטנים,בוטנים,טונה,סויה,זיתים,צלפים,מלפפון חמוץ,חמוצים,ריבה,מרק עוף,ציר,אבקת מרק,שיבולת שועל,גרנולה,ביסקוויטים,ג׳לטין,תמצית וניל,וניל,יין,בירה,מים,דפי אורז,פולנטה,סולת,פריקה,גריסים,תירס שימורים,מיסו,אצות,קפה,תה',
+  'תבלינים': 'מלח,פלפל שחור,פלפל לבן,פלפל אנגלי,פפריקה,כמון,כורכום,קינמון,קארי,קרי,אורגנו,אבקת שום,אבקת בצל,בהרט,ראס אל חנות,הל,ציפורן,אגוז מוסקט,מוסקט,סומק,זעתר,עלי דפנה,צ׳ילי גרוס,שאטה,תבלין,זעפרן,כוסברה טחונה,ג׳ינג׳ר טחון,חוואיג׳,קצח,פתיתי צ׳ילי',
+  'קפואים': 'קפוא,קפואה,קפואים,גלידה,בצק עלים,בצק פילו,אפונה,אדממה',
+};
+const AISLE_IDX = Object.entries(AISLE_WORDS).flatMap(([a, l]) => l.split(',').map(w => ({a, w: stems(w)})));
+function aisleOf(name) {
+  if (/קפוא/.test(String(name))) return 'קפואים';
+  const b = stems(name); let best = null;
+  for (const {a, w} of AISLE_IDX) for (let i = 0; i + w.length <= b.length; i++)
+    if (w.every((x, j) => b[i + j] === x)) { if (!best || i < best.i || (i === best.i && w.length > best.n)) best = {a, i, n: w.length}; break; }
+  return best ? best.a : 'אחר';
+}
+
+/* =====================================================================
+   פירוק טקסט מודבק (מ"ניהול שיגרה", נבדק על מתכונים אמיתיים)
+   ===================================================================== */
+const shopNorm = s => String(s || '').trim().replace(/\s+/g, ' ').replace(/['"`׳״]/g, '׳').toLowerCase();
+const UNITS = 'כוסות|כוס|כפות|כף|כפיות|כפית|גרם|גר׳|ג׳|ג|קילוגרם|קילו|ק״ג|קג|ליטר|ליטרים|מ״ל|מל|יחידות|יחידה|חבילות|חבילה|' +
+  'שקיות|שקית|פחיות|פחית|קופסאות|קופסה|קופסת|צנצנת|קורט|מעט|חופן|ענפים|ענף|ענפי|צרור|צרורות|שיני|שן|פרוסות|פרוסה|' +
+  'מקלות|מקל|עלים|עלי|בקבוק|רבע|חצי|שליש|קצת|לפי הטעם|כמה|זוג|גביע|גביעים|מכסה|מכסות|כפיה|טיפות|טיפה|ראש|ראשי|אשכול|' +
+  'נתח|נתחים|פילה|פילות|קוביות|קובייה|יח׳|יח';
+const UNIT_RE = new RegExp(`^(?:(?:${UNITS})(?=\\s|$)\\s*(?:של\\s+)?)+`);
+/** משכים בשלב: "8-12 דקות" ← {min: 8, max: 12}, "כחצי שעה" ← 30, "שעה וחצי" ← 90, "כ-40 דק'" ← 40. בדקות */
+const WORD_DUR = {'שעה וחצי': 90, 'שעה ורבע': 75, 'שעתיים וחצי': 150, 'שעתיים': 120, 'חצי שעה': 30, 'רבע שעה': 15, 'שלושת רבעי שעה': 45, 'חצי דקה': .5, 'דקה וחצי': 1.5, 'שעה': 60, 'דקה': 1, 'יומיים': 2880};
+const DUR_RE = /(?:(\d+(?:[.,]\d+)?)(?:\s*(?:[-–]|עד)\s*(\d+(?:[.,]\d+)?))?\s*)(דקות|דקה|דק׳|דק|שעות|שעה|שניות|שנ׳|ימים|יום)(?=[\s.,;:!)\-–]|$)|(שעתיים וחצי|שלושת רבעי שעה|שעה וחצי|שעה ורבע|שעתיים|חצי שעה|רבע שעה|חצי דקה|דקה וחצי|יומיים|שעה|דקה)(?=[\s.,;:!)\-–]|$)/g;
+const durFold = t => String(t || '').replace(/(דק|שנ)['’`]/g, '$1׳');
+function durationsIn(text) {
+  const out = [], seen = new Set(); let m;
+  let t = ' ' + durFold(text).replace(/(^|[\s(])[כלב]-?(?=\d|חצי|רבע|שלושת רבעי|שעה|שעתיים|דקה|יומיים)/g, '$1') + ' ';
+  t = t.replace(/(\d+(?:\s*\/\s*\d+)+)\s*(דקות|שעות|ימים)/g, (x, nums, u) => nums.split('/').map(n => n.trim() + ' ' + u).join(' , '));
+  DUR_RE.lastIndex = 0;
+  while ((m = DUR_RE.exec(t))) {
+    if (/[א-ת]/.test(t[m.index - 1] || '')) continue;   // חלק ממילה אחרת
+    let min, max;
+    if (m[4]) min = max = WORD_DUR[m[4]];
+    else {
+      const u = /^דק/.test(m[3]) ? 1 : /^שע/.test(m[3]) ? 60 : /^שנ/.test(m[3]) ? 1 / 60 : 1440;
+      min = +(num(m[1]) * u).toFixed(2); max = m[2] ? +(num(m[2]) * u).toFixed(2) : min;
+      if (max < min) [min, max] = [max, min];
+    }
+    if (min > 0 && !seen.has(min)) { seen.add(min); out.push({label: m[0].trim(), min, max}); }
+  }
+  return out;
+}
+const isDurationOnly = l => { const d = durationsIn(l); return d.length > 0 && durFold(l).replace(DUR_RE, '').replace(/[\s\-–,.:]/g, '') === ''; };
+/** כפתורי הטיימר של שלב: המספר הקטן בטווח, לפחות דקה */
+const stepTimers = step => durationsIn(step).map(d => ({label: d.label, min: Math.max(1, Math.round(d.min))})).filter((d, i, a) => a.findIndex(x => x.min === d.min) === i);
+/** "שעה ו-10 דקות" ← 70, "45" ← 45, "1:20" ← 80 */
+function toMin(v) {
+  if (typeof v === 'number') return Math.max(0, Math.round(v) || 0);
+  const s = String(v || '').trim(); let m;
+  if ((m = /^(\d{1,2}):(\d{2})$/.exec(s))) return +m[1] * 60 + +m[2];
+  if (/^\d+$/.test(s)) return +s;
+  return Math.round(durationsIn(s.replace(/\sו-?(?=\d)/g, ' ')).reduce((n, d) => n + d.min, 0));
+}
+const durText = min => { min = Math.round(+min || 0); return min >= 60 && min % 60 === 0 ? (min === 60 ? 'שעה' : min === 120 ? 'שעתיים' : min / 60 + ' שעות') : min + ' דק׳'; };
+/*
+ * פירוק מתכון מודבק: הכללים (כל אחד נבדק בבדיקות/מתכונים/, על מתכונים אמיתיים מכמה מקורות).
+ *  1. ניקוי: סימוני עיצוב (** __ #), אמוג'י, תבליטים (• - * ▪ ✓ ☐), מספור (1. 1) (1) "שלב 1:"), רווחים כפולים, שורות כפולות.
+ *  2. כותרות חלקים, גם עם נקודתיים, אמוג'י, "ל-4 מנות" או באנגלית: מצרכים / אופן ההכנה / הערות.
+ *  3. כותרת עם תוכן באותה שורה ("מצרכים: קמח, מים, מלח"): התוכן נכנס לחלק.
+ *  4. פרטים, בשורה אחת ("זמן הכנה: 15 דקות") או בשתיים (כותרת ואז ערך): זמן הכנה, זמן בישול/אפייה, זמן כולל, רמת קושי,
+ *     מנות, קישור למקור. "מאת", "צילום", "כשרות" וכדומה: מדלגים.
+ *  5. כותרות משנה בתוך חלק ("לבצק:", "הכנת הרוטב:"): נשמרות כשורה שנגמרת בנקודתיים, ולא נכנסות לקניות.
+ *  6. שלבים ממוספרים: שורה בלי מספר היא המשך של השלב הקודם. מספר לבד בשורה ("1.") מתחבר לשורה שאחריו.
+ *  7. שורה שהיא רק משך ("5 דקות", כפתור טיימר שהועתק) לא נהיית שלב. הזמן מזוהה מתוך השלב עצמו.
+ *  8. שורות של אתרים ואפליקציות: דירוג (★), "הדפסה", "שתפו", "מצב בישול", "בתיאבון": מדלגים. "תגובות", "מתכונים נוספים": עוצרים.
+ *  9. אחרי הפרטים שבסוף (זמנים, קושי, קישור): שורות לא מוכרות (שם הכותב וכו') לא נכנסות.
+ * 10. קישור (http) בכל מקום: קישור למקור, ולא טקסט.
+ * 11. שם: השורה הראשונה. אם היא תיאור ארוך: השם נגזר מתחילתו ("סלט מטבוחה של עגבניות..." → "סלט מטבוחה").
+ * 12. מצרכים בשורה אחת מופרדים בפסיקים ("כפית פפריקה, כפית כמון, מלח"): כל אחד בנפרד.
+ * 13. בלי כותרות בכלל: שורה קצרה או שמתחילה בכמות = מצרך; שורה ארוכה = שלב.
+ * 14. פתיח של צ'אט ("הנה מתכון...", "בשמחה!", שורה שנגמרת בנקודתיים לפני הכותרות): לא נכנס.
+ * 15. שם עם מקף ("פיצה Ooni – מתכון לבצק נפוליטני"): השם לפני המקף, והשאר תיאור. "מתכון ל..." בתחילת השם יורד.
+ * 16. כותרת חלק מוכרת עם טקסט אחריה ("הכנה לפני חלוקה: ...") היא שלב, לא כותרת. כותרת עם תוכן רק במילה המדויקת.
+ */
+const LEVELS = {'קל': 'קל', 'קלה': 'קל', 'פשוט': 'קל', 'פשוטה': 'קל', 'easy': 'קל', 'בינוני': 'בינוני', 'בינונית': 'בינוני', 'medium': 'בינוני',
+  'מאתגר': 'מאתגר', 'מאתגרת': 'מאתגר', 'קשה': 'מאתגר', 'מורכב': 'מאתגר', 'מורכבת': 'מאתגר', 'hard': 'מאתגר'};
+const RX = {
+  junkMark: /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}️​-‏‪-‮*_#~`>|]/gu,
+  // מספור "1." ולא מספר עשרוני "1.5"
+  bullet: /^(?:(?:[-–—•●▪▫◦·✓✔☐☑□■◆○*+]\s*)?\[[ xX✓✔]?\]|[-–—•●▪▫◦·✓✔☐☑□■◆○*+]|\d{1,2}\s*[.)](?![\d/])|\d{1,2}\s+[-–—](?=\s)|\(\d{1,2}\)|[א-י]\s*[.)](?=\s)|שלב\s*\d+\s*[:.)-]?|שלב\s+(?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שביעי|שמיני|תשיעי|עשירי|אחרון|אחרונה)\s*[:.)-]?)\s*/,
+  numbered: /^(?:\d{1,2}\s*[.)](?![\d/])|\d{1,2}\s+[-–—]\s|\(\d{1,2}\)|שלב\s*\d+|שלב\s+(?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שביעי|שמיני|תשיעי|עשירי|אחרון|אחרונה))/,
+  numOnly: /^(?:\d{1,2}\s*[.)]?|שלב\s*\d+\s*[:.]?)$/,
+  ing: /^(?:רשימת\s+)?ה?(מצרכים|מרכיבים|רכיבים|חומרים|מה צריך|ingredients)(?:\s.{0,25})?$/i,
+  steps: /^(?:אופן\s+ה?הכנה|ה?הוראות(?:\s+ה?הכנה)?|ה?הכנה|ה?שלבים|שלבי\s+ה?הכנה|דרך\s+ה?הכנה|כך\s+מכינים|איך\s+מכינים|instructions|directions|method|preparation)(?:\s.{0,20})?$/i,
+  notes: /^(?:הערות|הערה|טיפים|טיפ|טיפים והערות|הערות וטיפים|(?:ערך|ערכים)\s+תזונתי(?:ים)?(?:\s.{0,20})?|notes?|tips?)$/i,
+  junk: /^(?:דף\s+הבית\b.*|.*\s>\s.*\s>\s.*|פורסם\s.*|הדפס(?:ה)?\s+(?:ה?מתכון)|שתפו\s+ב.*|שמור(?:ו)?\s+ל.*|הדפסה|הדפס|שתפו|שתף|שיתוף|שמור|שמרו|שמירה|לייק|אהבתי|מצב בישול|הוספה לרשימה|הוספה לקניות|דירוג|פרסומת|בתיאבון.*|לחצו כאן.*|קראו עוד.*|print|share|save|jump to recipe)$/i,
+  rating: /[★☆⭐]|^\d(?:\.\d)?\s*\(\d+\s*(?:דירוגים|ratings?)\)/,
+  stop: /^(?:כל\s+הזכויות|הצטרפו|הירשמו|תגובות|מתכונים נוספים|מתכונים דומים|עוד מתכונים|אולי יעניין|הירשמו|comments|related)/i,
+  intro: /^(?:הנה|להלן|בשמחה|כמובן|בטח|אשמח|הכנתי|זה ה?מתכון|קיבלת|מצרף|מצורף|here is|here's|sure)(?=[\s,!.:]|$)|שצירפת|ששלחת|מהתמונות|מהתמונה/i,
+  secExact: /^(?:ה?מצרכים|ה?מרכיבים|רכיבים|חומרים|ingredients|אופן\s+ה?הכנה|ה?הוראות(?:\s+ה?הכנה)?|שלבי\s+ה?הכנה|ה?שלבים|instructions|directions|method|ה?הכנה|הערות|הערה|טיפים|טיפ|(?:ערך|ערכים)\s+תזונתי(?:ים)?(?:\s.{0,20})?|notes?|tips?)$/i,
+  // סוף של צ'אט: "בתיאבון!", "רוצה גרסה טבעונית?" — מכאן לא נכנס כלום
+  outro: /^(?:בתיאבון|תהנו|תיהנו|שיהיה\s+טעים|רוצה|רוצים|תרצה|תרצי|תרצו|אם\s+תרצ|אשמח\s+ל|מקווה|בהצלחה|לבריאות|enjoy|bon appetit|let me know|would you like)/i,
+};
+const META = [[/^(?:זמן\s+ה?הכנה|זמן\s+עבודה|prep\s*time)$/i, 'prep'], [/^(?:זמן\s+ה?(?:אפייה|בישול)|cook\s*time|bake\s*time)$/i, 'cook'],
+  [/^(?:זמן\s+כולל(?:\s+להכנה)?|סה["״]?כ\s+זמן|זמן|total\s*time)$/i, 'total'], [/^(?:רמת\s+ה?קושי|דרגת\s+קושי|קושי|difficulty)$/i, 'level'],
+  [/^(?:מספר\s+מנות|מנות|כמות|תפוקה|סועדים|servings|yield)$/i, 'servings'], [/^(?:קישור\s+למקור|מקור|לינק|קישור|source)$/i, 'source'],
+  [/^(?:מאת|כותב|נכתב\s+ע.*|צילום|סגנון|כשרות|מטבח|קטגוריה|תגיות|author)$/i, 'skip']];
+const QTY_START = new RegExp(`^(?:[\\d½¼¾⅛⅓⅔]|(?:${UNITS})(?=\\s))`);
+function parseRaw(text){
+  const r = {title: '', desc: '', ingredients: [], steps: [], notes: '', prep: '', cook: '', total: '', level: '', servings: '', source: ''};
+  const notes = [], before = [], seen = new Set();
+  let part = null, field = null, numbered = false, joinNext = false, introTitle = '';
+  const key = l => l.replace(RX.junkMark, '').replace(/[:：\-–—.]+\s*$/, '').replace(/\s+/g, ' ').trim();
+  const setMeta = (f, v) => {
+    v = v.trim();
+    if(!v || f === 'skip') return;
+    if(f === 'level') r.level = LEVELS[key(v).toLowerCase()] || r.level;
+    else if(f === 'source'){ const u = /https?:\/\/\S+/.exec(v); if(u) r.source = u[0]; }
+    else r[f] = key(v).slice(0, 30);
+  };
+  const isSub = l => /[:：]$/.test(l) && key(l).length <= 25 && !/\d/.test(l);
+  // טבלה (| מצרך | כמות |): כל שורה = "כמות מצרך". שורה עם כמה פרטים ("זמן הכנה: 20 דקות | מנות: 4"): כל אחד בנפרד
+  const lines = [];
+  // Markdown מצ'אט: "1\." ו-"\*" הם תווים מוגנים. מורידים את הלוכסן לפני הכול
+  for(let l of String(text || '').replace(/\\([.\-*_#()\[\]!>+`~|{}])/g, '$1').split(/\r?\n/)){
+    l = l.replace(/\*\*|__/g, '').trim();
+    if(/^\|.*\|$/.test(l)){
+      const cells = l.slice(1, -1).split('|').map(x => x.trim());
+      if(cells.every(x => /^:?-{2,}:?$/.test(x) || !x)) continue;
+      if(cells.some(x => /^(?:רכיב|מצרך|מרכיב|כמות|ingredient|amount|quantity)$/i.test(x))) continue;
+      const q = cells.findIndex((x, i) => i && QTY_START.test(x));
+      lines.push(q > 0 ? (cells[q].includes(cells[0]) ? cells[q] : [cells[q], ...cells.filter((x, i) => i !== q)].filter(Boolean).join(' ')) : cells.filter(Boolean).join(' '));
+    }else if(/\s\|\s/.test(l)) lines.push(...l.split(/\s\|\s/));
+    else lines.push(l);
+  }
+  for(let raw of lines){
+    raw = raw.replace(/\s+/g, ' ').trim();
+    if(!raw) continue;
+    // "מתאים ל-6 מנות", "ל-4 סועדים"
+    const sv = /^[*_]*(?:מתאים\s+)?ל-?\s*(\d+(?:-\d+)?)\s+(?:מנות|סועדים|אנשים)[*_]*$/.exec(raw);
+    if(sv){ r.servings = sv[1]; continue; }
+    // 10. קישור
+    const url = /https?:\/\/\S+/.exec(raw);
+    if(url){ if(!r.source) r.source = url[0]; raw = raw.replace(url[0], '').trim(); if(!key(raw)) continue; }
+    const k = key(raw);
+    if(!k) continue;
+    // 8. אתרים ואפליקציות
+    if(RX.stop.test(k)) break;
+    if(RX.outro.test(k) && (r.ingredients.length || r.steps.length)) break;
+    if(RX.junk.test(k) || RX.rating.test(raw) || /\s>\s.*\s>\s/.test(raw) || /^\d{1,2}[./ ](?:\d{1,2}|[א-ת]+)[./ ]\d{2,4}$/.test(k)) continue;   // פירורי לחם של אתר, תאריך
+    // 4. פרטים (שורה אחת או שתיים)
+    const mm = /^([^:：]{2,24})[:：]\s*(.*)$/.exec(raw);
+    const head = key(mm ? mm[1] : raw), rest = mm ? key(mm[2]) ? mm[2].trim() : '' : '';   // "*הכנה:*": הכוכבית אחרי הנקודתיים היא לא תוכן
+    const meta = META.find(([re]) => re.test(head));
+    if(meta && (mm || raw.length < 30)){
+      if(rest) setMeta(meta[1], rest); else field = meta[1];
+      if(r.steps.length || r.ingredients.length) part = 'tail';   // 9. פרטים בסוף: מה שאחריהם לא נכנס
+      continue;
+    }
+    if(field){ const f = field; field = null; if(raw.length <= 40){ setMeta(f, raw); continue; } }
+    // 2-3. כותרות חלקים
+    let sec = RX.ing.test(head) ? 'ing' : RX.steps.test(head) ? 'steps' : RX.notes.test(head) ? 'notes' : null;
+    if(sec && rest && !RX.secExact.test(head)) sec = null;   // 16. "הכנה לפני חלוקה: ..." הוא שלב
+    if(sec && head.length <= 35){
+      part = sec; numbered = false; joinNext = false;
+      if(rest) raw = rest; else continue;
+    }else if(part === 'tail') continue;
+    else if(!part && before.length && isSub(raw) && !RX.intro.test(key(raw))) part = 'ing';   // "לבסיס:" אחרי השם, בלי כותרת "מצרכים"
+    if(seen.has(raw)) continue;   // 1. שורה כפולה
+    seen.add(raw);
+    if(part === 'ing'){
+      if(isSub(raw)){ r.ingredients.push(key(raw) + ':'); continue; }
+      const c = raw.replace(RX.bullet, '').replace(RX.junkMark, '').trim();
+      if(!c) continue;
+      const pieces = c.split(/\s*,\s*/);
+      // 12. כמה מצרכים בשורה אחת
+      if(pieces.length >= 3 && pieces.every(x => x && x.length <= 25)) r.ingredients.push(...pieces);
+      else r.ingredients.push(c);
+    }else if(part === 'steps'){
+      if(RX.numOnly.test(key(raw)) || RX.numOnly.test(raw)){ joinNext = true; numbered = true; continue; }   // 6. "1." לבד
+      if(isSub(raw)){ r.steps.push(key(raw) + ':'); continue; }
+      const isNum = RX.numbered.test(raw);
+      const c = raw.replace(RX.bullet, '').replace(RX.junkMark, '').trim();
+      if(!c || isDurationOnly(c)) continue;   // 7.
+      if(isNum) numbered = true;
+      const prev = r.steps[r.steps.length - 1];
+      if(!joinNext && !isNum && numbered && prev && !/:$/.test(prev)) r.steps[r.steps.length - 1] = prev + ' ' + c;   // 6. המשך
+      else r.steps.push(c);
+      joinNext = false;
+    }else if(part === 'notes'){
+      const c = raw.replace(RX.bullet, '').replace(RX.junkMark, '').trim();
+      if(c) notes.push(c);
+    }else{
+      const c = raw.replace(RX.junkMark, '').replace(/\s+/g, ' ').trim();
+      // 14. פתיח של צ'אט לפני הכותרות
+      if(c && RX.intro.test(c) && !introTitle){ const m = /מתכון\s+(?:ל|של\s+)(?=[א-ת])(.{3,40}?)[:.!]*$/.exec(c); if(m) introTitle = m[1].trim(); }
+      if(c && !(RX.intro.test(c) || (/[:：]$/.test(c) && c.length > 30 && !r.ingredients.length && !r.steps.length))) before.push(c);
+    }
+  }
+  // 17. ניקוי סופי: תווים מיוחדים בהתחלה ובסוף ("; " "." בסוף מצרך, ":" שנשאר), שאלות של צ'אט, ופסקה אחת ארוכה → משפטים
+  const trimEdge = x => x.replace(/^[\s\-–—•·*:;,.>|]+/, '').replace(/[\s;,*|>]+$/, '').trim();
+  r.ingredients = r.ingredients.map(x => /:$/.test(x) ? x : trimEdge(x).replace(/(?<!\d)\.$/, '').trim()).filter(Boolean);
+  r.steps = r.steps.map(x => /:$/.test(x) ? x : trimEdge(x)).filter(x => x && !/\?$/.test(x));
+  if(!numbered && r.steps.length <= 2 && r.steps.some(x => x.length > 160))
+    r.steps = r.steps.flatMap(x => x.length > 160 ? x.split(/(?<=[.!])\s+(?=[א-תA-Za-z])/).map(y => y.trim()).filter(Boolean) : [x]);
+  for(let i = notes.length - 1; i >= 0; i--) if(/\?$/.test(notes[i])) notes.splice(i, 1);
+  r.notes = notes.map(trimEdge).filter(Boolean).join('\n');
+  // 13. בלי כותרות בכלל
+  if(!r.ingredients.length && !r.steps.length && before.length > 1){
+    const [first, ...others] = before;
+    before.length = 0; before.push(first);
+    for(const l of others){
+      const c = l.replace(RX.bullet, '').trim();
+      (QTY_START.test(c) || (c.length <= 30 && !/[.!]$/.test(c)) ? r.ingredients : r.steps).push(c);
+    }
+  }
+  if(!before.length && introTitle) before.push(introTitle);   // "הנה מתכון לעוף בתנור:" ואין שם אחר
+  // 15. שם עם מקף: לפני המקף שם, אחריו תיאור
+  if(before.length){
+    const dash = before[0].split(/\s[–—-]\s/);
+    if(dash.length > 1 && dash[0].length <= 40){ before[0] = dash[0].trim(); before.splice(1, 0, dash.slice(1).join(' – ').trim()); }
+    before[0] = before[0].replace(/^מתכון\s+(?:ל|של\s+)?(?=[א-ת])/, '').trim();
+  }
+  // 11. שם ותיאור
+  if(before.length && before[0].length <= 45 && !/[.!]$/.test(before[0])){ r.title = before.shift(); r.desc = before.join(' '); }
+  else if(before.length){
+    r.desc = before.join(' ');
+    r.title = before[0].split(/ של | עם | ש(?=[א-ת]+ )|,|\.| - | – /)[0].split(' ').slice(0, 4).join(' ').trim();
+  }
+  return r;
+}
+/* ---------- מתכון ממסמך ---------- */
+/** טקסט מ-word/document.xml של קובץ docx: פסקה = שורה, טאב = רווח, רשימה ממוספרת/תבליטים = "- ". */
+function docxText(xml){
+  const dec = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const out = [];
+  for(const p of String(xml || '').split(/<\/w:p>/)){
+    let line = '';
+    for(const m of p.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>|<w:br\/>|<w:tc>/g)) line += m[1] != null ? dec(m[1]) : m[0] === '<w:tc>' ? ' | ' : m[0] === '<w:br/>' ? '\n' : ' ';
+    line = line.replace(/^\s*\|\s*/, '');
+    if(/<w:numPr>/.test(p) && line.trim()) line = '- ' + line.trim();
+    out.push(line.replace(/[ \t]+/g, ' ').trim());
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+/** שורות מטקסט של PDF (pdf.js): פריטים לפי גובה (y), מימין לשמאל בעברית. */
+function pdfLines(items){
+  const rows = [];
+  for(const it of items || []){
+    if(!it.str || !it.str.trim()) continue;
+    const y = Math.round(it.y), row = rows.find(r => Math.abs(r.y - y) <= 3);
+    if(row) row.items.push(it); else rows.push({y, items: [it]});
+  }
+  rows.sort((a, b) => b.y - a.y);
+  return rows.map(r => { const rtl = r.items.some(x => /[א-ת]/.test(x.str));
+    return r.items.sort((a, b) => rtl ? b.x - a.x : a.x - b.x).map(x => x.str).join(' ').replace(/\s+/g, ' ').trim(); }).join('\n');
+}
+
+/** ערך ריק בפועל: "", "—", "אין", "לא צוין". כותרת משנה שאין אחריה כלום יורדת */
+const blank = v => !String(v ?? '').replace(/[\s\-–—_.:*]/g, '') || /^(אין|לא צוין|לא ידוע|ללא|n\/?a|none)$/i.test(String(v).trim());
+const isSub = x => /[:：]\s*$/.test(typeof x === 'string' ? x : x && x.name || '') && String(typeof x === 'string' ? x : x.name).length <= 60;
+const dropEmptySubs = list => (list || []).filter(x => !blank(typeof x === 'string' ? x : x && x.name)).filter((x, i, a) => !isSub(x) || (a[i + 1] !== undefined && !isSub(a[i + 1])));
+/** מתכון מובנה מדף של אתר (schema.org/Recipe). nodes: האובייקטים מתוך ld+json. txt: מוריד תגיות (מהדף, DOMParser) */
+function recipeFromLd(nodes, txt) {
+  txt = txt || (x => String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+  const all = [].concat(nodes || []).flatMap(x => [x, ...[].concat(x && x['@graph'] || [])]), r = all.find(x => x && [].concat(x['@type']).includes('Recipe')); if (!r) return null;
+  const steps = [], walk = s => { if (!s) return; if (typeof s === 'string') { steps.push(...txt(s).split(/\n+/)); return; } if (Array.isArray(s)) { s.forEach(walk); return; }
+    if (s['@type'] === 'HowToSection') { if (s.name) steps.push(txt(s.name).replace(/:?$/, ':')); walk(s.itemListElement); return; } if (s.text || s.name) steps.push(txt(s.text || s.name)); };
+  walk(r.recipeInstructions);
+  const iso = v => { const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(String(v || '')); return m ? (+m[1] || 0) * 1440 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+  const img = [].concat(r.image || [])[0], sv = /\d+/.exec(String([].concat(r.recipeYield || '')[0])), prep = iso(r.prepTime);
+  return {title: txt(r.name), desc: txt(r.description).slice(0, 200), ingredients: [].concat(r.recipeIngredient || []).map(x => parseIng(txt(x))).filter(x => x.name), steps: dropEmptySubs(steps.map(s => s.trim())),
+    prep, total: iso(r.totalTime) || (iso(r.cookTime) ? prep + iso(r.cookTime) : 0), serves: sv ? +sv[0] : 0, level: 0, img: httpUrl(typeof img === 'string' ? img : img && img.url), notes: ''};
+}
+
+/** טקסט מודבק ← מתכון בשדות של הספר: {title, ingredients: [{q, unit, name, head}], steps, prep, total, serves, level, source, notes} */
+function parseRecipeText(text) {
+  const p = parseRaw(text), prep = toMin(p.prep), cook = toMin(p.cook), total = toMin(p.total);
+  const sv = /\d+/.exec(p.servings || '');
+  return {title: p.title || '', desc: p.desc || '', ingredients: dropEmptySubs(p.ingredients).map(parseIng).filter(x => x.name), steps: dropEmptySubs(p.steps),
+    prep, total: total || (cook ? prep + cook : 0), serves: sv ? +sv[0] : 0, level: {'קל': 1, 'בינוני': 2, 'מאתגר': 3}[p.level] || 0,
+    source: p.source || '', notes: p.notes || ''};
+}
+/** מצב בישול: אילו מצרכים מוזכרים בשלב, עם הכמות */
+function stepIngredients(step, ings) {
+  const w = stems(step);
+  return (ings || []).filter(x => { if (isHead(x)) return false; const k = normIng(x.name).split(' ')[0]; return k && k.length > 1 && w.some(y => y === k || (PREFIX.test(y) && (y.slice(1) === k || y.slice(2) === k))); });
+}
+/** שלבים בלי כותרות משנה: "לבצק:" מצטרפת לשלב שאחריה (group) */
+function cookSteps(steps) {
+  const out = []; let group = '';
+  for (const s of steps || []) { const t = String(s || '').trim(); if (!t) continue; if (isSub(t)) group = t.replace(/[:：]$/, ''); else out.push({text: t, group}); }
+  return out;
+}
+
+/* =====================================================================
+   פרופיל טעם (פרופיל.json). הטלפון הוא הכותב היחיד
+   ===================================================================== */
+const EQUIP = ['תנור', 'מיקרוגל', 'סיר לחץ', 'סיר בישול איטי', 'נינג׳ה / אייר פרייר', 'מעבד מזון', 'מיקסר', 'בלנדר מוט', 'גריל / מנגל', 'מחבת ברזל', 'סו-ויד', 'מכונת לחם'];
+const PROFILE_DEF = {name: '', kosher: 'none', diet: [], love: [], dislike: [], never: [], spicy: 'mild', maxWeek: 40, maxWeekend: 120, maxLevel: 2,
+  equip: ['תנור', 'מיקרוגל'], pantry: ['מלח', 'פלפל', 'שמן זית', 'סוכר', 'קמח', 'ביצים', 'בצל', 'שום', 'לימון', 'אורז', 'פסטה', 'רסק עגבניות'], serves: 2, cuisines: [], updatedAt: ''};
+/** השדות בטופס, בסדר המסך. w: מתי בשאלון הפתיחה (מסך) */
+const PROFILE_FIELDS = [
+  {k: 'name', q: 'איך לקרוא לך?', type: 'text', w: 1},
+  {k: 'kosher', q: 'כשרות', type: 'one', w: 2, options: [['none', 'לא משנה'], ['no-mix', 'לא מערבב בשר וחלב'], ['strict', 'כשר: בלי חזיר ופירות ים, ולא מערבב']]},
+  {k: 'diet', q: 'תזונה', type: 'many', w: 3, options: [['veg', '🌱 צמחוני'], ['vegan', '🌿 טבעוני'], ['gf', '🌾 בלי גלוטן'], ['light', '🪶 קל'], ['protein', '💪 עשיר בחלבון']]},
+  {k: 'never', q: 'מה בשום אופן? (אלרגיות)', type: 'chips', w: 4, note: 'מתכון עם מצרך כזה לא יוצג בכלל', hints: ['בוטנים', 'אגוזים', 'שומשום', 'פירות ים', 'דגים', 'ביצים', 'מוצרי חלב', 'סויה', 'פטריות']},
+  {k: 'love', q: 'מה אתם אוהבים?', type: 'chips', w: 5, hints: ['עוף', 'בקר', 'דגים', 'פסטה', 'אורז', 'תפוחי אדמה', 'בטטה', 'חצילים', 'פטריות', 'עדשים', 'חומוס', 'גבינות', 'לימון', 'שוקולד', 'טחינה', 'אבוקדו']},
+  {k: 'dislike', q: 'מה פחות?', type: 'chips', w: 6, hints: ['כוסברה', 'חציל', 'פטריות', 'זיתים', 'דגים', 'טופו', 'כבד', 'סלק', 'שומר', 'קינואה', 'גבינה כחולה', 'צלפים']},
+  {k: 'spicy', q: 'חריף?', type: 'one', w: 6, options: [['no', 'לא'], ['mild', 'קצת'], ['yes', 'כן']]},
+  {k: 'maxWeek', q: 'כמה זמן בערב רגיל?', type: 'one', w: 7, options: [[20, '20 דק׳'], [30, '30 דק׳'], [40, '40 דק׳'], [60, 'שעה']]},
+  {k: 'maxWeekend', q: 'וכמה בסופ״ש?', type: 'one', w: 7, options: [[60, 'שעה'], [90, 'שעה וחצי'], [120, 'שעתיים'], [180, '3 שעות']]},
+  {k: 'maxLevel', q: 'עד איזה קושי?', type: 'one', w: 7, options: [[1, 'קל'], [2, 'בינוני'], [3, 'מאתגר']]},
+  {k: 'equip', q: 'איזה ציוד יש בבית?', type: 'many', w: 8, options: EQUIP.map(x => [x, x])},
+  {k: 'pantry', q: 'מה תמיד יש בבית?', type: 'chips', note: 'לא נכנס לרשימת הקניות', hints: ['מלח', 'פלפל', 'שמן זית', 'שמן', 'סוכר', 'קמח', 'ביצים', 'בצל', 'שום', 'לימון', 'אורז', 'פסטה', 'רסק עגבניות', 'פפריקה', 'כמון', 'חומץ', 'סויה', 'טחינה', 'חמאה', 'חלב']},
+  {k: 'serves', q: 'כמה אוכלים בדרך כלל?', type: 'num', w: 9, min: 1, max: 20},
+  {k: 'cuisines', q: 'מטבחים אהובים', type: 'many', options: null},
+];
+const strList = v => [...new Set((Array.isArray(v) ? v : []).map(x => String(x || '').trim()).filter(Boolean))];
+function profileClean(p) {
+  p = p && typeof p === 'object' ? p : {};
+  const o = Object.assign({}, PROFILE_DEF);
+  for (const f of PROFILE_FIELDS) {
+    const v = p[f.k]; if (v == null) { if (Array.isArray(o[f.k])) o[f.k] = o[f.k].slice(); continue; }
+    if (f.type === 'text') o[f.k] = String(v).trim().slice(0, 40);
+    else if (f.type === 'num') o[f.k] = clamp(Math.round(+v) || o[f.k], f.min, f.max);
+    else if (f.type === 'one') { const hit = f.options.find(x => String(x[0]) === String(v)); if (hit) o[f.k] = hit[0]; else if (typeof f.options[0][0] === 'number' && +v > 0) o[f.k] = +v; }
+    else o[f.k] = strList(v);
+  }
+  o.updatedAt = String(p.updatedAt || '');
+  return o;
+}
+/** תשובה לשאלה של הסוכן שקשורה לפרופיל: q.profile = {k: 'equip', v: 'סיר לחץ'} (כן מוסיף, לא מוריד) או {k: 'maxWeek', map: {"30 דק׳": 30}} */
+function applyAnswer(profile, q, text) {
+  const t = q && q.profile, f = t && PROFILE_FIELDS.find(x => x.k === t.k); if (!f) return null;
+  const p = profileClean(profile), s = String(text || '').trim();
+  if (t.map) { if (!(s in t.map)) return null; p[f.k] = t.map[s]; return profileClean(p); }
+  if (!Array.isArray(p[f.k]) || !t.v) return null;
+  const yes = /^(כן|יש|בטח|נכון)/.test(s), no = /^(לא|אין)/.test(s); if (!yes && !no) return null;
+  p[f.k] = p[f.k].filter(x => x !== t.v); if (yes) p[f.k].push(String(t.v));
+  return p;
+}
+/** סיכום הפרופיל בשורות */
+function profileLines(p) {
+  p = profileClean(p); const f = k => PROFILE_FIELDS.find(x => x.k === k), one = k => { const o = f(k).options.find(x => x[0] === p[k]); return o ? o[1] : p[k]; };
+  return [['אוהב', p.love.join(', ')], ['פחות', p.dislike.join(', ')], ['בשום אופן', p.never.join(', ')],
+    ['כשרות', p.kosher === 'none' ? '' : one('kosher')], ['תזונה', p.diet.map(d => catName('diet', d)).filter(Boolean).join(', ')],
+    ['זמן', `ערב עד ${p.maxWeek} דק׳, סופ״ש עד ${p.maxWeekend} דק׳`], ['קושי', 'עד ' + one('maxLevel')], ['חריף', one('spicy')],
+    ['ציוד', p.equip.join(', ')], ['תמיד בבית', p.pantry.join(', ')], ['סועדים', String(p.serves)],
+    ['מטבחים', p.cuisines.map(c => catName('cuisine', c)).filter(Boolean).join(', ')]].filter(x => x[1]);
+}
+
+/* =====================================================================
+   מתכונים: ניקוי, סינון קשיח, התאמה
+   ===================================================================== */
+const httpUrl = u => /^https?:\/\/\S+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
+/** מתכונים.json: כל שדה נבדק. ערך שלא בטבלת הקטגוריות עובר ל"אחר" (או יורד, בציר בלי "אחר") */
+function recipeClean(r) {
+  if (!r || !r.id || !(r.title || r.titleHe)) return null;
+  const pick = (ax, v) => { const a = axisOf(ax), l = strList([].concat(v == null ? [] : v)), ok = [...new Set(l.map(x => a.cats.some(c => c.key === x && !c.auto) ? x : a.cats.some(c => c.key === 'other') ? 'other' : '').filter(Boolean))];
+    return ok; };
+  const n = (v, hi) => { const x = num(v); return x > 0 && x <= hi ? Math.round(x) : 0; };
+  const type = pick('type', r.type);
+  return {
+    id: String(r.id), title: String(r.title || r.titleHe).trim(), titleHe: String(r.titleHe || r.title).trim(), img: httpUrl(r.img),
+    type: type.length ? type : ['other'], sub: strList(r.sub), cuisine: pick('cuisine', r.cuisine || 'other')[0] || 'other', main: pick('main', r.main || 'other')[0] || 'other',
+    occasion: pick('occasion', r.occasion), diet: pick('diet', r.diet), kosher: KOSHER_NAMES[r.kosher] ? r.kosher : '',
+    prep: n(r.prep, 5000), total: n(r.total, 10000), serves: n(r.serves, 100), level: [1, 2, 3].includes(+r.level) ? +r.level : 0,
+    equip: strList(r.equip).filter(x => EQUIP.includes(x)), spicy: clamp(Math.round(+r.spicy) || 0, 0, 2),
+    ingredients: (Array.isArray(r.ingredients) ? r.ingredients : []).map(parseIng).filter(x => x.name), steps: strListKeep(r.steps),
+    source: String(r.source || '').trim(), url: httpUrl(r.url), postedAt: String(r.postedAt || '').slice(0, 10), foundAt: String(r.foundAt || ''),
+    lang: r.lang === 'he' ? 'he' : r.lang === 'en' ? 'en' : '', paid: !!r.paid, fromMe: !!r.fromMe, via: String(r.via || ''), checked: r.checked !== false, agentNote: String(r.agentNote || ''),
+  };
+}
+const strListKeep = v => (Array.isArray(v) ? v : []).map(x => String(x || '').trim()).filter(Boolean);
+function recipesClean(raw) {
+  const m = new Map();
+  for (const x of raw && Array.isArray(raw.items) ? raw.items : []) { const r = recipeClean(x); if (r && !x.deleted) m.set(r.id, r); }
+  return {v: 1, run: raw && raw.run && typeof raw.run === 'object' ? raw.run : null, items: [...m.values()]};
+}
+const titleOf = r => r.titleHe || r.title || '';
+/** תיקון קטגוריות שלי גובר על הסוכן, גם אחרי ריצות */
+function applyCatFix(r, notes) {
+  let f = null;
+  for (const n of live(notes)) if (n.kind === 'catfix' && n.recipeId === r.id && (!f || (n.updatedAt || '') > (f.updatedAt || ''))) f = n;
+  if (!f) return r;
+  const o = Object.assign({}, r);
+  for (const k of ['type', 'sub', 'occasion', 'diet']) if (Array.isArray(f[k])) o[k] = f[k].slice();
+  for (const k of ['cuisine', 'main']) if (f[k]) o[k] = f[k];
+  if (!o.type.length) o.type = r.type;
+  return o;
+}
+
+const ingNames = r => (r.ingredients || []).filter(x => !isHead(x)).map(x => String(x.name));
+const GLUTEN = ['קמח', 'פסטה', 'ספגטי', 'לחם', 'פירורי לחם', 'בורגול', 'קוסקוס', 'סויה', 'אטריות', 'פתיתים', 'סולת', 'פיתה', 'חיטה', 'שעורה', 'כוסמין', 'לזניה', 'פנה', 'בצק עלים', 'בצק פילו', 'גריסים', 'נודלס', 'פריקה', 'שיפון', 'פנקו'];
+const GF_OK = /ללא גלוטן|בלי גלוטן|נטול גלוטן|קמח (?:תירס|אורז|שקדים|חומוס|כוסמת|טפיוקה|תפוחי אדמה|תפו|קוקוס|עדשים|קינואה)|(?:אטריות|נודלס) אורז|תמרי|(?:פולי|חלב|שמן|קרם) סויה|סויה (?:ללא|בלי)/;
+const VEGAN_NO = ['ביצה', 'ביצים', 'חלמון', 'חלבון ביצה', 'חלב', 'גבינה', 'גבינת', 'חמאה', 'שמנת', 'דבש', 'יוגורט', 'פרמזן', 'מוצרלה', 'פטה', 'ריקוטה', 'קוטג׳', 'מסקרפונה', 'לבנה'];
+const VEGAN_OK = /טבעוני|(?:חלב|קרם|שמנת) (?:קוקוס|שקדים|סויה|שיבולת|אורז|קשיו)|חמאת (?:בוטנים|שקדים|קשיו|קקאו|אגוזים)/;
+const MEATS = ['chicken', 'beef', 'fish'];
+/** סינון קשיח: false = המתכון לא מוצג בכלל. (מתכון בספר תמיד מוצג: הבדיקה הזו לא רצה עליו) */
+function hardFilter(r, profile) {
+  const p = profile || PROFILE_DEF, d = p.diet || [], names = ingNames(r);
+  if (r.paid) return false;
+  if ((p.never || []).some(x => names.some(n => ingMatch(x, n)))) return false;
+  if (p.kosher === 'no-mix' && r.kosher === 'mixed') return false;
+  if (p.kosher === 'strict' && (r.kosher === 'mixed' || r.kosher === 'treif')) return false;
+  if ((d.includes('veg') || d.includes('vegan')) && (r.kosher === 'meat' || r.kosher === 'treif' || MEATS.includes(r.main))) return false;
+  if (d.includes('vegan') && (r.kosher === 'dairy' || r.kosher === 'mixed' || ['egg', 'cheese'].includes(r.main) || names.some(n => !VEGAN_OK.test(n) && VEGAN_NO.some(x => ingMatch(x, n))))) return false;
+  if (d.includes('gf') && !(r.diet || []).includes('gf') && names.some(n => !GF_OK.test(n) && GLUTEN.some(x => ingMatch(x, n)))) return false;
+  return true;
+}
+
+const REASONS = [
+  {k: 'similar', ic: '📗', name: 'יש לי דומה'}, {k: 'ing', ic: '🥩', name: 'מצרך שלא אוהב'}, {k: 'long', ic: '⏳', name: 'ארוך מדי'}, {k: 'complex', ic: '🧪', name: 'מסובך'},
+  {k: 'equip', ic: '🍳', name: 'אין ציוד'}, {k: 'diet', ic: '🚫', name: 'לא כשר / לא בתזונה'}, {k: 'paid', ic: '💳', name: 'בתשלום'}, {k: 'meh', ic: '😐', name: 'סתם לא מושך'},
+];
+/** מה לומדים מהבחירות: לכל קטגוריה ולכל מקור, ‎−10 עד ‎+10. loved: קטגוריות שיש בהן ⭐ בספר */
+function learnFrom(decisions, book, recipes) {
+  const by = new Map((recipes || []).map(r => [r.id, r])), cat = {}, src = {}, loved = {};
+  const add = (r, n) => { if (!r) return; const c = (r.type || [])[0]; if (c) cat[c] = (cat[c] || 0) + n; if (r.source) src[r.source] = (src[r.source] || 0) + n; };
+  for (const d of live(decisions)) { if (d.act === 'try') add(by.get(d.id), 2); else if (d.act === 'no' && d.reason === 'סתם לא מושך') add(by.get(d.id), -1); }
+  for (const b of live(book)) { const r = bookRecipe(b, by); if (b.status === 'love') { add(r, 3); for (const t of r.type || []) loved[t] = true; } else if (b.status === 'fail') add(r, -3); }
+  for (const o of [cat, src]) for (const k in o) o[k] = clamp(o[k], -10, 10);
+  return {cat, src, loved};
+}
+const missingEquip = (r, p) => (p.equip || []).length ? (r.equip || []).filter(e => !p.equip.includes(e)) : [];
+/** אחוז התאמה: {score, why, missing}. מתחילים מ-60. הטבלה באפיון, סעיף 17.1 */
+function matchScore(r, profile, learn) {
+  const p = profile || PROFILE_DEF, L = learn || {cat: {}, src: {}, loved: {}}, why = [], miss = []; let s = 60, love = 0;
+  const yes = (n, t) => { s += n; why.push([Math.abs(n), t]); }, no = (n, t) => { s += n; miss.push([Math.abs(n), t]); };
+  const ings = (r.ingredients || []).filter(x => !isHead(x)), mains = ings.filter(x => x.main);
+  for (const x of mains) { const hit = (p.love || []).find(l => ingMatch(l, x.name)); if (!hit) continue; const n = Math.min(8, 24 - love); love += n; if (n) yes(n, `${ingName(x.name)}, אוהב`); }
+  if ((p.cuisines || []).includes(r.cuisine)) yes(6, `מטבח ${catName('cuisine', r.cuisine)}`);
+  for (const x of ings) if ((p.dislike || []).some(l => ingMatch(l, x.name))) no(x.main ? -25 : -15, `${ingName(x.name)}, פחות אוהב`);
+  if (r.total > 0) {
+    if (r.total <= p.maxWeek) yes(10, `${r.total} דק׳`);
+    else if (r.total <= p.maxWeekend) no(0, `${r.total} דק׳, לסופ״ש`);
+    else no(-15, `ארוך: ${r.total} דק׳`);
+  }
+  if (r.level > 0) { if (r.level > p.maxLevel) no(-10, 'מאתגר'); else if (r.level === 1) yes(5, 'קל'); else s += 5; }
+  const eq = missingEquip(r, p); if (eq.length) no(-20, `צריך ${eq.join(', ')}`);
+  if (p.spicy === 'no') { if (r.spicy === 2) no(-20, 'חריף'); else if (r.spicy === 1) s -= 8; }
+  if (mains.length) { const buy = mains.filter(x => !inPantry(p.pantry, x.name)).length; if (buy <= 2) yes(5, 'רוב המצרכים בבית'); else if (buy >= 5) no(-5, `${buy} מצרכים לקנות`); }
+  const c = L.cat[(r.type || [])[0]] || 0; if (c >= 5) yes(c, `אהבת ${catName('type', r.type[0])}`); else s += c;
+  s += L.src[r.source] || 0;
+  if ((r.type || []).some(t => (L.loved || {})[t])) s += 4;
+  const top = l => l.map((x, i) => [x[0], i, x[1]]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3).map(x => x[2]);
+  return {score: clamp(Math.round(s), 0, 100), why: top(why), missing: top(miss)};
+}
+const MATCH_BANDS = [{min: 85, k: 'm85', color: '#166534', name: '85 ומעלה'}, {min: 70, k: 'm70', color: '#0F766E', name: '70–84'}, {min: 55, k: 'm55', color: '#B45309', name: '55–69'}, {min: 0, k: 'm0', color: '#78716C', name: 'מתחת ל-55'}];
+const matchBand = s => MATCH_BANDS.find(b => (+s || 0) >= b.min) || MATCH_BANDS[3];
+const matchColor = s => matchBand(s).color;
+
+/* ---------- דומה ---------- */
+const TITLE_STOP = new Set(stems('של עם ב מתכון מתכונים ל את הכי טעים טעימה קל קלה מהיר מהירה פשוט פשוטה מושלם מושלמת ביתי ביתית הטוב הטובה ביותר מעולה'));
+const _nt = new Map();
+function normTitle(r) {
+  const t = typeof r === 'string' ? r : titleOf(r || {}); let v = _nt.get(t);
+  if (v == null) { v = words(t).map(w => stem(w.length > 3 && /^[הו]/.test(w) ? w.slice(1) : w)).filter(w => !TITLE_STOP.has(w)).sort().join(' '); if (_nt.size > 20000) _nt.clear(); _nt.set(t, v); }
+  return v;
+}
+const mainSet = r => new Set((r.ingredients || []).filter(x => x.main && !isHead(x)).map(x => normIng(x.name)).filter(Boolean));
+function isSimilar(a, b) {
+  const x = normTitle(a), y = normTitle(b); if (x && x === y) return true;
+  const A = mainSet(a), B = mainSet(b); if (!A.size || !B.size || !(a.type || [])[0] || a.type[0] !== (b.type || [])[0]) return false;
+  let n = 0; for (const k of A) if (B.has(k)) n++;
+  return n / (A.size + B.size - n) >= .7;
+}
+/** אזהרה בהקלדת שם: אותו שם, או שם שמכיל את השני (לפחות 2 מילים) */
+function similarTitle(a, b) {
+  const x = normTitle(a), y = normTitle(b); if (!x || !y) return false; if (x === y) return true;
+  const X = x.split(' '), Y = y.split(' '), [s, l] = X.length <= Y.length ? [X, Y] : [Y, X];
+  return s.length >= 2 && s.every(w => l.includes(w));
+}
+const findSimilar = (title, book, byId, skipId) => live(book).map(b => ({b, r: bookRecipe(b, byId)})).find(x => x.b.id !== skipId && similarTitle(title, x.r)) || null;
+
+const CLASSES = [
+  {k: 'similar', ic: '📗', name: 'דומה למשהו שכבר בספר', short: 'דומה'},
+  {k: 'equip', ic: '🍳', name: 'דורש ציוד שאין לי', short: 'ציוד'},
+  {k: 'long', ic: '⏳', name: 'ארוך מדי', short: 'ארוך'},
+];
+/** סיווג של מתכון שמחכה: הראשון שמתאים. ctx: {profile, bookList: [מתכונים מלאים מהספר]} */
+function recipeClass(r, ctx) {
+  const p = ctx.profile || PROFILE_DEF;
+  if ((ctx.bookList || []).some(b => isSimilar(r, b))) return 'similar';
+  if (missingEquip(r, p).length) return 'equip';
+  if (r.total > p.maxWeekend) return 'long';
+  return '';
+}
+
+/* =====================================================================
+   החלטות והחפיסה
+   ===================================================================== */
+const ACTS = {try: {ic: '✓', name: 'לנסות'}, no: {ic: '✕', name: 'לא בשבילי'}, skip: {ic: '⏭', name: 'דילוג'}, save: {ic: '🔖', name: 'שמור'}, open: {ic: '🔗', name: 'נפתח'}};
+const decisionOf = (decisions, id) => live(decisions).find(d => d.id === id) || null;
+const decMap = decisions => new Map(live(decisions).map(d => [d.id, d]));
+/** החלטה חדשה + רשומת ביטול (לערימה) */
+function decide(decisions, id, act, extra, at) {
+  const prev = decisionOf(decisions, id);
+  return {rec: stamp(Object.assign({id, act, at: nowIso(at), deleted: false}, extra || {}), at), undo: {id, prev: prev ? Object.assign({}, prev) : null, act, at: nowIso(at)}};
+}
+function undoRec(u, at) { return !u ? null : u.prev ? stamp(Object.assign({}, u.prev, {deleted: false}), at) : stamp({id: u.id, act: u.act, deleted: true}, at); }
+const WHENS = [{k: 'now', name: '⚡ הערב'}, {k: 'weekend', name: 'סופ״ש'}, {k: 'guests', name: 'אירוח'}, {k: 'all', name: 'הכול'}];
+function whenOk(r, when, p) {
+  if (when === 'now') return r.total > 0 && r.total <= p.maxWeek;
+  if (when === 'weekend') return r.total > 0 && r.total <= p.maxWeekend;
+  if (when === 'guests') return (r.occasion || []).some(o => o === 'guests' || o === 'friday');
+  return true;
+}
+/** כל מה שלא הוחלט עליו (וגם השמורים), עם אחוז וסיווג. זה הבסיס לבית, לטינדר, לשבבים ולקטגוריות. o: {profile, book, learn} */
+function candidates(recipes, decisions, o) {
+  const p = o.profile || PROFILE_DEF, dm = decMap(decisions), byId = new Map((recipes || []).map(r => [r.id, r]));
+  const book = live(o.book), inBook = new Set(book.map(b => b.recipeId).filter(Boolean)), bookList = book.map(b => bookRecipe(b, byId));
+  const learn = o.learn || learnFrom(decisions, o.book, recipes), out = [];
+  for (const r of recipes || []) {
+    const d = dm.get(r.id), act = d && d.act !== 'open' ? d.act : '';
+    if (act === 'no' || act === 'try' || inBook.has(r.id) || !hardFilter(r, p)) continue;
+    out.push(Object.assign({r, act, cls: act === 'save' ? '' : recipeClass(r, {profile: p, bookList})}, matchScore(r, p, learn)));
+  }
+  return out;
+}
+const byScore = (a, b) => (a.act === 'skip') - (b.act === 'skip') || b.score - a.score || (a.r.foundAt < b.r.foundAt ? 1 : a.r.foundAt > b.r.foundAt ? -1 : 0) || (a.r.id < b.r.id ? -1 : 1);
+const passes = (x, o) => (!o.source || x.r.source === o.source) && whenOk(x.r, o.when, o.profile || PROFILE_DEF) && recipeSearch(x.r, o.q);
+/** החפיסה: ממוינת, לפי o: {cat: 'all' | סוג מנה | סיווג | 'saved', source, when, q, profile, book, learn, cands} */
+function deckView(recipes, decisions, o) {
+  o = o || {}; const cat = o.cat || 'all', list = (o.cands || candidates(recipes, decisions, o)).filter(x => passes(x, o));
+  const cls = CLASSES.some(c => c.k === cat);
+  return list.filter(x => cat === 'saved' ? x.act === 'save' : x.act !== 'save' && (cls ? x.cls === cat : !x.cls && (cat === 'all' || (x.r.type || [])[0] === cat))).sort(byScore);
+}
+/** השורות בבית: קטגוריות, הכול, שמורים, סיווגים. רק שורות שיש בהן משהו */
+function homeRows(recipes, decisions, o) {
+  o = Object.assign({}, o); o.cands = o.cands || candidates(recipes, decisions, o);
+  const row = (key, name, ic, cls) => Object.assign({key, name, ic, list: deckView(recipes, decisions, Object.assign({}, o, {cat: key}))}, cls ? {cls: true} : {});
+  return [...axisOf('type').cats.map(c => row(c.key, c.name, c.ic)), row('all', 'הכול', '🍽️'), row('saved', 'שמורים להמשך', '🔖'), ...CLASSES.map(c => row(c.k, c.name, c.ic, true))].filter(x => x.list.length);
+}
+/** כמה מחכים בכל אתר (בלי סיווגים), מהגדול לקטן */
+function sourceCounts(recipes, decisions, o) {
+  const m = new Map();
+  for (const x of deckView(recipes, decisions, Object.assign({}, o, {cat: 'all', source: '', q: ''}))) if (x.r.source) m.set(x.r.source, (m.get(x.r.source) || 0) + 1);
+  return [...m].map(([name, n]) => ({name, n})).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+}
+const greeting = h => h >= 5 && h < 12 ? 'בוקר טוב' : h >= 12 && h < 17 ? 'צהריים טובים' : h >= 17 && h < 22 ? 'ערב טוב' : 'לילה טוב';
+
+/** חיפוש סלחני: כל מילה צריכה להימצא בשם, במצרכים או בקטגוריות (גם יחיד/רבים, ה' הידיעה, ותחילת מילה) */
+const _hay = new WeakMap();
+function hayOf(r) {
+  let h = _hay.get(r); if (h) return h;
+  const cats = [...(r.type || []).flatMap(t => [catName('type', t), ...(((catInfo('type', t) || {}).subs) || []).filter(s => (r.sub || []).includes(s.key)).map(s => s.name)]),
+    catName('cuisine', r.cuisine), catName('main', r.main), ...(r.occasion || []).map(x => catName('occasion', x)), ...(r.diet || []).map(x => catName('diet', x))].filter(x => x && x !== 'אחר');
+  h = new Set([...words(r.title), ...words(r.titleHe), ...ingNames(r).flatMap(words), ...cats.flatMap(words), ...words(r.notes || ''), ...words(r.source || '')].flatMap(w => [w, stem(w)]));
+  h = [...h]; _hay.set(r, h); return h;
+}
+function recipeSearch(r, q) {
+  const Q = words(q); if (!Q.length) return true;
+  const hay = hayOf(r);
+  return Q.every(w => { const s = stem(w), v = [w, s]; if (w.length > 3 && PREFIX.test(w)) v.push(stem(w.slice(1))); return hay.some(h => v.some(x => h === x || (x.length > 1 && h.startsWith(x)) || (PREFIX.test(h) && h.length > 3 && h.slice(1) === x))); });
+}
+
+/* =====================================================================
+   מסך קטגוריות: כל המתכונים (מחכים, שמורים, ספר). בלי דחויים
+   ===================================================================== */
+/** רשימה אחת: {r, b (רשומה בספר), score, cls, act, waiting} */
+function catItems(recipes, decisions, o) {
+  const p = o.profile || PROFILE_DEF, byId = new Map((recipes || []).map(r => [r.id, r])), learn = o.learn || learnFrom(decisions, o.book, recipes);
+  const c = (o.cands || candidates(recipes, decisions, Object.assign({}, o, {learn}))).map(x => Object.assign({b: null, waiting: x.act !== 'save' && !x.cls}, x));
+  return c.concat(live(o.book).map(b => { const r = bookRecipe(b, byId); return Object.assign({r, b, act: '', cls: '', waiting: false}, matchScore(r, p, learn)); }));
+}
+function inCat(r, axis, key, p) {
+  if (axis === 'occasion' && key === 'quick') return r.total > 0 && r.total <= (p || PROFILE_DEF).maxWeek;
+  const v = r[axis]; return Array.isArray(v) ? v.includes(key) : (v || 'other') === key;
+}
+/** האריחים בציר. ctx: {profile, pin: [], hide: [], showEmpty, showHidden, now} */
+function catGrid(items, axis, ctx) {
+  ctx = ctx || {}; const now = ctx.now || Date.now(), pin = ctx.pin || [], hide = ctx.hide || [];
+  const out = axisOf(axis).cats.map((c, i) => {
+    const l = (items || []).filter(x => inCat(x.r, axis, c.key, ctx.profile)), top = l.filter(x => x.r.img).sort((a, b) => b.score - a.score)[0];
+    return {key: c.key, name: c.name, ic: c.ic, total: l.length, inBook: l.filter(x => x.b).length, fresh: l.filter(x => x.waiting && now - Date.parse(x.r.foundAt || 0) < 3 * DAY).length,
+      cover: top ? top.r.img : '', i, extra: !!c.hidden, hidden: hide.includes(c.key)};
+  }).filter(x => (x.total || (ctx.showEmpty !== false && !x.extra)) && (ctx.showHidden || !x.hidden));
+  const rank = x => { const k = pin.indexOf(x.key); return !x.total ? 2000 + x.i : k >= 0 ? k : 100 + x.i; };
+  return out.sort((a, b) => rank(a) - rank(b));
+}
+const CAT_SORTS = [['match', 'התאמה'], ['new', 'חדש'], ['fast', 'מהיר'], ['stars', 'הדירוג שלי'], ['made', 'הוכן הכי הרבה']];
+const lastMade = b => (b && b.made || []).reduce((m, x) => !m || x.at > m.at ? x : m, null);
+/** מסך קטגוריה. o: {axis, cat, sub, time, level, kosher, onlyBook, sort, q}. תתים ומספרים לפני הסינונים האחרים */
+function catView(items, o, ctx) {
+  o = o || {}; const base = (items || []).filter(x => (!o.cat || inCat(x.r, o.axis, o.cat, (ctx || {}).profile)) && recipeSearch(x.r, o.q));
+  const c = o.cat && catInfo(o.axis, o.cat), subs = (c && c.subs || []).map(s => ({key: s.key, name: s.name, n: base.filter(x => (x.r.sub || []).includes(s.key)).length})).filter(s => s.n);
+  const list = base.filter(x => (!o.sub || (x.r.sub || []).includes(o.sub)) && (!o.time || (x.r.total > 0 && x.r.total <= o.time)) && (!o.level || (x.r.level > 0 && x.r.level <= o.level)) && (!o.kosher || x.r.kosher === o.kosher) && (!o.onlyBook || x.b));
+  const stars = x => (lastMade(x.b) || {}).stars || 0, n = x => x.b ? (x.b.made || []).length : 0, found = x => x.b ? x.b.at || '' : x.r.foundAt || '';
+  const cmp = {match: (a, b) => b.score - a.score, new: (a, b) => found(a) < found(b) ? 1 : found(a) > found(b) ? -1 : 0, fast: (a, b) => (a.r.total || 1e6) - (b.r.total || 1e6), stars: (a, b) => stars(b) - stars(a), made: (a, b) => n(b) - n(a)};
+  return {list: list.sort((a, b) => (cmp[o.sort] || cmp.match)(a, b) || b.score - a.score || titleOf(a.r).localeCompare(titleOf(b.r))), subs, total: base.length};
+}
+
+/* =====================================================================
+   הספר שלי
+   ===================================================================== */
+const STATUSES = [{k: 'try', ic: '🕐', name: 'לנסות'}, {k: 'week', ic: '📅', name: 'השבוע'}, {k: 'made', ic: '✓', name: 'הכנתי'}, {k: 'love', ic: '⭐', name: 'אהבתי'}, {k: 'fail', ic: '👎', name: 'לא הצליח'}];
+const statusOf = k => STATUSES.find(s => s.k === k) || STATUSES[0];
+/** מתכון מלא לרשומה בספר: שדה של הספר שאינו ריק גובר על המתכון של הסוכן */
+function bookRecipe(b, byId) {
+  const get = id => byId instanceof Map ? byId.get(id) : (byId || {})[id];
+  const src = b.recipeId && get(b.recipeId) || {}, base = src, o = Object.assign({title: '', titleHe: '', img: '', type: [], sub: [], cuisine: '', main: '', occasion: [], diet: [], kosher: '', prep: 0, total: 0, serves: 0, level: 0, equip: [], spicy: 0,
+    ingredients: [], steps: [], source: '', url: '', lang: '', foundAt: ''}, base);
+  for (const k of ['img', 'cuisine', 'main', 'kosher', 'prep', 'total', 'serves', 'level', 'source', 'url']) if (b[k]) o[k] = b[k];
+  for (const k of ['type', 'sub', 'occasion', 'diet', 'ingredients', 'steps', 'equip']) if (Array.isArray(b[k]) && b[k].length) o[k] = b[k];
+  if (b.title) { o.titleHe = b.title; if (!o.title) o.title = b.title; }
+  o.id = b.recipeId || b.id; o.notes = b.notes || ''; o.ingredients = (o.ingredients || []).map(parseIng);
+  return o;
+}
+const bookStatusAfterMade = (stars, again) => stars === 5 || (again === true && stars >= 4) ? 'love' : again === false || stars <= 2 ? 'fail' : 'made';
+/** רשומה חדשה בספר ממתכון של הסוכן: שומרת עותק של השם והתמונה, כדי שיישאר גם אם המתכון יימחק מהמאגר */
+function newBook(o, at) {
+  return stamp(Object.assign({id: uid('b-'), recipeId: null, title: '', img: '', type: [], sub: [], cuisine: '', main: '', occasion: [], diet: [], kosher: '', prep: 0, total: 0, serves: 0, level: 0,
+    ingredients: [], steps: [], status: 'try', at: nowIso(at), made: [], notes: '', source: '', url: '', deleted: false}, o || {}), at);
+}
+const STATUS_ORDER = {week: 0, try: 1, made: 2, love: 2, fail: 3};
+/** [{b, r}] לפי סטטוס וחיפוש: השבוע, לנסות (לפי בחירה), הכנתי (לפי ההכנה האחרונה), לא הצליח */
+function bookList(book, byId, o) {
+  o = o || {}; const when = b => (lastMade(b) || {}).at || b.at || '';
+  return live(book).map(b => ({b, r: bookRecipe(b, byId)})).filter(x => (!o.status || o.status === 'all' || x.b.status === o.status) && recipeSearch(Object.assign({}, x.r, {notes: [x.b.notes, ...(x.b.made || []).map(m => m.note)].join(' ')}), o.q))
+    .sort((a, b) => (STATUS_ORDER[a.b.status] ?? 1) - (STATUS_ORDER[b.b.status] ?? 1) || (when(a.b) < when(b.b) ? 1 : when(a.b) > when(b.b) ? -1 : 0));
+}
+const bookCounts = book => { const l = live(book), o = {all: l.length}; for (const s of STATUSES) o[s.k] = l.filter(b => b.status === s.k).length; return o; };
+/** "השבוע" שעוד לא הוכנו: המספר האדום על הספר */
+const weekLeft = book => live(book).filter(b => b.status === 'week').length;
+
+/** אמוג'י למנה (לפי סוג, ובשם) ולמצרך (לפי מילון) */
+const DISH_EMOJI = [['שקשוקה|חביתה|ביצ', '🍳'], ['פיצה', '🍕'], ['המבורגר', '🍔'], ['פסטה|ספגטי|לזניה|רביולי|ניוקי', '🍝'], ['מרק', '🍲'], ['סושי', '🍣'], ['טאקו|בוריטו|טורטי', '🌮'], ['עוגיות|עוגיית', '🍪'], ['עוגה|עוגת', '🍰'], ['פנקייק|וופל', '🥞'], ['לחם|חלה|לחמני', '🍞'], ['כריך|טוסט', '🥪'], ['סלט', '🥗'], ['אורז|ריזוטו', '🍚'], ['דג|סלמון|טונה', '🐟'], ['עוף|שניצל|פרגי', '🍗'], ['סטייק|בקר|קציצ|קבב', '🥩'], ['חומוס|טחינה', '🧆'], ['גלידה', '🍨']].map(([a, e]) => [new RegExp('(?:^|\\s)[הו]?(?:' + a + ')'), e]);
+function dishEmoji(r) { const t = titleOf(r), h = DISH_EMOJI.map(([x, e]) => [t.search(x), e]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0])[0]; return h ? h[1] : (catInfo('type', (r.type || [])[0]) || {}).ic || '🍽️'; }
+const ING_EMOJI = Object.entries({'🥚': 'ביצים', '🍅': 'עגבניות,רסק עגבניות', '🧅': 'בצל', '🧄': 'שום', '🌶️': 'צ׳ילי,פלפל חריף,חריסה', '🫑': 'פלפל', '🥕': 'גזר', '🥒': 'מלפפון,קישוא', '🍆': 'חציל', '🥔': 'תפוחי אדמה', '🍠': 'בטטה', '🥬': 'חסה,תרד,כרוב,מנגולד', '🥦': 'ברוקולי,כרובית', '🍄': 'פטריות', '🌽': 'תירס', '🥑': 'אבוקדו', '🍋': 'לימון', '🌿': 'פטרוזיליה,כוסברה,בזיליקום,נענע,שמיר,תימין,רוזמרין,אורגנו', '🍗': 'עוף,כרעיים,פרגיות,שוקיים,כנפיים', '🥩': 'בקר,בשר,סטייק,כבש', '🐟': 'דג,סלמון,טונה,אמנון,דניס', '🧀': 'גבינה,גבינת,פרמזן,מוצרלה,פטה', '🥛': 'חלב,שמנת,יוגורט', '🧈': 'חמאה', '🫒': 'שמן זית,זיתים', '🍚': 'אורז', '🍝': 'פסטה,ספגטי,פנה', '🌾': 'קמח,סולת,בורגול', '🍞': 'לחם,פירורי לחם,פיתה', '🍫': 'שוקולד,קקאו', '🍯': 'דבש,סילאן', '🧂': 'מלח', '🥜': 'בוטנים,אגוזים,שקדים,קשיו', '🫘': 'עדשים,שעועית,חומוס', '🍎': 'תפוח', '🍌': 'בננה', '💧': 'מים', '🍬': 'סוכר'}).flatMap(([e, l]) => l.split(',').map(w => [stems(w), e]));
+function ingEmoji(name) { const b = stems(ingName(name)); let best = null; for (const [w, e] of ING_EMOJI) for (let i = 0; i + w.length <= b.length; i++) if (w.every((x, j) => b[i + j] === x)) { if (!best || i < best.i || (i === best.i && w.length > best.n)) best = {i, n: w.length, e}; break; } return best ? best.e : '▫️'; }
+/** טקסט לוואטסאפ והעתקה (המבנה מאפיון התצוגה, סעיף 11). serves: המנות שנבחרו בדף. חלק ריק לא מופיע */
+function recipeText(r, serves) {
+  const e = dishEmoji(r), sv = serves || r.serves, L = [`${e} *${titleOf(r)}* ${e}`], ings = dropEmptySubs(scaleQty(r.ingredients, r.serves || sv, sv || r.serves)), steps = dropEmptySubs(r.steps);
+  const meta = [r.prep && `⏱ הכנה: ${durText(r.prep)}`, r.total && `⌛ כולל: ${durText(r.total)}`, sv && `👥 מנות: ${qtyText(sv)}`, r.level && `📊 ${levelName(r.level)}`].filter(Boolean);
+  if (meta.length) L.push(meta.join(' · '));
+  if (ings.length) L.push('', '🛒 *מצרכים:*', ...ings.map(x => x.head ? `*${x.name}*` : `${ingEmoji(x.name)} ${ingText(x)}`));
+  if (steps.length) { let n = 0; L.push('', '👩‍🍳 *אופן ההכנה:*', ...steps.map(s => isSub(s) ? `*${s}*` : `${++n}. ${s}`)); }
+  if (!blank(r.notes)) L.push('', '💡 *הערות:*', r.notes);
+  if (r.url) L.push('', '🔗 ' + r.url);
+  return L.join('\n');
+}
+
+/* ---------- תכנון שבוע וקניות ---------- */
+const planOf = (plan, date) => live(plan).find(x => x.id === date) || null;
+const weekDays = start => Array.from({length: 7}, (_, i) => addDays(start, i));
+/** מה להציע ב"+ בחירה": השבוע, לנסות, אהבתי, ואחריהם הכנתי */
+const planPicks = (book, byId, q) => bookList(book, byId, {q}).filter(x => x.b.status !== 'fail').sort((a, b) => ['week', 'try', 'love', 'made'].indexOf(a.b.status) - ['week', 'try', 'love', 'made'].indexOf(b.b.status));
+/** הוספה לקניות. items: הרשימה הקיימת. add: מתכונים [{id, ingredients}]. מחזיר {recs (חדשים ומעודכנים), prev (לביטול), added, skipped} */
+function shopAdd(items, add, pantry, at) {
+  const lists = (add || []).map(r => (r.ingredients || []).map(x => Object.assign(parseIng(x), {from: r.id})));
+  const recs = [], prev = [], skipped = []; let added = 0;
+  for (const x of mergeIngredients(lists)) {
+    if (inPantry(pantry, x.name)) { skipped.push(x.name); continue; }
+    const c = live(items).find(i => !i.done && normIng(i.name) === x.key && (i.unit || '') === x.unit);
+    if (c && x.from.every(f => (c.from || []).includes(f))) continue;   // כבר ברשימה מאותו מתכון
+    added++;
+    if (c) { prev.push(c); recs.push(stamp(Object.assign({}, c, {qty: x.qty == null ? c.qty : (c.qty || 0) + x.qty, from: [...new Set([...(c.from || []), ...x.from])]}), at)); }
+    else { const n = stamp({id: uid('s-'), name: x.name, qty: x.qty, unit: x.unit, aisle: aisleOf(x.name), from: x.from, done: false, deleted: false}, at); recs.push(n); prev.push(Object.assign({}, n, {deleted: true})); }
+  }
+  return {recs, prev, added, skipped};
+}
+/** פריט חופשי: "2 חלב", "קילו עגבניות" */
+function shopItem(text, at) { const x = parseIng(text); return stamp({id: uid('s-'), name: x.name, qty: x.q, unit: x.unit, aisle: aisleOf(x.name), from: [], done: false, deleted: false}, at); }
+const shopLine = x => fmtQty(x.qty, x.unit, x.name);
+/** קיבוץ לפי מחלקה, מסומנים בסוף: [{name, items}] */
+function shopGroups(items) {
+  const l = live(items), g = AISLES.map(a => ({name: a, items: l.filter(x => !x.done && (AISLES.includes(x.aisle) ? x.aisle : 'אחר') === a).sort((a, b) => a.name.localeCompare(b.name))})).filter(x => x.items.length);
+  const done = l.filter(x => x.done).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  return done.length ? g.concat({name: 'סומנו', items: done, done: true}) : g;
+}
+function shopText(items) { const g = shopGroups(items).filter(x => !x.done); return g.length ? '🛒 *רשימת קניות*\n\n' + g.map(x => `*${x.name}*\n` + x.items.map(i => '▫️ ' + shopLine(i)).join('\n')).join('\n\n') : ''; }
+
+/** גוף תזכורת הערב: עד 3 מ"השבוע". מה שמתוכנן להיום ראשון. אין: כמה חדשים מחכים */
+function eveningNote(book, byId, plan, waiting, date) {
+  const today = planOf(plan, date), l = bookList(book, byId, {status: 'week'}).sort((a, b) => (today && b.b.id === today.recipeId) - (today && a.b.id === today.recipeId)).slice(0, 3).map(x => titleOf(x.r));
+  return l.length ? {body: l.join(' · '), go: 'book'} : {body: waiting ? `יש ${waiting} מתכונים חדשים לעבור עליהם` : 'אפשר לבחור מהספר, או לחכות לסוכן הלילה', go: waiting ? 'rec' : 'book'};
+}
+
+/* =====================================================================
+   סטטיסטיקה
+   ===================================================================== */
+const STAT_KEYS = [{k: 'try', name: 'נבחר', color: '#166534'}, {k: 'save', name: 'שמור', color: '#0F766E'}, {k: 'skip', name: 'דולג', color: '#B45309'}, {k: 'no', name: 'נדחה', color: '#B91C1C'}, {k: 'ignored', name: 'התעלמות', color: '#A8A29E'}];
+const timeBand = t => !(t > 0) ? 'לא ידוע' : t <= 30 ? 'עד 30 דק׳' : t <= 60 ? '31–60 דק׳' : t <= 120 ? '61–120 דק׳' : 'יותר משעתיים';
+const STAT_BY = [
+  {k: 'cat', name: 'לפי קטגוריה', f: r => catName('type', (r.type || [])[0])}, {k: 'cuisine', name: 'לפי מטבח', f: r => catName('cuisine', r.cuisine || 'other')},
+  {k: 'source', name: 'לפי מקור', f: r => r.source || 'לא ידוע'}, {k: 'time', name: 'לפי זמן', f: r => timeBand(r.total), order: ['עד 30 דק׳', '31–60 דק׳', '61–120 דק׳', 'יותר משעתיים', 'לא ידוע']},
+  {k: 'match', name: 'לפי התאמה', f: (r, s) => matchBand(s).name, order: MATCH_BANDS.map(b => b.name)}, {k: 'lang', name: 'לפי שפה', f: r => r.lang === 'en' ? 'תורגם' : r.lang === 'he' ? 'עברית' : 'לא ידוע'},
+];
+const since = (days, now) => days ? nowIso(now - days * DAY) : '';
+/** o: {days: 0 = הכול, now, ignoreDays, profile, learn} */
+function statsPick(recipes, decisions, o) {
+  o = o || {}; const now = o.now || Date.now(), from = since(o.days, now), dm = decMap(decisions), ign = nowIso(now - (o.ignoreDays || 14) * DAY), learn = o.learn || {cat: {}, src: {}, loved: {}};
+  const found = (recipes || []).filter(r => !from || r.foundAt >= from), dec = live(decisions).filter(d => !from || d.at >= from), by = {};
+  for (const s of STAT_BY) by[s.k] = new Map();
+  for (const r of recipes || []) {
+    const d = dm.get(r.id), act = d && d.act !== 'open' ? d.act : r.foundAt < ign ? 'ignored' : '';
+    const at = d && d.act !== 'open' ? d.at : r.foundAt; if (!act || (from && at < from)) continue;
+    const score = matchScore(r, o.profile, learn).score;
+    for (const s of STAT_BY) { const n = s.f(r, score) || 'אחר', m = by[s.k]; if (!m.has(n)) m.set(n, {name: n, n: 0, try: 0, save: 0, skip: 0, no: 0, ignored: 0}); m.get(n)[act]++; m.get(n).n++; }
+  }
+  const out = {}; for (const s of STAT_BY) out[s.k] = [...by[s.k].values()].sort((a, b) => s.order ? s.order.indexOf(a.name) - s.order.indexOf(b.name) : b.n - a.n);
+  const rs = new Map(); for (const d of dec) if (d.act === 'no') { const k = d.reason || 'בלי סיבה'; rs.set(k, (rs.get(k) || 0) + 1); }
+  return {found: found.length, picked: dec.filter(d => d.act === 'try').length, rejected: dec.filter(d => d.act === 'no').length, by: out, reasons: [...rs].map(([name, n]) => ({name, n})).sort((a, b) => b.n - a.n)};
+}
+function statsCook(book, byId, o) {
+  o = o || {}; const now = o.now || Date.now(), from = since(o.days, now), l = live(book).map(b => ({b, r: bookRecipe(b, byId), made: (b.made || []).filter(m => !from || m.at >= from)}));
+  const cooked = l.filter(x => x.made.length), all = cooked.flatMap(x => x.made.map(m => ({m, r: x.r}))), avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : 0;
+  const picked = l.filter(x => !from || x.b.at >= from), first = cooked.map(x => { const f = x.b.made.reduce((m, y) => y.at < m ? y.at : m, x.b.made[0].at); return Math.max(0, (Date.parse(f) - Date.parse(x.b.at)) / DAY); }).filter(isFinite);
+  const group = f => { const m = new Map(); for (const x of all) { const k = f(x.r) || 'לא ידוע'; if (!m.has(k)) m.set(k, []); m.get(k).push(x.m.stars); } return [...m].map(([name, a]) => ({name, n: a.length, avg: avg(a)})).sort((a, b) => b.avg - a.avg || b.n - a.n); };
+  return {made: all.length, distinct: cooked.length, avg: avg(all.map(x => x.m.stars)), tryToMade: picked.length ? Math.round(picked.filter(x => (x.b.made || []).length).length / picked.length * 100) : 0, avgDays: avg(first),
+    by: {cat: group(r => catName('type', (r.type || [])[0])), source: group(r => r.source), cuisine: group(r => catName('cuisine', r.cuisine || 'other'))},
+    top: cooked.map(x => ({id: x.b.id, title: titleOf(x.r), n: x.made.length})).sort((a, b) => b.n - a.n).slice(0, 10), failed: l.filter(x => x.b.status === 'fail').map(x => ({id: x.b.id, title: titleOf(x.r)}))};
+}
+
+/* ---------- ייצוא לאקסל ---------- */
+const catList = r => [...(r.type || []).map(t => catName('type', t)), catName('cuisine', r.cuisine), catName('main', r.main), ...(r.occasion || []).map(x => catName('occasion', x)), ...(r.diet || []).map(x => catName('diet', x))].filter(x => x && x !== 'אחר');
+function bookRows(book, byId) {
+  return [['שם', 'סטטוס', 'קטגוריות', 'הכנה (דק׳)', 'כולל (דק׳)', 'מנות', 'קושי', 'כשרות', 'נבחר', 'הוכן', 'הכנות ודירוג', 'הערות', 'מצרכים', 'שלבים', 'מקור', 'קישור'],
+    ...bookList(book, byId).map(({b, r}) => [titleOf(r), statusOf(b.status).name, catList(r).join(', '), r.prep || '', r.total || '', r.serves || '', levelName(r.level), kosherName(r.kosher), String(b.at || '').slice(0, 10), (b.made || []).length,
+      (b.made || []).map(m => `${String(m.at).slice(0, 10)}: ${m.stars}/5${m.note ? ' ' + m.note : ''}`).join('\n'), b.notes || '', r.ingredients.map(ingText).join('\n'), (r.steps || []).join('\n'), r.source || '', r.url || ''])];
+}
+function recipeRows(recipes, decisions, o) {
+  const dm = decMap(decisions), learn = o && o.learn;
+  return [['שם', 'התאמה', 'קטגוריות', 'כולל (דק׳)', 'קושי', 'כשרות', 'מקור', 'נמצא', 'מה עשיתי', 'סיבה', 'קישור'],
+    ...(recipes || []).map(r => { const d = dm.get(r.id); return [titleOf(r), matchScore(r, o && o.profile, learn).score, catList(r).join(', '), r.total || '', levelName(r.level), kosherName(r.kosher), r.source, String(r.foundAt).slice(0, 10), d ? (ACTS[d.act] || {}).name || '' : 'מחכה', d && d.reason || '', r.url]; })];
+}
+
+/* =====================================================================
+   מקורות והסוכן
+   ===================================================================== */
+const SOURCE_KINDS = {site: '🌐 אתרים', instagram: '📸 אינסטגרם', youtube: '▶️ יוטיוב', facebook: '👥 פייסבוק', tiktok: '🎵 טיקטוק', other: '📌 אחר'};
+function kindOfUrl(u) { const h = domainOf(u); return /instagram/.test(h) ? 'instagram' : /youtu/.test(h) ? 'youtube' : /facebook|fb\./.test(h) ? 'facebook' : /tiktok/.test(h) ? 'tiktok' : 'site'; }
+const domainOf = u => { const m = /^https?:\/\/(?:www\.)?([^/?#:]+)/i.exec(String(u || '')); return m ? m[1].toLowerCase() : ''; };
+function sourcesClean(raw) {
+  return {v: 1, items: (raw && Array.isArray(raw.items) ? raw.items : []).filter(s => s && s.id && s.name).map(s => ({id: String(s.id), name: String(s.name), kind: SOURCE_KINDS[s.kind] ? s.kind : 'other', url: httpUrl(s.url),
+    lang: s.lang === 'en' ? 'en' : 'he', access: s.access === 'agent' ? 'agent' : 'me', last: s.last && typeof s.last === 'object' ? {at: String(s.last.at || ''), ok: !!s.last.ok, n: +s.last.n || 0, note: String(s.last.note || '')} : null}))};
+}
+/** "הסוכן קורא" = רק מקור שהסוכן באמת משך ממנו מתכונים בריצה האחרונה */
+const srcAccess = s => s.access === 'agent' && s.last && s.last.ok && s.last.n > 0 ? 'agent' : 'me';
+/** קבוצות לפי סוג, עם "עברתי היום", בלי מקורות שמחקתי ועם מה שהוספתי וטרם נקרא */
+function sourcesView(src, notes, access, date) {
+  const rm = new Set(notesOf(notes, 'srcdel').map(n => n.sid)), vis = {}, g = new Map();
+  for (const n of notesOf(notes, 'visited')) if (!vis[n.sid] || n.date > vis[n.sid]) vis[n.sid] = n.date;
+  const mine = notesOf(notes, 'srcadd').filter(n => !(src || []).some(s => s.url && s.url === n.url)).map(n => ({id: n.id, name: n.name, url: n.url, kind: kindOfUrl(n.url), access: 'me', last: null, pending: true}));
+  for (const s of (src || []).concat(mine).filter(x => srcAccess(x) === access && !rm.has(x.id))) { if (!g.has(s.kind)) g.set(s.kind, []); g.get(s.kind).push(Object.assign({}, s, {visited: vis[s.id] || '', today: vis[s.id] === date})); }
+  return Object.keys(SOURCE_KINDS).filter(k => g.has(k)).map(k => ({kind: k, name: SOURCE_KINDS[k], list: g.get(k).sort((a, b) => a.today - b.today || (a.visited < b.visited ? -1 : a.visited > b.visited ? 1 : 0) || a.name.localeCompare(b.name))}));
+}
+const notesOf = (notes, kind) => live(notes).filter(n => n.kind === kind);
+function agentClean(raw) {
+  const arr = k => (raw && Array.isArray(raw[k]) ? raw[k] : []).filter(x => x && x.id), run = raw && raw.run && typeof raw.run === 'object' ? raw.run : null, R = x => ({at: String(x.at || ''), sites: Array.isArray(x.sites) ? x.sites.length : +x.sites || 0, n: +x.n || 0, failed: Array.isArray(x.failed) ? x.failed.length : +x.failed || 0, mins: +x.mins || 0, err: String(x.err || ''), text: String(x.text || ''), muse: +x.muse || 0, museOut: +x.museOut || 0});
+  return {v: 1, run: run ? R(run) : null, runs: (raw && Array.isArray(raw.runs) ? raw.runs : []).filter(x => x && x.at).map(R).sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 30),
+    questions: arr('questions').map(q => ({id: String(q.id), q: String(q.q || ''), options: strList(q.options || q.opts), profile: q.profile && typeof q.profile === 'object' ? q.profile : null})),
+    learned: arr('learned').map(x => ({id: String(x.id), text: String(x.text || ''), at: String(x.at || '')})),
+    replies: arr('replies').map(x => ({id: String(x.id), fid: String(x.fid || ''), text: String(x.text || ''), done: x.done !== false})),
+    imgDone: arr('imgDone').map(x => ({id: String(x.id), text: String(x.text || ''), at: String(x.at || '')})).slice(-10),
+    inboxDone: arr('inboxDone').map(x => ({id: String(x.id), text: String(x.text || ''), added: +x.added || 0, dropped: +x.dropped || 0, at: String(x.at || '')})).slice(-200), app: appCfgClean(raw && raw.app)};
+}
+const openQuestions = (agent, notes) => (agent && agent.questions || []).filter(q => !notesOf(notes, 'answer').some(n => n.qid === q.id));
+const learnedView = (agent, notes) => (agent && agent.learned || []).filter(x => !notesOf(notes, 'forget').some(n => n.lid === x.id));
+/** הודעה ממיוז (או מכל עוזר אחר): כמה קישורים יש בה, מאיזו רשת, וכמה מתכונים נראים בה */
+function inboxInfo(text) {
+  const links = [...new Set((String(text || '').match(/https?:\/\/[^\s<>"')\]]+/g) || []).map(u => u.replace(/[.,;:!?]+$/, '')))];
+  let js = 0; try { const j = JSON.parse(text); js = Array.isArray(j) ? j.length : Array.isArray(j && j.recipes) ? j.recipes.length : 0; } catch (e) { }
+  const blocks = (String(text || '').match(/^[^\S\n]*[*_#]*\s*(?:ה?מצרכים|ה?מרכיבים|ingredients)/gim) || []).length;
+  return {links, n: js || Math.max(links.length, blocks)};
+}
+/** "לפני 6 שעות" / "אתמול" / "לפני 3 ימים" (לריצות) */
+function ago(iso, now) {
+  const t = Date.parse(iso || ''); if (!t) return '';
+  const h = Math.floor(((now ?? Date.now()) - t) / HOUR);
+  if (h < 1) return 'עכשיו'; if (h < 24) return h === 1 ? 'לפני שעה' : h === 2 ? 'לפני שעתיים' : `לפני ${h} שעות`;
+  return timeAgo(iso, now);
+}
+/** לפי ימים בלוח: "היום", "אתמול", "לפני 3 ימים", "לפני שבועיים" */
+function timeAgo(iso, now) {
+  const t = Date.parse(iso || ''); if (!t) return '';
+  const d = daysBetween(todayIL(t), todayIL(now ?? Date.now()));
+  if (d <= 0) return 'היום'; if (d === 1) return 'אתמול'; if (d === 2) return 'לפני יומיים'; if (d < 7) return `לפני ${d} ימים`; if (d < 14) return 'לפני שבוע'; if (d < 21) return 'לפני שבועיים';
+  if (d < 45) return `לפני ${Math.round(d / 7)} שבועות`; return `לפני ${Math.round(d / 30)} חודשים`;
+}
+/** 24.12 */
+const dm = iso => { const d = /^\d{4}-\d\d-\d\d$/.test(iso) ? iso : todayIL(Date.parse(iso)), p = d.split('-'); return +p[2] + '.' + +p[1]; };
+
+/** חיפוש בהגדרות: סלחני לאותיות סופיות, ניקוד וטעות של אות אחת */
+function fuzzyHit(q, text) {
+  const Q = words(q), T = words(text); if (!Q.length) return false;
+  const near = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; } } return e + (a.length - i) + (b.length - j) <= 1; };
+  return Q.every(w => T.some(t => t.includes(w) || stem(t) === stem(w) || (w.length >= 4 && near(w, t))));
+}
+
+/* ---------- ייצוא לאקסל: קובץ xlsx אמיתי, בלי ספרייה (zip בלי דחיסה) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for(let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+/** zip (stored): [{name, data: Uint8Array}] → Uint8Array */
+function zipStore(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  for(const f of files){
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const head = [...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)];
+    parts.push(Uint8Array.from(head), name, data);
+    central.push(Uint8Array.from([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length),
+      ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), name);
+    off += head.length + name.length + data.length;
+  }
+  const cdSize = central.reduce((s, x) => s + x.length, 0);
+  const end = Uint8Array.from([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(off), ...u16(0)]);
+  const all = [...parts, ...central, end], out = new Uint8Array(all.reduce((s, x) => s + x.length, 0));
+  let p = 0; for(const x of all){ out.set(x, p); p += x.length; }
+  return out;
+}
+const xmlEsc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+const colName = i => { let s = ''; i++; while(i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+/** קובץ אקסל: sheets = [{name, rows: [[כותרות], [ערכים]...]}]. מימין לשמאל, שורת כותרת מודגשת וקפואה. */
+function makeXlsx(sheets){
+  const enc = new TextEncoder(), f = (name, x) => ({name, data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + x)});
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const files = [
+    f('[Content_Types].xml', `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`),
+    f('_rels/.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RNS}/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
+    f('xl/workbook.xml', `<workbook xmlns="${NS}" xmlns:r="${RNS}"><sheets>${sheets.map((s, i) => `<sheet name="${xmlEsc(String(s.name).replace(/[\\/?*[\]:]/g, ' ').slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`),
+    f('xl/_rels/workbook.xml.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${RNS}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${RNS}/styles" Target="styles.xml"/></Relationships>`),
+    f('xl/styles.xml', `<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC2410C"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`)
+  ];
+  sheets.forEach((s, i) => {
+    const rows = s.rows || [], n = Math.max(1, ...rows.map(r => r.length));
+    const widths = Array.from({length: n}, (_, c) => Math.min(60, Math.max(8, ...rows.map(r => String(r[c] ?? '').split('\n').reduce((m, l) => Math.max(m, l.length), 0) + 2))));
+    const cell = (v, r, c) => { const ref = colName(c) + (r + 1), st = r === 0 ? ' s="1"' : String(v).includes('\n') ? ' s="2"' : '';
+      if(v === null || v === undefined || v === '') return '';
+      return typeof v === 'number' && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`; };
+    files.push(f(`xl/worksheets/sheet${i + 1}.xml`, `<worksheet xmlns="${NS}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, c) => cell(v, ri, c)).join('')}</row>`).join('')}</sheetData></worksheet>`));
+  });
+  return zipStore(files);
+}
+
+/* ---------- סנכרון למאגר הפרטי (GitHub, Contents API) ----------
+   הטלפון כותב: פרופיל, ספר, החלטות, מהטלפון, תכנון, קניות.  הסוכן כותב: מתכונים, סוכן, מקורות (ומוסיף לספר מצילומים ומקישורים). */
+const REPO = {owner: 'nadavbenmenan', name: 'mevashlim-data', branch: 'main'};
+const repoUrl = path => `https://api.github.com/repos/${REPO.owner}/${REPO.name}/contents/${encodeURIComponent(path).replace(/%2F/g, '/')}`;
+const fileOut = (items, at) => ({v: 1, at: nowIso(at), items: mergeById(items, []).sort((a, b) => a.id < b.id ? -1 : 1)});
+/** תיבת הקליטה (מיוז): Issue במאגר הפרטי */
+const INBOX_URL = `https://api.github.com/repos/${REPO.owner}/${REPO.name}/issues`;
+/** ההודעה שנותנים למיוז (או לכל עוזר אחר). key: המפתח המוגבל, או כלום ואז נשאר מקום ריק */
+const museText = key => `פעם ביום, בשעה 21:00, חפש ברשתות החברתיות (אינסטגרם, טיקטוק, פייסבוק, יוטיוב) עד 10 מתכונים חדשים, ושלח אותם לכתובת שלי.
+
+כתובת: ${INBOX_URL}
+שיטה: POST
+כותרות:
+Authorization: Bearer ${key || '[כאן מדביקים את המפתח של מיוז]'}
+Accept: application/vnd.github+json
+Content-Type: application/json
+
+גוף הבקשה (JSON), עם שני שדות: title ו-body. בתוך body טקסט JSON של כל המתכונים:
+{"title": "מתכונים ממיוז", "body": "{\\"recipes\\": [{\\"title\\": \\"שם המנה\\", \\"url\\": \\"קישור לפוסט\\", \\"source\\": \\"שם החשבון\\", \\"ingredients\\": [\\"2 בצלים\\"], \\"steps\\": [\\"לטגן 10 דקות\\"], \\"total\\": 30, \\"serves\\": 4, \\"img\\": \\"קישור לתמונה\\"}]}"}
+
+כללים:
+• כל מתכון עם קישור לפוסט המקורי. בלי קישור לא שולחים.
+• רק מה שכתוב בפוסט או נאמר בסרטון. מה שלא ידוע משאירים ריק, לא מנחשים.
+• בלי מתכונים שכבר נשלחו.
+• תשובה 201 אומרת שההודעה התקבלה.
+אם אי אפשר לשלוח לכתובת: תן לי את אותו טקסט JSON כאן, ואדביק אותו באפליקציה.`;
+
+/** utf-8 ← base64 ובחזרה, בלי תלות ב-Buffer/atob של הסביבה */
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function utf8Bytes(s) { const out = []; for (const ch of String(s)) { let c = ch.codePointAt(0);
+  if (c < 0x80) out.push(c); else if (c < 0x800) out.push(0xC0 | c >> 6, 0x80 | c & 63);
+  else if (c < 0x10000) out.push(0xE0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+  else out.push(0xF0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63); } return out; }
+function b64encode(s) {
+  const b = utf8Bytes(s); let o = '';
+  for (let i = 0; i < b.length; i += 3) { const n = b[i] << 16 | (b[i + 1] || 0) << 8 | (b[i + 2] || 0);
+    o += B64[n >> 18 & 63] + B64[n >> 12 & 63] + (i + 1 < b.length ? B64[n >> 6 & 63] : '=') + (i + 2 < b.length ? B64[n & 63] : '='); }
+  return o;
+}
+function b64decode(t) {
+  t = String(t || '').replace(/[^A-Za-z0-9+/]/g, ''); const b = [];
+  for (let i = 0; i < t.length; i += 4) { const n = B64.indexOf(t[i]) << 18 | B64.indexOf(t[i + 1]) << 12 | (B64.indexOf(t[i + 2]) & 63) << 6 | (B64.indexOf(t[i + 3]) & 63);
+    b.push(n >> 16 & 255); if (t[i + 2]) b.push(n >> 8 & 255); if (t[i + 3]) b.push(n & 255); }
+  let s = '', i = 0;
+  while (i < b.length) { const c = b[i++];
+    if (c < 0x80) s += String.fromCodePoint(c);
+    else if (c < 0xE0) s += String.fromCodePoint((c & 31) << 6 | b[i++] & 63);
+    else if (c < 0xF0) { s += String.fromCodePoint((c & 15) << 12 | (b[i] & 63) << 6 | b[i + 1] & 63); i += 2; }
+    else { s += String.fromCodePoint((c & 7) << 18 | (b[i] & 63) << 12 | (b[i + 1] & 63) << 6 | b[i + 2] & 63); i += 3; } }
+  return s;
+}
+
+return {ACTS, AISLES, AISLE_WORDS, CARD_FIELDS, CAT_AXES, CAT_SORTS, CLASSES, DAY, DAY_NAMES, EQUIP, FRAC, GLUTEN, HE_MONTHS, HOUR,
+  INBOX_URL, ING_GROUPS, KOSHER_ICONS, KOSHER_NAMES, LEVEL_NAMES, MATCH_BANDS, MEATS, MIN, PREFS, PROFILE_DEF, PROFILE_FIELDS,
+  QWORDS, REASONS, REPO, SEC, SOURCE_KINDS, STATUSES, STATUS_ORDER, STAT_BY, STAT_KEYS, TZ_IL, UNIT_FORMS, VEGAN_NO, WHENS,
+  addDays, agentClean, ago, aisleOf, appCfg, appCfgClean, applyAnswer, applyCatFix, axisOf, b64decode, b64encode, blank, bookCounts,
+  bookList, bookRecipe, bookRows, bookStatusAfterMade, candidates, catGrid, catInfo, catItems, catList, catName, catView, cookSteps,
+  dayLong, dayShort, daysBetween, decMap, decide, decisionOf, deckView, dishEmoji, dm, docxText, domainOf, dropEmptySubs, durText,
+  durationsIn, eveningNote, fileOut, findSimilar, fmtQty, fuzzyHit, greeting, hardFilter, homeRows, httpUrl, inCat, inPantry,
+  inboxInfo, ingEmoji, ingMatch, ingName, ingNames, ingText, isDurationOnly, isHead, isSimilar, isSub, kindOfUrl, kosherName,
+  lastMade, learnFrom, learnedView, levelName, live, localParts, makeXlsx, matchBand, matchColor, matchScore, mergeById, mergeIngredients,
+  minText, missingEquip, mmss, newBook, niceQty, normIng, normTitle, notesOf, nowIso, openQuestions, pad, parseIng, parseRaw,
+  parseRecipeText, pdfLines, planOf, planPicks, pref, profileClean, profileLines, qVal, qtyText, recipeClass, recipeClean, recipeFromLd,
+  recipeRows, recipeSearch, recipeText, recipesClean, repoUrl, scaleQty, setAppCfg, shopAdd, shopGroups, shopItem, shopLine,
+  shopText, similarTitle, sourceCounts, sourcesClean, sourcesView, srcAccess, statsCook, statsPick, statusOf, stems, stepIngredients,
+  stepTimers, strList, strListKeep, timeAgo, timeBand, titleOf, toMin, todayIL, uid, undoRec, unitText, validTime, weekDays,
+  weekLeft, museText, weekStart, weekday, whenOk, zonedMs};
+});
