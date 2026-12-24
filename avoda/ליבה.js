@@ -347,30 +347,55 @@ const decisionOf = (decisions, jobId) => live(decisions).find(d => d.id === jobI
 function decMap(decisions) { const m = new Map(); for (const d of live(decisions)) m.set(d.id, d); return m; }
 /** החפיסה: משרות שעוד לא החלטתי עליהן (או שמורות, ב"שמורות"), בתחום.
  *  מ-v4: רק לפי אחוז התאמה, מהגבוה לנמוך (בתיקו: החדשה קודם). משרה שאי אפשר להגיש אליה בלי תשלום (paid, למשל AllJobs VIP) לא מוצגת */
+/** סיווגים מחוץ ל"פנויות" (מ-v16): חברה שכבר הגשתי אליה, דרישת ניסיון גבוהה משלי, משרד רחוק (רק היברידי/מהבית נכנס מהסוכן).
+ *  משרה בסיווג לא נספרת ב"מחכות" ולא בשורות התחומים, ויש לה שורה משלה */
+const CLASSES = [
+  {k: 'applied', name: 'חברות שכבר הגשתי אליהן', short: '📮 הגשתי', ic: '📮'},
+  {k: 'exp', name: 'דורשות יותר ניסיון', short: '🧭 ניסיון', ic: '🧭'},
+  {k: 'far', name: 'רחוק (היברידי)', short: '🚗 רחוק', ic: '🚗'},
+];
+const FAR_RX = /חיפה|קריות|קריית אתא|קריית ביאליק|נהריה|תפן|חדרה|קיסריה|ירושלים|בית שמש|מבשרת|באר שבע|אשדוד|אשקלון|כרמיאל|עכו|יוקנעם|נצרת|עפולה|טבריה|צפת|אילת/g;
+const NEAR_RX = /תל אביב|ת"א|גוש דן|מרכז|פתח תקו|ראשון|ראש העין|לוד|רמלה|שוהם|איירפורט|שדה התעופה|הרצליה|כפר סבא|רעננה|הוד השרון|רמת השרון|השרון|רמת גן|גבעתיים|בני ברק|חולון|בת ים|אור יהודה|יהוד|מודיעין|נתניה|רחובות|נס ציונה|שפלה|יקום|בית דגן|באר יעקב|גבעת שמואל|כוכב יאיר|עטרות/;
+/** רחוק: יש במיקום מקום רחוק, ואין בו אף מקום במרכז */
+function isFar(j) {
+  const l = String((j && j.location) || '');
+  return !!l.match(FAR_RX) && !NEAR_RX.test(l.replace(FAR_RX, ''));
+}
+/** הסיווג של משרה: 'applied' / 'exp' / 'far' / '' (פנויה). applied = פונקציה job → האם כבר הגשתי לחברה */
+function jobClass(j, applied) {
+  if (applied && applied(j)) return 'applied';
+  if (j.exp && j.exp.ok === false) return 'exp';
+  if (isFar(j)) return 'far';
+  return '';
+}
 function deckView(jobs, decisions, o) {
   o = o || {};
-  const dm = decMap(decisions);
+  const dm = decMap(decisions), isCls = CLASSES.some(c => c.k === o.domain);
   return (jobs || []).filter(j => {
     const d = dm.get(j.id);
     if (j.paid) return false;
     if (o.source && j.source !== o.source) return false;
     if (o.saved) return d && d.act === 'save';
     if (d && d.act !== 'open') return false;
+    const c = jobClass(j, o.applied);
+    if (isCls) return c === o.domain;
+    if (c) return false;
     return !o.domain || o.domain === 'all' || j.domain === o.domain;
   }).map(j => [j, jobAgeDays(j, o.now)]).sort(([a, ga], [b, gb]) => (b.match - a.match) || (ga - gb) || (a.id < b.id ? -1 : 1)).map(x => x[0]);
 }
 /** הבית במצב השורות: שורה לכל תחום שיש בו משרות, ואז "הכול" ו"שמורות להמשך" */
-function homeRows(jobs, decisions, now, source) {
-  const rows = DOMAINS.map(d => Object.assign({}, d, {list: deckView(jobs, decisions, {domain: d.k, now, source})})).filter(r => r.list.length);
-  const all = deckView(jobs, decisions, {domain: 'all', now, source}), saved = deckView(jobs, decisions, {saved: true, now, source});
+function homeRows(jobs, decisions, now, source, applied) {
+  const rows = DOMAINS.map(d => Object.assign({}, d, {list: deckView(jobs, decisions, {domain: d.k, now, source, applied})})).filter(r => r.list.length);
+  const all = deckView(jobs, decisions, {domain: 'all', now, source, applied}), saved = deckView(jobs, decisions, {saved: true, now, source});
   if (all.length && rows.length > 1) rows.push({k: 'all', name: 'הכול', short: 'הכול', ic: '🗃️', list: all});
+  for (const c of CLASSES) { const list = deckView(jobs, decisions, {domain: c.k, now, source, applied}); if (list.length) rows.push(Object.assign({cls: true}, c, {list})); }
   if (saved.length) rows.push({k: 'saved', name: 'שמורות להמשך', short: 'שמורות', ic: '🔖', list: saved});
   return rows;
 }
 /** סינון לפי אתר (מ-v8): כמה משרות מחכות מכל מקור, מהגדול לקטן. form = יש בו מילוי טופס אוטומטי */
-function sourceCounts(jobs, decisions) {
+function sourceCounts(jobs, decisions, applied) {
   const m = new Map();
-  for (const j of deckView(jobs, decisions, {domain: 'all'})) {
+  for (const j of deckView(jobs, decisions, {domain: 'all', applied})) {
     const k = j.source || 'אחר', x = m.get(k) || {name: k, n: 0, form: false};
     x.n++; if (formSite(j.url)) x.form = true; m.set(k, x);
   }
@@ -643,7 +668,7 @@ return {
   TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss,
   PREFS, pref,
   DOMAINS, domainName, domainOf, domainFix, APP_DEF, CARD_FIELDS, appCfgClean, setAppCfg, appCfg, jobAgeDays, jobRank, BANDS, bandOf, LEVELS, levelName, expText, expBand, cvFlag, cvShort, MODES, modeName, SOURCE_KINDS,
-  jobsClean, inv, applyUrl, sourceCounts, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, meMerge, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, decide, undoRec,
+  jobsClean, inv, applyUrl, sourceCounts, FORM_SITES, formSite, ME_FIELDS, meClean, meOk, meMerge, formCv, formFill, formFillJs, FILLED_NAMES, ACTS, decisionOf, decMap, deckView, homeRows, CLASSES, isFar, jobClass, decide, undoRec,
   companyKey, aliasRoot, appliedTo, aliasHints,
   STATUSES, statusOf, responded, subsView, migrateOld, subFromJob,
   jobOutcome, STAGE_KEYS, STAT_BY, stageStats, ADV_BY, advStats,
