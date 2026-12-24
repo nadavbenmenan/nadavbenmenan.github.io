@@ -109,9 +109,7 @@ const PREFS = [
   {k: 'eveningAt', label: 'שעת תזכורת הערב', type: 'time', def: '16:30'},
   {k: 'planOn', label: '📅 תזכורת שישי לתכנון השבוע', type: 'toggle', def: false},
   {k: 'planAt', label: 'שעת תזכורת התכנון', type: 'time', def: '09:00'},
-  {k: 'askWhen', label: 'אחרי ✓ לשאול "מתי?"', type: 'toggle', def: true},
   {k: 'askReason', label: 'אחרי ✕ להציע סיבה (לא חובה)', type: 'toggle', def: true},
-  {k: 'ignoreDays', label: 'מתכון שלא נגעתי בו נחשב "התעלמות" אחרי', type: 'choice', def: 14, options: [[7, 'שבוע'], [14, 'שבועיים'], [30, 'חודש']]},
   {k: 'showEmpty', label: 'להציג קטגוריות ריקות', type: 'toggle', def: true},
   {k: 'haptic', label: 'רטט', type: 'toggle', def: true},
   {k: 'exitAsk', label: 'לשאול לפני יציאה', type: 'toggle', def: true},
@@ -137,6 +135,10 @@ const CAT_AXES = [
     {key: 'sauce', ic: '🥫', name: 'רטבים וממרחים', subs: [S('sauce', 'רטבים'), S('spread', 'ממרחים'), S('spice', 'תיבולים')]},
     {key: 'other', ic: '🍽️', name: 'אחר', subs: [], hidden: true},
   ]},
+  {key: 'diet', name: 'תזונה', multi: true, cats: [
+    {key: 'veg', ic: '🌱', name: 'צמחוני'}, {key: 'vegan', ic: '🌿', name: 'טבעוני'}, {key: 'gf', ic: '🌾', name: 'בלי גלוטן'},
+    {key: 'protein', ic: '💪', name: 'עתיר חלבון'}, {key: 'light', ic: '🪶', name: 'קל'},
+  ]},
   {key: 'cuisine', name: 'מטבח', multi: false, cats: [
     {key: 'il', ic: '🇮🇱', name: 'ישראלי'}, {key: 'it', ic: '🇮🇹', name: 'איטלקי'}, {key: 'asia', ic: '🥢', name: 'אסייתי'},
     {key: 'mx', ic: '🇲🇽', name: 'מקסיקני'}, {key: 'med', ic: '🫒', name: 'ים-תיכוני'}, {key: 'ma', ic: '🇲🇦', name: 'מרוקאי וצפון אפריקאי'},
@@ -152,10 +154,7 @@ const CAT_AXES = [
     {key: 'quick', ic: '⚡', name: 'ערב מהיר', auto: true}, {key: 'friday', ic: '🕯️', name: 'ארוחת שישי'}, {key: 'guests', ic: '🎉', name: 'אירוח'},
     {key: 'lunchbox', ic: '🎒', name: 'קופסת אוכל'}, {key: 'freezer', ic: '🧊', name: 'מראש ולהקפאה'}, {key: 'bbq', ic: '🔥', name: 'על האש'}, {key: 'holiday', ic: '🕎', name: 'חגים'},
   ]},
-  {key: 'diet', name: 'תזונה', multi: true, cats: [
-    {key: 'veg', ic: '🌱', name: 'צמחוני'}, {key: 'vegan', ic: '🌿', name: 'טבעוני'}, {key: 'gf', ic: '🌾', name: 'בלי גלוטן'},
-    {key: 'protein', ic: '💪', name: 'עשיר בחלבון'}, {key: 'light', ic: '🪶', name: 'קל'},
-  ]},
+  {key: 'pop', name: 'פופולריות', cats: [{key: 'hot', ic: '🔥', name: 'פופולרי', auto: true}, {key: 'low', ic: '🌙', name: 'פחות פופולרי', auto: true}, {key: 'na', ic: '❔', name: 'לא ידוע', auto: true, hidden: true}]},
 ];
 const CATS0 = JSON.parse(JSON.stringify(CAT_AXES));
 const axisOf = k => CAT_AXES.find(a => a.key === k) || CAT_AXES[0];
@@ -226,6 +225,7 @@ const UNIT_MAP = new Map();
 for (const f of UNIT_FORMS) for (const x of f) if (x) UNIT_MAP.set(fold(x), f[0]);
 const PLURAL_UNITS = new Set(UNIT_FORMS.filter(f => f[1] !== f[0]).map(f => fold(f[1])).concat(['שיניים', 'גרם', 'גר׳', 'ג׳', 'גר', 'ג', 'ענפי', 'מיכלי', 'גביעי', 'ליטרים'].map(fold)));
 const FRAC = {'½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125};
+const FRAC_W = {'חצי': .5, 'רבע': .25, 'שליש': 1 / 3, 'שלושת רבעי': .75, 'שני שליש': 2 / 3};
 const QWORDS = {'חצי': .5, 'רבע': .25, 'שליש': 1 / 3, 'אחד': 1, 'אחת': 1, 'שני': 2, 'שתי': 2, 'שניים': 2, 'שתיים': 2, 'שלושה': 3, 'שלוש': 3, 'ארבעה': 4, 'ארבע': 4, 'חמישה': 5, 'חמש': 5, 'שישה': 6, 'שש': 6};
 const QN = '(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?\\s*[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛])';
 function qVal(s) {
@@ -240,6 +240,7 @@ const isHead = x => !!(x && (x.head || /[:：]\s*$/.test(String(x.name || ''))))
 function parseIng(line) {
   if (line && typeof line === 'object') {
     const o = {q: line.q == null || line.q === '' ? null : num(line.q), q2: num(line.q2) > 0 ? num(line.q2) : null, unit: String(line.unit || ''), name: String(line.name || '').trim()};
+    if (o.q > 0 && !o.unit && /^ו-?(חצי|רבע|שליש|שלושת רבעי|שני שליש)\s/.test(o.name)) { const x = parseIng(o.q + ' ' + o.name); return line.main ? Object.assign(x, {main: true}) : x; }   // "5" + "ושלושת רבעי כוסות קמח"
     if (o.q != null && o.q <= 0) o.q = null; if (o.q == null || o.q2 <= o.q) o.q2 = null; if (o.q2 == null) delete o.q2;
     if (UNIT_MAP.has(fold(o.unit))) o.unit = UNIT_MAP.get(fold(o.unit));
     if (line.main) o.main = true; if (isHead(line)) { o.head = true; o.q = null; o.unit = ''; }
@@ -260,7 +261,7 @@ function parseIng(line) {
   else if ((m = /^([א-ת]+)\s+/.exec(s)) && QWORDS[m[1]]) { q = QWORDS[m[1]]; s = s.slice(m[0].length); takeUnit(); }
   else if (!PLURAL_UNITS.has(fold((/^\S+/.exec(s) || [''])[0])) && takeUnit()) q = 1;   // "כפית כמון" = 1, אבל "שיני שום" בלי מספר = בלי כמות
   // "כוס וחצי קמח"
-  if (q != null && (m = /^ו(חצי|רבע|שליש)\s+/.exec(s))) { q += QWORDS[m[1]]; s = s.slice(m[0].length); }
+  if (q != null && (m = /^ו-?(חצי|רבע|שליש|שלושת רבעי|שני שליש)\s+/.exec(s))) { q += FRAC_W[m[1]]; s = s.slice(m[0].length); if (!unit) takeUnit(); }
   // הכמות בסוף: "בצל 1", "קמח - 500 גרם"
   if (q == null && (m = new RegExp(`^(.*?[א-תa-z)])\\s*[-–:,]?\\s+(${QN})\\s*([^\\s\\d]+)?$`, 'i').exec(s))) {
     const u = m[3] ? UNIT_MAP.get(fold(m[3])) : '';
@@ -655,17 +656,21 @@ function cookSteps(steps) {
 /* =====================================================================
    פרופיל טעם (פרופיל.json). הטלפון הוא הכותב היחיד
    ===================================================================== */
-const EQUIP = ['תנור', 'מיקרוגל', 'סיר לחץ', 'סיר בישול איטי', 'נינג׳ה / אייר פרייר', 'מעבד מזון', 'מיקסר', 'בלנדר מוט', 'גריל / מנגל', 'מחבת ברזל', 'סו-ויד', 'מכונת לחם'];
-const PROFILE_DEF = {name: '', kosher: 'none', diet: [], love: [], dislike: [], never: [], spicy: 'mild', maxWeek: 40, maxWeekend: 120, maxLevel: 2,
+const EQUIP = ['תנור', 'מיקרוגל', 'סיר לחץ', 'סיר בישול איטי', 'נינג׳ה / אייר פרייר', 'מעבד מזון', 'מיקסר', 'בלנדר מוט', 'גריל / מנגל', 'מחבת ברזל', 'סו-ויד', 'מכונת לחם', 'טאבון'];
+/** ממה מורכב הציון של מתכון. הסוכן נותן 1–10 לכל אחד מהחמישה הראשונים, והמשקלים (0–3) נקבעים בהגדרות */
+const CRITERIA = [{k: 'taste', ic: '😋', name: 'טעם ושילוב', def: 3}, {k: 'clear', ic: '📋', name: 'הסבר ברור', def: 2}, {k: 'easy', ic: '👌', name: 'קל להכין', def: 2}, {k: 'health', ic: '🥦', name: 'בריא', def: 1},
+  {k: 'cheap', ic: '🛒', name: 'מצרכים זולים וזמינים', def: 1}, {k: 'pop', ic: '🔥', name: 'פופולריות', def: 1}, {k: 'match', ic: '🎯', name: 'התאמה אליי', def: 0}];
+const WEIGHTS = [[0, 'לא נחשב'], [1, 'קצת'], [2, 'רגיל'], [3, 'הרבה']];
+const PROFILE_DEF = {w: Object.fromEntries(CRITERIA.map(c => [c.k, c.def])), name: '', kosher: 'none', diet: [], love: [], dislike: [], never: [], spicy: 'mild', maxWeek: 40, maxWeekend: 120, maxLevel: 2,
   equip: ['תנור', 'מיקרוגל'], pantry: ['מלח', 'פלפל', 'שמן זית', 'סוכר', 'קמח', 'ביצים', 'בצל', 'שום', 'לימון', 'אורז', 'פסטה', 'רסק עגבניות'], serves: 2, cuisines: [], updatedAt: ''};
 /** השדות בטופס, בסדר המסך. w: מתי בשאלון הפתיחה (מסך) */
 const PROFILE_FIELDS = [
   {k: 'name', q: 'איך לקרוא לך?', type: 'text', w: 1},
   {k: 'kosher', q: 'כשרות', type: 'one', w: 2, options: [['none', 'לא משנה'], ['no-mix', 'לא מערבב בשר וחלב'], ['strict', 'כשר: בלי חזיר ופירות ים, ולא מערבב']]},
-  {k: 'diet', q: 'תזונה', type: 'many', w: 3, options: [['veg', '🌱 צמחוני'], ['vegan', '🌿 טבעוני'], ['gf', '🌾 בלי גלוטן'], ['light', '🪶 קל'], ['protein', '💪 עשיר בחלבון']]},
+  {k: 'diet', q: 'תזונה', type: 'many', w: 3, options: [['veg', '🌱 צמחוני'], ['vegan', '🌿 טבעוני'], ['gf', '🌾 בלי גלוטן'], ['light', '🪶 קל'], ['protein', '💪 עתיר חלבון']]},
   {k: 'never', q: 'מה בשום אופן? (אלרגיות)', type: 'chips', w: 4, note: 'מתכון עם מצרך כזה לא יוצג בכלל', hints: ['בוטנים', 'אגוזים', 'שומשום', 'פירות ים', 'דגים', 'ביצים', 'מוצרי חלב', 'סויה', 'פטריות']},
   {k: 'love', q: 'מה אתם אוהבים?', type: 'chips', w: 5, hints: ['עוף', 'בקר', 'דגים', 'פסטה', 'אורז', 'תפוחי אדמה', 'בטטה', 'חצילים', 'פטריות', 'עדשים', 'חומוס', 'גבינות', 'לימון', 'שוקולד', 'טחינה', 'אבוקדו']},
-  {k: 'dislike', q: 'מה פחות?', type: 'chips', w: 6, hints: ['כוסברה', 'חציל', 'פטריות', 'זיתים', 'דגים', 'טופו', 'כבד', 'סלק', 'שומר', 'קינואה', 'גבינה כחולה', 'צלפים']},
+  {k: 'dislike', q: 'מה לא אוהבים?', type: 'chips', w: 6, note: 'מתכון עם מצרך כזה יורד מהרשימה מיד. מסירים, והוא חוזר', hints: ['כוסברה', 'חציל', 'פטריות', 'זיתים', 'דגים', 'טופו', 'כבד', 'סלק', 'שומר', 'קינואה', 'גבינה כחולה', 'צלפים']},
   {k: 'spicy', q: 'חריף?', type: 'one', w: 6, options: [['no', 'לא'], ['mild', 'קצת'], ['yes', 'כן']]},
   {k: 'maxWeek', q: 'כמה זמן בערב רגיל?', type: 'one', w: 7, options: [[20, '20 דק׳'], [30, '30 דק׳'], [40, '40 דק׳'], [60, 'שעה']]},
   {k: 'maxWeekend', q: 'וכמה בסופ״ש?', type: 'one', w: 7, options: [[60, 'שעה'], [90, 'שעה וחצי'], [120, 'שעתיים'], [180, '3 שעות']]},
@@ -686,6 +691,7 @@ function profileClean(p) {
     else if (f.type === 'one') { const hit = f.options.find(x => String(x[0]) === String(v)); if (hit) o[f.k] = hit[0]; else if (typeof f.options[0][0] === 'number' && +v > 0) o[f.k] = +v; }
     else o[f.k] = strList(v);
   }
+  const w = p.w && typeof p.w === 'object' ? p.w : {}; o.w = Object.fromEntries(CRITERIA.map(c => [c.k, [0, 1, 2, 3].includes(w[c.k]) ? w[c.k] : c.def]));
   o.updatedAt = String(p.updatedAt || '');
   return o;
 }
@@ -702,7 +708,7 @@ function applyAnswer(profile, q, text) {
 /** סיכום הפרופיל בשורות */
 function profileLines(p) {
   p = profileClean(p); const f = k => PROFILE_FIELDS.find(x => x.k === k), one = k => { const o = f(k).options.find(x => x[0] === p[k]); return o ? o[1] : p[k]; };
-  return [['אוהב', p.love.join(', ')], ['פחות', p.dislike.join(', ')], ['בשום אופן', p.never.join(', ')],
+  return [['אוהב', p.love.join(', ')], ['לא אוהב', p.dislike.join(', ')], ['בשום אופן', p.never.join(', ')],
     ['כשרות', p.kosher === 'none' ? '' : one('kosher')], ['תזונה', p.diet.map(d => catName('diet', d)).filter(Boolean).join(', ')],
     ['זמן', `ערב עד ${p.maxWeek} דק׳, סופ״ש עד ${p.maxWeekend} דק׳`], ['קושי', 'עד ' + one('maxLevel')], ['חריף', one('spicy')],
     ['ציוד', p.equip.join(', ')], ['תמיד בבית', p.pantry.join(', ')], ['סועדים', String(p.serves)],
@@ -729,8 +735,41 @@ function recipeClean(r) {
     ingredients: (Array.isArray(r.ingredients) ? r.ingredients : []).map(parseIng).filter(x => x.name), steps: strListKeep(r.steps),
     source: String(r.source || '').trim(), url: httpUrl(r.url), postedAt: String(r.postedAt || '').slice(0, 10), foundAt: String(r.foundAt || ''),
     lang: r.lang === 'he' ? 'he' : r.lang === 'en' ? 'en' : '', paid: !!r.paid, fromMe: !!r.fromMe, via: String(r.via || ''), checked: r.checked !== false, agentNote: String(r.agentNote || ''),
+    proof: !!r.proof, ai: aiClean(r.ai), pop: popClean(r.pop), est: strList(r.est).filter(k => ['prep', 'total', 'serves'].includes(k)), pic: /^תמונות\/[^\\?#]+\.jpg$/.test(r.pic || '') && !r.pic.includes('..') ? r.pic : '', ill: !!r.ill, imgBy: String(r.imgBy || '').slice(0, 120), imgQ: String(r.imgQ || '').slice(0, 60),
   };
 }
+const AI_KEYS = ['taste', 'clear', 'easy', 'health', 'cheap'];
+/** הציונים של הסוכן: {taste, clear, easy, health, cheap: 1–10, why}. חסר אחד: אין ציון */
+function aiClean(a) {
+  if (!a || typeof a !== 'object') return null; const o = {why: String(a.why || '').trim().slice(0, 160)};
+  for (const k of AI_KEYS) { const v = num(a[k]); if (!(v >= 1 && v <= 10)) return null; o[k] = Math.round(v); } return o;
+}
+/** נתוני פופולריות אמיתיים מהמקור: צפיות, לייקים, דירוג (מתוך 5) ומספר המדרגים. אין נתון: null */
+function popClean(p) {
+  if (!p || typeof p !== 'object') return null; const o = {}, n = (k, hi) => { const v = num(p[k]); if (v > 0 && v <= hi) o[k] = v; };
+  n('views', 1e11); n('likes', 1e10); n('rating', 5); n('votes', 1e9); return o.views || o.likes || o.rating ? o : null;
+}
+/** hot = פופולרי, low = פחות, na = אין נתון */
+function popOf(r) {
+  const p = r.pop; if (!p) return 'na';
+  if (p.rating && p.rating >= 4.4 && (p.votes == null || p.votes >= 20)) return 'hot';
+  return p.likes >= 3000 || p.views >= 50000 ? 'hot' : 'low';
+}
+/** 1–10, לפי הנתונים. 0 = אין נתון */
+function popScore(r) {
+  const p = r.pop; if (!p) return 0; const l = [p.likes, p.views && p.views / 20].filter(x => x > 0).map(x => 2 * Math.log10(x)); if (p.rating) l.push(p.rating * 2);
+  return clamp(Math.max(...l), 1, 10);
+}
+const bigNum = n => n >= 1e6 ? +(n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : String(n);
+const popText = r => { const p = r.pop; return !p ? '' : [p.rating && `★ ${p.rating}${p.votes ? ` (${bigNum(p.votes)})` : ''}`, p.likes && bigNum(p.likes) + ' לייקים', p.views && bigNum(p.views) + ' צפיות'].filter(Boolean).join(' · '); };
+/** ציון 1–10 (ספרה אחת אחרי הנקודה) לפי המשקלים שלי. 0 = הסוכן עוד לא נתן ציון. מה שאין לו נתון לא נחשב */
+function recipeScore(r, profile, match) {
+  if (!r.ai) return 0; const w = (profile || PROFILE_DEF).w || PROFILE_DEF.w, v = Object.assign({}, r.ai, {pop: popScore(r), match: match > 0 ? match / 10 : 0}); let s = 0, n = 0;
+  for (const c of CRITERIA) if (w[c.k] > 0 && v[c.k] > 0) { s += v[c.k] * w[c.k]; n += w[c.k]; }
+  return n ? Math.round(s / n * 10) / 10 : 0;
+}
+/** זמן או מנות, עם "כ-" כשהסוכן העריך (במקור לא כתוב) */
+const about = (r, k, t) => t ? ((r.est || []).includes(k) ? 'כ-' : '') + t : '';
 const strListKeep = v => (Array.isArray(v) ? v : []).map(x => String(x || '').trim()).filter(Boolean);
 function recipesClean(raw) {
   const m = new Map();
@@ -757,10 +796,11 @@ const VEGAN_NO = ['ביצה', 'ביצים', 'חלמון', 'חלבון ביצה',
 const VEGAN_OK = /טבעוני|(?:חלב|קרם|שמנת) (?:קוקוס|שקדים|סויה|שיבולת|אורז|קשיו)|חמאת (?:בוטנים|שקדים|קשיו|קקאו|אגוזים)/;
 const MEATS = ['chicken', 'beef', 'fish'];
 /** סינון קשיח: false = המתכון לא מוצג בכלל. (מתכון בספר תמיד מוצג: הבדיקה הזו לא רצה עליו) */
-function hardFilter(r, profile) {
+function hardFilter(r, profile, keepDisliked) {
   const p = profile || PROFILE_DEF, d = p.diet || [], names = ingNames(r);
   if (r.paid) return false;
   if ((p.never || []).some(x => names.some(n => ingMatch(x, n)))) return false;
+  if (!keepDisliked && (p.dislike || []).some(x => names.some(n => ingMatch(x, n)))) return false;
   if (p.kosher === 'no-mix' && r.kosher === 'mixed') return false;
   if (p.kosher === 'strict' && (r.kosher === 'mixed' || r.kosher === 'treif')) return false;
   if ((d.includes('veg') || d.includes('vegan')) && (r.kosher === 'meat' || r.kosher === 'treif' || MEATS.includes(r.main))) return false;
@@ -774,13 +814,16 @@ const REASONS = [
   {k: 'equip', ic: '🍳', name: 'אין ציוד'}, {k: 'diet', ic: '🚫', name: 'לא כשר / לא בתזונה'}, {k: 'paid', ic: '💳', name: 'בתשלום'}, {k: 'meh', ic: '😐', name: 'סתם לא מושך'},
 ];
 /** מה לומדים מהבחירות: לכל קטגוריה ולכל מקור, ‎−10 עד ‎+10. loved: קטגוריות שיש בהן ⭐ בספר */
+const RATE_N = r => r >= 9 ? 3 : r >= 7 ? 2 : r >= 5 ? 0 : r >= 3 ? -2 : -3;
 function learnFrom(decisions, book, recipes) {
-  const by = new Map((recipes || []).map(r => [r.id, r])), cat = {}, src = {}, loved = {};
-  const add = (r, n) => { if (!r) return; const c = (r.type || [])[0]; if (c) cat[c] = (cat[c] || 0) + n; if (r.source) src[r.source] = (src[r.source] || 0) + n; };
+  const by = new Map((recipes || []).map(r => [r.id, r])), cat = {}, src = {}, main = {}, loved = {}, up = (o, k, n) => { if (k && k !== 'other') o[k] = (o[k] || 0) + n; };
+  const add = (r, n, own) => { if (!r) return; up(cat, (r.type || [])[0], n); up(src, r.source, n); if (own) up(main, r.main, n * 2); };
   for (const d of live(decisions)) { if (d.act === 'try') add(by.get(d.id), 2); else if (d.act === 'no' && d.reason === 'סתם לא מושך') add(by.get(d.id), -1); }
-  for (const b of live(book)) { const r = bookRecipe(b, by); if (b.status === 'love') { add(r, 3); for (const t of r.type || []) loved[t] = true; } else if (b.status === 'fail') add(r, -3); }
-  for (const o of [cat, src]) for (const k in o) o[k] = clamp(o[k], -10, 10);
-  return {cat, src, loved};
+  for (const b of live(book)) { const r = bookRecipe(b, by), good = b.fav || b.rate >= 9 || (!b.rate && b.status === 'love');
+    if (b.rate) add(r, RATE_N(b.rate), true); else if (b.status === 'love') add(r, 3); else if (b.status === 'fail') add(r, -3); if (b.fav) add(r, 2, true);
+    if (good) for (const t of r.type || []) loved[t] = true; }
+  for (const o of [cat, src, main]) for (const k in o) o[k] = clamp(o[k], -10, 10);
+  return {cat, src, main, loved};
 }
 const missingEquip = (r, p) => (p.equip || []).length ? (r.equip || []).filter(e => !p.equip.includes(e)) : [];
 /** אחוז התאמה: {score, why, missing}. מתחילים מ-60. הטבלה באפיון, סעיף 17.1 */
@@ -790,7 +833,7 @@ function matchScore(r, profile, learn) {
   const ings = (r.ingredients || []).filter(x => !isHead(x)), mains = ings.filter(x => x.main);
   for (const x of mains) { const hit = (p.love || []).find(l => ingMatch(l, x.name)); if (!hit) continue; const n = Math.min(8, 24 - love); love += n; if (n) yes(n, `${ingName(x.name)}, אוהב`); }
   if ((p.cuisines || []).includes(r.cuisine)) yes(6, `מטבח ${catName('cuisine', r.cuisine)}`);
-  for (const x of ings) if ((p.dislike || []).some(l => ingMatch(l, x.name))) no(x.main ? -25 : -15, `${ingName(x.name)}, פחות אוהב`);
+  for (const x of ings) if ((p.dislike || []).some(l => ingMatch(l, x.name))) no(x.main ? -25 : -15, `${ingName(x.name)}, לא אוהב`);
   if (r.total > 0) {
     if (r.total <= p.maxWeek) yes(10, `${r.total} דק׳`);
     else if (r.total <= p.maxWeekend) no(0, `${r.total} דק׳, לסופ״ש`);
@@ -802,9 +845,10 @@ function matchScore(r, profile, learn) {
   if (mains.length) { const buy = mains.filter(x => !inPantry(p.pantry, x.name)).length; if (buy <= 2) yes(5, 'רוב המצרכים בבית'); else if (buy >= 5) no(-5, `${buy} מצרכים לקנות`); }
   const c = L.cat[(r.type || [])[0]] || 0; if (c >= 5) yes(c, `אהבת ${catName('type', r.type[0])}`); else s += c;
   s += L.src[r.source] || 0;
+  const mn = (L.main || {})[r.main] || 0; if (mn >= 5) yes(mn, `${catName('main', r.main)}: נתת ציון גבוה`); else s += mn;
   if ((r.type || []).some(t => (L.loved || {})[t])) s += 4;
   const top = l => l.map((x, i) => [x[0], i, x[1]]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3).map(x => x[2]);
-  return {score: clamp(Math.round(s), 0, 100), why: top(why), missing: top(miss)};
+  const score = clamp(Math.round(s), 0, 100); return {score, pts: recipeScore(r, p, score), why: top(why), missing: top(miss)};
 }
 const MATCH_BANDS = [{min: 85, k: 'm85', color: '#166534', name: '85 ומעלה'}, {min: 70, k: 'm70', color: '#0F766E', name: '70–84'}, {min: 55, k: 'm55', color: '#B45309', name: '55–69'}, {min: 0, k: 'm0', color: '#78716C', name: 'מתחת ל-55'}];
 const matchBand = s => MATCH_BANDS.find(b => (+s || 0) >= b.min) || MATCH_BANDS[3];
@@ -850,7 +894,7 @@ function recipeClass(r, ctx) {
 /* =====================================================================
    החלטות והחפיסה
    ===================================================================== */
-const ACTS = {try: {ic: '✓', name: 'לנסות'}, no: {ic: '✕', name: 'לא בשבילי'}, skip: {ic: '⏭', name: 'דילוג'}, save: {ic: '🔖', name: 'שמור'}, open: {ic: '🔗', name: 'נפתח'}};
+const ACTS = {try: {ic: '✓', name: 'לספר שלי'}, no: {ic: '✕', name: 'לא בשבילי'}, skip: {ic: '⏭', name: 'דילוג'}, save: {ic: '🔖', name: 'שמור'}, open: {ic: '🔗', name: 'נפתח'}};
 const decisionOf = (decisions, id) => live(decisions).find(d => d.id === id) || null;
 const decMap = decisions => new Map(live(decisions).map(d => [d.id, d]));
 /** החלטה חדשה + רשומת ביטול (לערימה) */
@@ -873,30 +917,49 @@ function candidates(recipes, decisions, o) {
   const learn = o.learn || learnFrom(decisions, o.book, recipes), out = [];
   for (const r of recipes || []) {
     const d = dm.get(r.id), act = d && d.act !== 'open' ? d.act : '';
-    if (act === 'no' || act === 'try' || inBook.has(r.id) || !hardFilter(r, p)) continue;
+    if (act === 'no' || act === 'try' || inBook.has(r.id) || !hardFilter(r, p, act === 'save')) continue;
     out.push(Object.assign({r, act, cls: act === 'save' ? '' : recipeClass(r, {profile: p, bookList})}, matchScore(r, p, learn)));
   }
   return out;
 }
+const SORT = {match: (a, b) => b.score - a.score, ai: (a, b) => (b.pts || 0) - (a.pts || 0), pop: (a, b) => popScore(b.r) - popScore(a.r), new: (a, b) => a.r.foundAt < b.r.foundAt ? 1 : a.r.foundAt > b.r.foundAt ? -1 : 0, fast: (a, b) => (a.r.total || 1e6) - (b.r.total || 1e6)};
+const DECK_SORTS = [['match', 'התאמה אליי'], ['ai', 'ציון'], ['pop', 'פופולריות'], ['new', 'חדש'], ['fast', 'מהיר']];
 const byScore = (a, b) => (a.act === 'skip') - (b.act === 'skip') || b.score - a.score || (a.r.foundAt < b.r.foundAt ? 1 : a.r.foundAt > b.r.foundAt ? -1 : 0) || (a.r.id < b.r.id ? -1 : 1);
-const passes = (x, o) => (!o.source || x.r.source === o.source) && whenOk(x.r, o.when, o.profile || PROFILE_DEF) && recipeSearch(x.r, o.q);
+/** סינונים מהירים, אפשר כמה יחד. AIR: גם כשרק הטקסט מזכיר אייר פרייר */
+const AIR = 'נינג׳ה / אייר פרייר', airRe = /אייר[ -]?פרייר|נינג[׳'`]?ה|airfryer|air fryer/i;
+const QUICK = [
+  {k: 'protein', ic: '💪', name: 'עתיר חלבון', f: r => (r.diet || []).includes('protein')}, {k: 'fast', ic: '⚡', name: 'עד 20 דק׳', f: r => r.total > 0 && r.total <= 20},
+  {k: 'air', ic: '🍟', name: 'אייר פרייר', f: r => (r.equip || []).includes(AIR) || airRe.test(r.title + ' ' + r.titleHe + ' ' + (r.steps || []).join(' '))},
+  {k: 'freezer', ic: '🧊', name: 'מראש ולהקפאה', f: r => (r.occasion || []).includes('freezer')}, {k: 'hot', ic: '🔥', name: 'פופולרי', f: r => popOf(r) === 'hot'},
+];
+const quickOk = (r, l) => (l || []).every(k => { const q = QUICK.find(x => x.k === k); return !q || q.f(r); });
+const passes = (x, o) => quickOk(x.r, o.quick) && (!o.source || x.r.source === o.source) && whenOk(x.r, o.when, o.profile || PROFILE_DEF) && recipeSearch(x.r, o.q);
 /** החפיסה: ממוינת, לפי o: {cat: 'all' | סוג מנה | סיווג | 'saved', source, when, q, profile, book, learn, cands} */
 function deckView(recipes, decisions, o) {
   o = o || {}; const cat = o.cat || 'all', list = (o.cands || candidates(recipes, decisions, o)).filter(x => passes(x, o));
-  const cls = CLASSES.some(c => c.k === cat);
-  return list.filter(x => cat === 'saved' ? x.act === 'save' : x.act !== 'save' && (cls ? x.cls === cat : !x.cls && (cat === 'all' || (x.r.type || [])[0] === cat))).sort(byScore);
+  const cls = CLASSES.some(c => c.k === cat), cmp = SORT[o.sort] || SORT.match;
+  if (cat.startsWith('q-')) return list.filter(x => x.act !== 'save' && !x.cls && quickOk(x.r, [cat.slice(2)])).sort((a, b) => (a.act === 'skip') - (b.act === 'skip') || cmp(a, b) || byScore(a, b));
+  return list.filter(x => cat === 'saved' ? x.act === 'save' : x.act !== 'save' && (cls ? x.cls === cat : !x.cls && (cat === 'all' || (x.r.type || [])[0] === cat))).sort((a, b) => (a.act === 'skip') - (b.act === 'skip') || cmp(a, b) || byScore(a, b));
 }
 /** השורות בבית: קטגוריות, הכול, שמורים, סיווגים. רק שורות שיש בהן משהו */
 function homeRows(recipes, decisions, o) {
   o = Object.assign({}, o); o.cands = o.cands || candidates(recipes, decisions, o);
   const row = (key, name, ic, cls) => Object.assign({key, name, ic, list: deckView(recipes, decisions, Object.assign({}, o, {cat: key}))}, cls ? {cls: true} : {});
-  return [...axisOf('type').cats.map(c => row(c.key, c.name, c.ic)), row('all', 'הכול', '🍽️'), row('saved', 'שמורים להמשך', '🔖'), ...CLASSES.map(c => row(c.k, c.name, c.ic, true))].filter(x => x.list.length);
+  const own = QUICK[0], first = (o.quick || []).includes(own.k) ? [] : [row('q-' + own.k, own.name, own.ic)];
+  return [...first, ...axisOf('type').cats.map(c => row(c.key, c.name, c.ic)), row('all', 'הכול', '🍽️'), row('saved', 'שמורים להמשך', '🔖'), ...CLASSES.map(c => row(c.k, c.name, c.ic, true))].filter(x => x.list.length);
 }
 /** כמה מחכים בכל אתר (בלי סיווגים), מהגדול לקטן */
 function sourceCounts(recipes, decisions, o) {
   const m = new Map();
   for (const x of deckView(recipes, decisions, Object.assign({}, o, {cat: 'all', source: '', q: ''}))) if (x.r.source) m.set(x.r.source, (m.get(x.r.source) || 0) + 1);
   return [...m].map(([name, n]) => ({name, n})).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+}
+/** מה השתנה ברשימה אחרי שינוי בהעדפות. a, b: רשימות של {r, score} לפני ואחרי */
+function listDiff(a, b) {
+  const A = new Map(a.map(x => [x.r.id, x.score])), B = new Map(b.map(x => [x.r.id, x.score])), o = {out: 0, in: 0, up: 0, down: 0};
+  for (const [k, v] of A) if (!B.has(k)) o.out++; else if (B.get(k) > v) o.up++; else if (B.get(k) < v) o.down++; for (const k of B.keys()) if (!A.has(k)) o.in++;
+  const l = [o.out && `ירדו ${o.out}`, o.in && `נוספו ${o.in}`].filter(Boolean); if (!l.length) l.push(...[o.up && `${o.up} עלו בהתאמה`, o.down && `${o.down} ירדו בהתאמה`].filter(Boolean));
+  return Object.assign(o, {text: l.join(', ')});
 }
 const greeting = h => h >= 5 && h < 12 ? 'בוקר טוב' : h >= 12 && h < 17 ? 'צהריים טובים' : h >= 17 && h < 22 ? 'ערב טוב' : 'לילה טוב';
 
@@ -905,7 +968,7 @@ const _hay = new WeakMap();
 function hayOf(r) {
   let h = _hay.get(r); if (h) return h;
   const cats = [...(r.type || []).flatMap(t => [catName('type', t), ...(((catInfo('type', t) || {}).subs) || []).filter(s => (r.sub || []).includes(s.key)).map(s => s.name)]),
-    catName('cuisine', r.cuisine), catName('main', r.main), ...(r.occasion || []).map(x => catName('occasion', x)), ...(r.diet || []).map(x => catName('diet', x))].filter(x => x && x !== 'אחר');
+    catName('cuisine', r.cuisine), catName('main', r.main), ...(r.occasion || []).map(x => catName('occasion', x)), ...(r.diet || []).map(x => catName('diet', x)), popOf(r) === 'hot' ? 'פופולרי' : ''].filter(x => x && x !== 'אחר');
   h = new Set([...words(r.title), ...words(r.titleHe), ...ingNames(r).flatMap(words), ...cats.flatMap(words), ...words(r.notes || ''), ...words(r.source || '')].flatMap(w => [w, stem(w)]));
   h = [...h]; _hay.set(r, h); return h;
 }
@@ -925,6 +988,7 @@ function catItems(recipes, decisions, o) {
   return c.concat(live(o.book).map(b => { const r = bookRecipe(b, byId); return Object.assign({r, b, act: '', cls: '', waiting: false}, matchScore(r, p, learn)); }));
 }
 function inCat(r, axis, key, p) {
+  if (axis === 'pop') return popOf(r) === key;
   if (axis === 'occasion' && key === 'quick') return r.total > 0 && r.total <= (p || PROFILE_DEF).maxWeek;
   const v = r[axis]; return Array.isArray(v) ? v.includes(key) : (v || 'other') === key;
 }
@@ -939,15 +1003,17 @@ function catGrid(items, axis, ctx) {
   const rank = x => { const k = pin.indexOf(x.key); return !x.total ? 2000 + x.i : k >= 0 ? k : 100 + x.i; };
   return out.sort((a, b) => rank(a) - rank(b));
 }
-const CAT_SORTS = [['match', 'התאמה'], ['new', 'חדש'], ['fast', 'מהיר'], ['stars', 'הדירוג שלי'], ['made', 'הוכן הכי הרבה']];
+const CAT_SORTS = [['match', 'התאמה אליי'], ['ai', 'ציון'], ['pop', 'פופולריות'], ['new', 'חדש'], ['fast', 'מהיר'], ['stars', 'הדירוג שלי'], ['made', 'הוכן הכי הרבה']];
+/** הציון שלי 1–10. בלי ציון: לפי הכוכבים של ההכנה האחרונה */
+const myRate = b => b ? b.rate || ((lastMade(b) || {}).stars || 0) * 2 : 0;
 const lastMade = b => (b && b.made || []).reduce((m, x) => !m || x.at > m.at ? x : m, null);
 /** מסך קטגוריה. o: {axis, cat, sub, time, level, kosher, onlyBook, sort, q}. תתים ומספרים לפני הסינונים האחרים */
 function catView(items, o, ctx) {
   o = o || {}; const base = (items || []).filter(x => (!o.cat || inCat(x.r, o.axis, o.cat, (ctx || {}).profile)) && recipeSearch(x.r, o.q));
   const c = o.cat && catInfo(o.axis, o.cat), subs = (c && c.subs || []).map(s => ({key: s.key, name: s.name, n: base.filter(x => (x.r.sub || []).includes(s.key)).length})).filter(s => s.n);
   const list = base.filter(x => (!o.sub || (x.r.sub || []).includes(o.sub)) && (!o.time || (x.r.total > 0 && x.r.total <= o.time)) && (!o.level || (x.r.level > 0 && x.r.level <= o.level)) && (!o.kosher || x.r.kosher === o.kosher) && (!o.onlyBook || x.b));
-  const stars = x => (lastMade(x.b) || {}).stars || 0, n = x => x.b ? (x.b.made || []).length : 0, found = x => x.b ? x.b.at || '' : x.r.foundAt || '';
-  const cmp = {match: (a, b) => b.score - a.score, new: (a, b) => found(a) < found(b) ? 1 : found(a) > found(b) ? -1 : 0, fast: (a, b) => (a.r.total || 1e6) - (b.r.total || 1e6), stars: (a, b) => stars(b) - stars(a), made: (a, b) => n(b) - n(a)};
+  const mine = x => myRate(x.b), n = x => x.b ? (x.b.made || []).length : 0, found = x => x.b ? x.b.at || '' : x.r.foundAt || '';
+  const cmp = {match: SORT.match, ai: SORT.ai, pop: SORT.pop, new: (a, b) => found(a) < found(b) ? 1 : found(a) > found(b) ? -1 : 0, fast: SORT.fast, stars: (a, b) => mine(b) - mine(a), made: (a, b) => n(b) - n(a)};
   return {list: list.sort((a, b) => (cmp[o.sort] || cmp.match)(a, b) || b.score - a.score || titleOf(a.r).localeCompare(titleOf(b.r))), subs, total: base.length};
 }
 
@@ -961,6 +1027,7 @@ function bookRecipe(b, byId) {
   const get = id => byId instanceof Map ? byId.get(id) : (byId || {})[id];
   const src = b.recipeId && get(b.recipeId) || {}, base = src, o = Object.assign({title: '', titleHe: '', img: '', type: [], sub: [], cuisine: '', main: '', occasion: [], diet: [], kosher: '', prep: 0, total: 0, serves: 0, level: 0, equip: [], spicy: 0,
     ingredients: [], steps: [], source: '', url: '', lang: '', foundAt: ''}, base);
+  if (b.img && b.img !== src.img) { o.pic = ''; o.ill = false; o.imgBy = ''; } if (src.est) o.est = src.est.filter(k => !b[k]);
   for (const k of ['img', 'cuisine', 'main', 'kosher', 'prep', 'total', 'serves', 'level', 'source', 'url']) if (b[k]) o[k] = b[k];
   for (const k of ['type', 'sub', 'occasion', 'diet', 'ingredients', 'steps', 'equip']) if (Array.isArray(b[k]) && b[k].length) o[k] = b[k];
   if (b.title) { o.titleHe = b.title; if (!o.title) o.title = b.title; }
@@ -971,16 +1038,16 @@ const bookStatusAfterMade = (stars, again) => stars === 5 || (again === true && 
 /** רשומה חדשה בספר ממתכון של הסוכן: שומרת עותק של השם והתמונה, כדי שיישאר גם אם המתכון יימחק מהמאגר */
 function newBook(o, at) {
   return stamp(Object.assign({id: uid('b-'), recipeId: null, title: '', img: '', type: [], sub: [], cuisine: '', main: '', occasion: [], diet: [], kosher: '', prep: 0, total: 0, serves: 0, level: 0,
-    ingredients: [], steps: [], status: 'try', at: nowIso(at), made: [], notes: '', source: '', url: '', deleted: false}, o || {}), at);
+    ingredients: [], steps: [], status: 'try', rate: 0, fav: false, at: nowIso(at), made: [], notes: '', source: '', url: '', deleted: false}, o || {}), at);
 }
 const STATUS_ORDER = {week: 0, try: 1, made: 2, love: 2, fail: 3};
 /** [{b, r}] לפי סטטוס וחיפוש: השבוע, לנסות (לפי בחירה), הכנתי (לפי ההכנה האחרונה), לא הצליח */
 function bookList(book, byId, o) {
   o = o || {}; const when = b => (lastMade(b) || {}).at || b.at || '';
-  return live(book).map(b => ({b, r: bookRecipe(b, byId)})).filter(x => (!o.status || o.status === 'all' || x.b.status === o.status) && recipeSearch(Object.assign({}, x.r, {notes: [x.b.notes, ...(x.b.made || []).map(m => m.note)].join(' ')}), o.q))
+  return live(book).map(b => ({b, r: bookRecipe(b, byId)})).filter(x => (!o.status || o.status === 'all' || (o.status === 'fav' ? x.b.fav : x.b.status === o.status)) && recipeSearch(Object.assign({}, x.r, {notes: [x.b.notes, ...(x.b.made || []).map(m => m.note)].join(' ')}), o.q))
     .sort((a, b) => (STATUS_ORDER[a.b.status] ?? 1) - (STATUS_ORDER[b.b.status] ?? 1) || (when(a.b) < when(b.b) ? 1 : when(a.b) > when(b.b) ? -1 : 0));
 }
-const bookCounts = book => { const l = live(book), o = {all: l.length}; for (const s of STATUSES) o[s.k] = l.filter(b => b.status === s.k).length; return o; };
+const bookCounts = book => { const l = live(book), o = {all: l.length, fav: l.filter(b => b.fav).length}; for (const s of STATUSES) o[s.k] = l.filter(b => b.status === s.k).length; return o; };
 /** "השבוע" שעוד לא הוכנו: המספר האדום על הספר */
 const weekLeft = book => live(book).filter(b => b.status === 'week').length;
 
@@ -992,7 +1059,7 @@ function ingEmoji(name) { const b = stems(ingName(name)); let best = null; for (
 /** טקסט לוואטסאפ והעתקה (המבנה מאפיון התצוגה, סעיף 11). serves: המנות שנבחרו בדף. חלק ריק לא מופיע */
 function recipeText(r, serves) {
   const e = dishEmoji(r), sv = serves || r.serves, L = [`${e} *${titleOf(r)}* ${e}`], ings = dropEmptySubs(scaleQty(r.ingredients, r.serves || sv, sv || r.serves)), steps = dropEmptySubs(r.steps);
-  const meta = [r.prep && `⏱ הכנה: ${durText(r.prep)}`, r.total && `⌛ כולל: ${durText(r.total)}`, sv && `👥 מנות: ${qtyText(sv)}`, r.level && `📊 ${levelName(r.level)}`].filter(Boolean);
+  const meta = [r.prep && `⏱ הכנה: ${about(r, 'prep', durText(r.prep))}`, r.total && `⌛ כולל: ${about(r, 'total', durText(r.total))}`, sv && `👥 מנות: ${qtyText(sv)}`, r.level && `📊 ${levelName(r.level)}`].filter(Boolean);
   if (meta.length) L.push(meta.join(' · '));
   if (ings.length) L.push('', '🛒 *מצרכים:*', ...ings.map(x => x.head ? `*${x.name}*` : `${ingEmoji(x.name)} ${ingText(x)}`));
   if (steps.length) { let n = 0; L.push('', '👩‍🍳 *אופן ההכנה:*', ...steps.map(s => isSub(s) ? `*${s}*` : `${++n}. ${s}`)); }
@@ -1037,53 +1104,17 @@ function eveningNote(book, byId, plan, waiting, date) {
   return l.length ? {body: l.join(' · '), go: 'book'} : {body: waiting ? `יש ${waiting} מתכונים חדשים לעבור עליהם` : 'אפשר לבחור מהספר, או לחכות לסוכן הלילה', go: waiting ? 'rec' : 'book'};
 }
 
-/* =====================================================================
-   סטטיסטיקה
-   ===================================================================== */
-const STAT_KEYS = [{k: 'try', name: 'נבחר', color: '#166534'}, {k: 'save', name: 'שמור', color: '#0F766E'}, {k: 'skip', name: 'דולג', color: '#B45309'}, {k: 'no', name: 'נדחה', color: '#B91C1C'}, {k: 'ignored', name: 'התעלמות', color: '#A8A29E'}];
-const timeBand = t => !(t > 0) ? 'לא ידוע' : t <= 30 ? 'עד 30 דק׳' : t <= 60 ? '31–60 דק׳' : t <= 120 ? '61–120 דק׳' : 'יותר משעתיים';
-const STAT_BY = [
-  {k: 'cat', name: 'לפי קטגוריה', f: r => catName('type', (r.type || [])[0])}, {k: 'cuisine', name: 'לפי מטבח', f: r => catName('cuisine', r.cuisine || 'other')},
-  {k: 'source', name: 'לפי מקור', f: r => r.source || 'לא ידוע'}, {k: 'time', name: 'לפי זמן', f: r => timeBand(r.total), order: ['עד 30 דק׳', '31–60 דק׳', '61–120 דק׳', 'יותר משעתיים', 'לא ידוע']},
-  {k: 'match', name: 'לפי התאמה', f: (r, s) => matchBand(s).name, order: MATCH_BANDS.map(b => b.name)}, {k: 'lang', name: 'לפי שפה', f: r => r.lang === 'en' ? 'תורגם' : r.lang === 'he' ? 'עברית' : 'לא ידוע'},
-];
-const since = (days, now) => days ? nowIso(now - days * DAY) : '';
-/** o: {days: 0 = הכול, now, ignoreDays, profile, learn} */
-function statsPick(recipes, decisions, o) {
-  o = o || {}; const now = o.now || Date.now(), from = since(o.days, now), dm = decMap(decisions), ign = nowIso(now - (o.ignoreDays || 14) * DAY), learn = o.learn || {cat: {}, src: {}, loved: {}};
-  const found = (recipes || []).filter(r => !from || r.foundAt >= from), dec = live(decisions).filter(d => !from || d.at >= from), by = {};
-  for (const s of STAT_BY) by[s.k] = new Map();
-  for (const r of recipes || []) {
-    const d = dm.get(r.id), act = d && d.act !== 'open' ? d.act : r.foundAt < ign ? 'ignored' : '';
-    const at = d && d.act !== 'open' ? d.at : r.foundAt; if (!act || (from && at < from)) continue;
-    const score = matchScore(r, o.profile, learn).score;
-    for (const s of STAT_BY) { const n = s.f(r, score) || 'אחר', m = by[s.k]; if (!m.has(n)) m.set(n, {name: n, n: 0, try: 0, save: 0, skip: 0, no: 0, ignored: 0}); m.get(n)[act]++; m.get(n).n++; }
-  }
-  const out = {}; for (const s of STAT_BY) out[s.k] = [...by[s.k].values()].sort((a, b) => s.order ? s.order.indexOf(a.name) - s.order.indexOf(b.name) : b.n - a.n);
-  const rs = new Map(); for (const d of dec) if (d.act === 'no') { const k = d.reason || 'בלי סיבה'; rs.set(k, (rs.get(k) || 0) + 1); }
-  return {found: found.length, picked: dec.filter(d => d.act === 'try').length, rejected: dec.filter(d => d.act === 'no').length, by: out, reasons: [...rs].map(([name, n]) => ({name, n})).sort((a, b) => b.n - a.n)};
-}
-function statsCook(book, byId, o) {
-  o = o || {}; const now = o.now || Date.now(), from = since(o.days, now), l = live(book).map(b => ({b, r: bookRecipe(b, byId), made: (b.made || []).filter(m => !from || m.at >= from)}));
-  const cooked = l.filter(x => x.made.length), all = cooked.flatMap(x => x.made.map(m => ({m, r: x.r}))), avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : 0;
-  const picked = l.filter(x => !from || x.b.at >= from), first = cooked.map(x => { const f = x.b.made.reduce((m, y) => y.at < m ? y.at : m, x.b.made[0].at); return Math.max(0, (Date.parse(f) - Date.parse(x.b.at)) / DAY); }).filter(isFinite);
-  const group = f => { const m = new Map(); for (const x of all) { const k = f(x.r) || 'לא ידוע'; if (!m.has(k)) m.set(k, []); m.get(k).push(x.m.stars); } return [...m].map(([name, a]) => ({name, n: a.length, avg: avg(a)})).sort((a, b) => b.avg - a.avg || b.n - a.n); };
-  return {made: all.length, distinct: cooked.length, avg: avg(all.map(x => x.m.stars)), tryToMade: picked.length ? Math.round(picked.filter(x => (x.b.made || []).length).length / picked.length * 100) : 0, avgDays: avg(first),
-    by: {cat: group(r => catName('type', (r.type || [])[0])), source: group(r => r.source), cuisine: group(r => catName('cuisine', r.cuisine || 'other'))},
-    top: cooked.map(x => ({id: x.b.id, title: titleOf(x.r), n: x.made.length})).sort((a, b) => b.n - a.n).slice(0, 10), failed: l.filter(x => x.b.status === 'fail').map(x => ({id: x.b.id, title: titleOf(x.r)}))};
-}
-
 /* ---------- ייצוא לאקסל ---------- */
 const catList = r => [...(r.type || []).map(t => catName('type', t)), catName('cuisine', r.cuisine), catName('main', r.main), ...(r.occasion || []).map(x => catName('occasion', x)), ...(r.diet || []).map(x => catName('diet', x))].filter(x => x && x !== 'אחר');
 function bookRows(book, byId) {
-  return [['שם', 'סטטוס', 'קטגוריות', 'הכנה (דק׳)', 'כולל (דק׳)', 'מנות', 'קושי', 'כשרות', 'נבחר', 'הוכן', 'הכנות ודירוג', 'הערות', 'מצרכים', 'שלבים', 'מקור', 'קישור'],
-    ...bookList(book, byId).map(({b, r}) => [titleOf(r), statusOf(b.status).name, catList(r).join(', '), r.prep || '', r.total || '', r.serves || '', levelName(r.level), kosherName(r.kosher), String(b.at || '').slice(0, 10), (b.made || []).length,
+  return [['שם', 'סטטוס', 'קטגוריות', 'הכנה (דק׳)', 'כולל (דק׳)', 'מנות', 'קושי', 'כשרות', 'הציון שלי', 'ציון AI', 'נבחר', 'הוכן', 'הכנות ודירוג', 'הערות', 'מצרכים', 'שלבים', 'מקור', 'קישור'],
+    ...bookList(book, byId).map(({b, r}) => [titleOf(r), statusOf(b.status).name, catList(r).join(', '), r.prep || '', r.total || '', r.serves || '', levelName(r.level), kosherName(r.kosher), b.rate || '', recipeScore(r) || '', String(b.at || '').slice(0, 10), (b.made || []).length,
       (b.made || []).map(m => `${String(m.at).slice(0, 10)}: ${m.stars}/5${m.note ? ' ' + m.note : ''}`).join('\n'), b.notes || '', r.ingredients.map(ingText).join('\n'), (r.steps || []).join('\n'), r.source || '', r.url || ''])];
 }
 function recipeRows(recipes, decisions, o) {
   const dm = decMap(decisions), learn = o && o.learn;
-  return [['שם', 'התאמה', 'קטגוריות', 'כולל (דק׳)', 'קושי', 'כשרות', 'מקור', 'נמצא', 'מה עשיתי', 'סיבה', 'קישור'],
-    ...(recipes || []).map(r => { const d = dm.get(r.id); return [titleOf(r), matchScore(r, o && o.profile, learn).score, catList(r).join(', '), r.total || '', levelName(r.level), kosherName(r.kosher), r.source, String(r.foundAt).slice(0, 10), d ? (ACTS[d.act] || {}).name || '' : 'מחכה', d && d.reason || '', r.url]; })];
+  return [['שם', 'התאמה', 'ציון', 'פופולריות', 'קטגוריות', 'כולל (דק׳)', 'קושי', 'כשרות', 'מקור', 'נמצא', 'מה עשיתי', 'סיבה', 'קישור'],
+    ...(recipes || []).map(r => { const d = dm.get(r.id); const m = matchScore(r, o && o.profile, learn); return [titleOf(r), m.score, m.pts || '', popText(r), catList(r).join(', '), r.total || '', levelName(r.level), kosherName(r.kosher), r.source, String(r.foundAt).slice(0, 10), d ? (ACTS[d.act] || {}).name || '' : 'מחכה', d && d.reason || '', r.url]; })];
 }
 
 /* =====================================================================
@@ -1096,19 +1127,21 @@ function sourcesClean(raw) {
   return {v: 1, items: (raw && Array.isArray(raw.items) ? raw.items : []).filter(s => s && s.id && s.name).map(s => ({id: String(s.id), name: String(s.name), kind: SOURCE_KINDS[s.kind] ? s.kind : 'other', url: httpUrl(s.url),
     lang: s.lang === 'en' ? 'en' : 'he', access: s.access === 'agent' ? 'agent' : 'me', last: s.last && typeof s.last === 'object' ? {at: String(s.last.at || ''), ok: !!s.last.ok, n: +s.last.n || 0, note: String(s.last.note || '')} : null}))};
 }
-/** "הסוכן קורא" = רק מקור שהסוכן באמת משך ממנו מתכונים בריצה האחרונה */
-const srcAccess = s => s.access === 'agent' && s.last && s.last.ok && s.last.n > 0 ? 'agent' : 'me';
-/** קבוצות לפי סוג, עם "עברתי היום", בלי מקורות שמחקתי ועם מה שהוספתי וטרם נקרא */
-function sourcesView(src, notes, access, date) {
-  const rm = new Set(notesOf(notes, 'srcdel').map(n => n.sid)), vis = {}, g = new Map();
-  for (const n of notesOf(notes, 'visited')) if (!vis[n.sid] || n.date > vis[n.sid]) vis[n.sid] = n.date;
-  const mine = notesOf(notes, 'srcadd').filter(n => !(src || []).some(s => s.url && s.url === n.url)).map(n => ({id: n.id, name: n.name, url: n.url, kind: kindOfUrl(n.url), access: 'me', last: null, pending: true}));
-  for (const s of (src || []).concat(mine).filter(x => srcAccess(x) === access && !rm.has(x.id))) { if (!g.has(s.kind)) g.set(s.kind, []); g.get(s.kind).push(Object.assign({}, s, {visited: vis[s.id] || '', today: vis[s.id] === date})); }
-  return Object.keys(SOURCE_KINDS).filter(k => g.has(k)).map(k => ({kind: k, name: SOURCE_KINDS[k], list: g.get(k).sort((a, b) => a.today - b.today || (a.visited < b.visited ? -1 : a.visited > b.visited ? 1 : 0) || a.name.localeCompare(b.name))}));
+/** שתי קבוצות: מה שהסוכן קורא (אתרים) ומה שמיוז מביא (רשתות), וכמה כל אחד הביא: בסך הכול ובריצה האחרונה */
+function sourceStats(src, recipes, notes, run) {
+  const rm = new Set(notesOf(notes, 'srcdel').map(n => n.sid)), from = run && run.at ? nowIso(Date.parse(run.at) - ((run.mins || 75) + 5) * 6e4) : '9', tot = l => ({total: l.length, last: l.filter(r => r.foundAt >= from).length});
+  const web = (recipes || []).filter(r => r.via !== 'muse' && r.url), muse = (recipes || []).filter(r => r.via === 'muse'), used = new Set(), dom = u => domainOf(u).replace(/^(m|food|en)\./, '');
+  const list = (src || []).filter(s => !rm.has(s.id) && s.kind === 'site').map(s => { const d = dom(s.url), l = web.filter(r => { if (used.has(r.id)) return false; const x = dom(r.url); return d && (x === d || x.endsWith('.' + d) || d.endsWith('.' + x)); }); l.forEach(r => used.add(r.id)); return Object.assign({id: s.id, name: s.name, url: s.url, at: s.last ? s.last.at : '', note: s.last ? s.last.note : '', read: s.access === 'agent', ok: !!(s.last && s.last.ok)}, tot(l)); });
+  const rest = new Map(); for (const r of web) if (!used.has(r.id)) { const d = domainOf(r.url); if (!rest.has(d)) rest.set(d, []); rest.get(d).push(r); }
+  for (const [d, l] of rest) list.push(Object.assign({id: '', name: l[0].source || d, url: 'https://' + d, at: '', note: '', read: true, ok: true}, tot(l)));
+  for (const n of notesOf(notes, 'srcadd')) if (!(src || []).some(s => s.url && s.url === n.url)) list.push({id: n.id, name: n.name, url: n.url, at: '', note: '', read: true, ok: false, pending: true, total: 0, last: 0});
+  const by = (a, b) => b.total - a.total || a.name.localeCompare(b.name), net = k => Object.assign({kind: k, name: SOURCE_KINDS[k]}, tot(muse.filter(r => { const x = kindOfUrl(r.url); return (x === 'site' ? 'other' : x) === k; })));
+  return {agent: list.filter(x => x.read || x.total).sort(by), blocked: list.filter(x => !x.read && !x.total).sort(by), muse: ['instagram', 'facebook', 'tiktok', 'youtube', 'other'].map(net).filter(x => x.kind !== 'other' || x.total)};
 }
 const notesOf = (notes, kind) => live(notes).filter(n => n.kind === kind);
-function agentClean(raw) {
-  const arr = k => (raw && Array.isArray(raw[k]) ? raw[k] : []).filter(x => x && x.id), run = raw && raw.run && typeof raw.run === 'object' ? raw.run : null, R = x => ({at: String(x.at || ''), sites: Array.isArray(x.sites) ? x.sites.length : +x.sites || 0, n: +x.n || 0, failed: Array.isArray(x.failed) ? x.failed.length : +x.failed || 0, mins: +x.mins || 0, err: String(x.err || ''), text: String(x.text || ''), muse: +x.muse || 0, museOut: +x.museOut || 0});
+/** who: האדם שבמכשיר הזה. שאלות, לימוד וצילומים של אחרים לא מוצגים */
+function agentClean(raw, who) {
+  const arr = k => (raw && Array.isArray(raw[k]) ? raw[k] : []).filter(x => x && x.id && (!x.who || !who || x.who === who)), run = raw && raw.run && typeof raw.run === 'object' ? raw.run : null, R = x => ({at: String(x.at || ''), sites: Array.isArray(x.sites) ? x.sites.length : +x.sites || 0, n: +x.n || 0, failed: Array.isArray(x.failed) ? x.failed.length : +x.failed || 0, mins: +x.mins || 0, err: String(x.err || ''), text: String(x.text || ''), muse: +x.muse || 0, museOut: +x.museOut || 0});
   return {v: 1, run: run ? R(run) : null, runs: (raw && Array.isArray(raw.runs) ? raw.runs : []).filter(x => x && x.at).map(R).sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 30),
     questions: arr('questions').map(q => ({id: String(q.id), q: String(q.q || ''), options: strList(q.options || q.opts), profile: q.profile && typeof q.profile === 'object' ? q.profile : null})),
     learned: arr('learned').map(x => ({id: String(x.id), text: String(x.text || ''), at: String(x.at || '')})),
@@ -1199,6 +1232,8 @@ function makeXlsx(sheets){
 const REPO = {owner: 'nadavbenmenan', name: 'mevashlim-data', branch: 'main'};
 const repoUrl = path => `https://api.github.com/repos/${REPO.owner}/${REPO.name}/contents/${encodeURIComponent(path).replace(/%2F/g, '/')}`;
 const fileOut = (items, at) => ({v: 1, at: nowIso(at), items: mergeById(items, []).sort((a, b) => a.id < b.id ? -1 : 1)});
+/** כל מכשיר הוא אדם נפרד, עם תיקייה משלו. המתכונים משותפים. BIG: קובצי הספרייה הישנים */
+const PEOPLE = 'אנשים', LIB = 'ספרייה', personPath = (who, f) => `${PEOPLE}/${who}/${f}`, validWho = w => /^[a-z0-9]{2,24}$/.test(String(w || ''));
 /** תיבת הקליטה (מיוז): Issue במאגר הפרטי */
 const INBOX_URL = `https://api.github.com/repos/${REPO.owner}/${REPO.name}/issues`;
 /** ההודעה שנותנים למיוז (או לכל עוזר אחר). key: המפתח המוגבל, או כלום ואז נשאר מקום ריק */
@@ -1212,11 +1247,15 @@ Accept: application/vnd.github+json
 Content-Type: application/json
 
 גוף הבקשה (JSON), עם שני שדות: title ו-body. בתוך body טקסט JSON של כל המתכונים:
-{"title": "מתכונים ממיוז", "body": "{\\"recipes\\": [{\\"title\\": \\"שם המנה\\", \\"url\\": \\"קישור לפוסט\\", \\"source\\": \\"שם החשבון\\", \\"ingredients\\": [\\"2 בצלים\\"], \\"steps\\": [\\"לטגן 10 דקות\\"], \\"total\\": 30, \\"serves\\": 4, \\"img\\": \\"קישור לתמונה\\"}]}"}
+{"title": "מתכונים ממיוז", "body": "{\\"recipes\\": [{\\"title\\": \\"שם המנה\\", \\"url\\": \\"קישור לפוסט\\", \\"source\\": \\"שם החשבון\\", \\"ingredients\\": [\\"2 בצלים\\"], \\"steps\\": [\\"לטגן 10 דקות\\"], \\"total\\": 30, \\"serves\\": 4, \\"img\\": \\"קישור לתמונה\\", \\"views\\": 120000, \\"likes\\": 4300}]}"}
 
 כללים:
 • כל מתכון עם קישור לפוסט המקורי. בלי קישור לא שולחים.
 • רק מה שכתוב בפוסט או נאמר בסרטון. מה שלא ידוע משאירים ריק, לא מנחשים.
+• מצרכים עם כמויות, במידות של ישראל (גרם, מ״ל, כוסות, כפות). מתכון בלי כמויות לא נכנס.
+• תמונה של המנה בכל מתכון (img).
+• views ו-likes: המספרים שמופיעים בפוסט, כמו שהם. לא רואים מספר: משאירים 0.
+• לערבב מתכונים פופולריים וגם פחות מוכרים.
 • בלי מתכונים שכבר נשלחו.
 • תשובה 201 אומרת שההודעה התקבלה.
 אם אי אפשר לשלוח לכתובת: תן לי את אותו טקסט JSON כאן, ואדביק אותו באפליקציה.`;
@@ -1246,9 +1285,9 @@ function b64decode(t) {
   return s;
 }
 
-return {ACTS, AISLES, AISLE_WORDS, CARD_FIELDS, CAT_AXES, CAT_SORTS, CLASSES, DAY, DAY_NAMES, EQUIP, FRAC, GLUTEN, HE_MONTHS, HOUR,
+return {ACTS, AIR, CRITERIA, WEIGHTS, QUICK, DECK_SORTS, PEOPLE, LIB, personPath, validWho, about, popOf, popScore, popText, recipeScore, quickOk, listDiff, sourceStats, myRate, AISLES, AISLE_WORDS, CARD_FIELDS, CAT_AXES, CAT_SORTS, CLASSES, DAY, DAY_NAMES, EQUIP, FRAC, GLUTEN, HE_MONTHS, HOUR,
   INBOX_URL, ING_GROUPS, KOSHER_ICONS, KOSHER_NAMES, LEVEL_NAMES, MATCH_BANDS, MEATS, MIN, PREFS, PROFILE_DEF, PROFILE_FIELDS,
-  QWORDS, REASONS, REPO, SEC, SOURCE_KINDS, STATUSES, STATUS_ORDER, STAT_BY, STAT_KEYS, TZ_IL, UNIT_FORMS, VEGAN_NO, WHENS,
+  QWORDS, REASONS, REPO, SEC, SOURCE_KINDS, STATUSES, STATUS_ORDER, TZ_IL, UNIT_FORMS, VEGAN_NO, WHENS,
   addDays, agentClean, ago, aisleOf, appCfg, appCfgClean, applyAnswer, applyCatFix, axisOf, b64decode, b64encode, blank, bookCounts,
   bookList, bookRecipe, bookRows, bookStatusAfterMade, candidates, catGrid, catInfo, catItems, catList, catName, catView, cookSteps,
   dayLong, dayShort, daysBetween, decMap, decide, decisionOf, deckView, dishEmoji, dm, docxText, domainOf, dropEmptySubs, durText,
@@ -1258,7 +1297,7 @@ return {ACTS, AISLES, AISLE_WORDS, CARD_FIELDS, CAT_AXES, CAT_SORTS, CLASSES, DA
   minText, missingEquip, mmss, newBook, niceQty, normIng, normTitle, notesOf, nowIso, openQuestions, pad, parseIng, parseRaw,
   parseRecipeText, pdfLines, planOf, planPicks, pref, profileClean, profileLines, qVal, qtyText, recipeClass, recipeClean, recipeFromLd,
   recipeRows, recipeSearch, recipeText, recipesClean, repoUrl, scaleQty, setAppCfg, shopAdd, shopGroups, shopItem, shopLine,
-  shopText, similarTitle, sourceCounts, sourcesClean, sourcesView, srcAccess, statsCook, statsPick, statusOf, stems, stepIngredients,
-  stepTimers, strList, strListKeep, timeAgo, timeBand, titleOf, toMin, todayIL, uid, undoRec, unitText, validTime, weekDays,
+  shopText, similarTitle, sourceCounts, sourcesClean, statusOf, stems, stepIngredients,
+  stepTimers, strList, strListKeep, timeAgo, titleOf, toMin, todayIL, uid, undoRec, unitText, validTime, weekDays,
   weekLeft, museText, weekStart, weekday, whenOk, zonedMs};
 });
