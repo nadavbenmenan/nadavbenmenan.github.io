@@ -658,10 +658,13 @@ function cookSteps(steps) {
    ===================================================================== */
 const EQUIP = ['תנור', 'מיקרוגל', 'סיר לחץ', 'סיר בישול איטי', 'נינג׳ה / אייר פרייר', 'מעבד מזון', 'מיקסר', 'בלנדר מוט', 'גריל / מנגל', 'מחבת ברזל', 'סו-ויד', 'מכונת לחם', 'טאבון'];
 /** ממה מורכב הציון של מתכון. הסוכן נותן 1–10 לכל אחד מהחמישה הראשונים, והמשקלים (0–3) נקבעים בהגדרות */
-const CRITERIA = [{k: 'taste', ic: '😋', name: 'טעם ושילוב', def: 3}, {k: 'clear', ic: '📋', name: 'הסבר ברור', def: 2}, {k: 'easy', ic: '👌', name: 'קל להכין', def: 2}, {k: 'health', ic: '🥦', name: 'בריא', def: 1},
-  {k: 'cheap', ic: '🛒', name: 'מצרכים זולים וזמינים', def: 1}, {k: 'pop', ic: '🔥', name: 'פופולריות', def: 1}, {k: 'match', ic: '🎯', name: 'התאמה אליי', def: 0}];
-const WEIGHTS = [[0, 'לא נחשב'], [1, 'קצת'], [2, 'רגיל'], [3, 'הרבה']];
-const PROFILE_DEF = {w: Object.fromEntries(CRITERIA.map(c => [c.k, c.def])), name: '', kosher: 'none', diet: [], love: [], dislike: [], never: [], spicy: 'mild', maxWeek: 40, maxWeekend: 120, maxLevel: 2,
+const POP_MAIN = 8;
+const CRITERIA = [{k: 'pop', ic: '🔥', name: 'פופולריות (לייקים, תגובות, דירוג)', def: POP_MAIN}, {k: 'taste', ic: '😋', name: 'טעם ושילוב', def: 1}, {k: 'easy', ic: '👌', name: 'קל להכין', def: 1}, {k: 'health', ic: '🥦', name: 'בריא', def: 1},
+  {k: 'clear', ic: '📋', name: 'הסבר ברור', def: 0}, {k: 'cheap', ic: '🛒', name: 'מצרכים זולים וזמינים', def: 0}, {k: 'match', ic: '🎯', name: 'התאמה אליי', def: 0}];
+const WEIGHTS = [[0, 'לא נחשב'], [1, 'קצת'], [2, 'רגיל'], [3, 'הרבה'], [POP_MAIN, 'העיקר']];
+/** גרסת המשקלים: פרופיל ישן (לפני שהפופולריות נעשתה העיקר) מקבל את ברירת המחדל החדשה */
+const W_VER = 2;
+const PROFILE_DEF = {wv: W_VER, w: Object.fromEntries(CRITERIA.map(c => [c.k, c.def])), name: '', kosher: 'none', diet: [], love: [], dislike: [], never: [], spicy: 'mild', maxWeek: 40, maxWeekend: 120, maxLevel: 2,
   equip: ['תנור', 'מיקרוגל'], pantry: ['מלח', 'פלפל', 'שמן זית', 'סוכר', 'קמח', 'ביצים', 'בצל', 'שום', 'לימון', 'אורז', 'פסטה', 'רסק עגבניות'], serves: 2, cuisines: [], updatedAt: ''};
 /** השדות בטופס, בסדר המסך. w: מתי בשאלון הפתיחה (מסך) */
 const PROFILE_FIELDS = [
@@ -691,7 +694,7 @@ function profileClean(p) {
     else if (f.type === 'one') { const hit = f.options.find(x => String(x[0]) === String(v)); if (hit) o[f.k] = hit[0]; else if (typeof f.options[0][0] === 'number' && +v > 0) o[f.k] = +v; }
     else o[f.k] = strList(v);
   }
-  const w = p.w && typeof p.w === 'object' ? p.w : {}; o.w = Object.fromEntries(CRITERIA.map(c => [c.k, [0, 1, 2, 3].includes(w[c.k]) ? w[c.k] : c.def]));
+  const w = p.wv === W_VER && p.w && typeof p.w === 'object' ? p.w : {}; o.wv = W_VER; o.w = Object.fromEntries(CRITERIA.map(c => [c.k, WEIGHTS.some(x => x[0] === w[c.k]) ? w[c.k] : c.def]));
   o.updatedAt = String(p.updatedAt || '');
   return o;
 }
@@ -747,24 +750,26 @@ function aiClean(a) {
 /** נתוני פופולריות אמיתיים מהמקור: צפיות, לייקים, דירוג (מתוך 5) ומספר המדרגים. אין נתון: null */
 function popClean(p) {
   if (!p || typeof p !== 'object') return null; const o = {}, n = (k, hi) => { const v = num(p[k]); if (v > 0 && v <= hi) o[k] = v; };
-  n('views', 1e11); n('likes', 1e10); n('rating', 5); n('votes', 1e9); return o.views || o.likes || o.rating ? o : null;
+  n('views', 1e11); n('likes', 1e10); n('comments', 1e10); n('rating', 5); n('votes', 1e9); return o.views || o.likes || o.comments || o.rating ? o : null;
 }
-/** hot = פופולרי, low = פחות, na = אין נתון */
-function popOf(r) {
-  const p = r.pop; if (!p) return 'na';
-  if (p.rating && p.rating >= 4.4 && (p.votes == null || p.votes >= 20)) return 'hot';
-  return p.likes >= 3000 || p.views >= 50000 ? 'hot' : 'low';
-}
-/** 1–10, לפי הנתונים. 0 = אין נתון */
+/** 1–10, לפי כמה אנשים הגיבו למתכון. 0 = אין נתון. רשתות: לייקים + 3 לכל תגובה (או צפיות/20). אתרים: כל מדרג שווה 20 לייקים,
+    והדירוג עצמו מוסיף או מוריד. מעט מדרגים מתקרבים לממוצע (3.8), כדי ש-5 מ-12 אנשים לא יעקוף מתכון עם אלפי לייקים */
 function popScore(r) {
-  const p = r.pop; if (!p) return 0; const l = [p.likes, p.views && p.views / 20].filter(x => x > 0).map(x => 2 * Math.log10(x)); if (p.rating) l.push(p.rating * 2);
-  return clamp(Math.max(...l), 1, 10);
+  const p = r.pop; if (!p) return 0; const log = n => 2 * Math.log10(Math.max(n, 1)), l = [];
+  const social = Math.max((p.likes || 0) + 3 * (p.comments || 0), (p.views || 0) / 20); if (social) l.push(log(social));
+  if (p.rating) { const v = p.votes || 1; l.push(log(v * 20) + 1.5 * ((p.rating * v + 3.8 * 50) / (v + 50) - 4)); }
+  return l.length ? clamp(Math.max(...l), 1, 10) : 0;
 }
+/** hot = פופולרי (בערך 3,000 לייקים, או 130 מדרגים עם דירוג טוב), low = פחות, na = אין נתון */
+function popOf(r) { const s = popScore(r); return !s ? 'na' : s >= 6.95 ? 'hot' : 'low'; }
 const bigNum = n => n >= 1e6 ? +(n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : String(n);
-const popText = r => { const p = r.pop; return !p ? '' : [p.rating && `★ ${p.rating}${p.votes ? ` (${bigNum(p.votes)})` : ''}`, p.likes && bigNum(p.likes) + ' לייקים', p.views && bigNum(p.views) + ' צפיות'].filter(Boolean).join(' · '); };
-/** ציון 1–10 (ספרה אחת אחרי הנקודה) לפי המשקלים שלי. 0 = הסוכן עוד לא נתן ציון. מה שאין לו נתון לא נחשב */
+const popText = r => { const p = r.pop; return !p ? '' : [p.rating && `★ ${p.rating}${p.votes ? ` (${bigNum(p.votes)})` : ''}`, p.likes && bigNum(p.likes) + ' לייקים', p.comments && bigNum(p.comments) + ' תגובות', p.views && bigNum(p.views) + ' צפיות'].filter(Boolean).join(' · '); };
+/** מתכון לא ברור או לא טוב לא נכנס למאגר, ואם כבר נכנס לא מוצג */
+const MIN_AI = 5, goodEnough = r => !r.ai || (r.ai.clear >= MIN_AI && r.ai.taste >= MIN_AI);
+/** ציון 1–10 (ספרה אחת אחרי הנקודה) לפי המשקלים שלי, בעיקר פופולריות. 0 = הסוכן עוד לא נתן ציון. בלי נתוני פופולריות: נחשב נמוך, כדי שלא יעקוף מתכון שאנשים אהבו */
+const POP_UNKNOWN = 4;
 function recipeScore(r, profile, match) {
-  if (!r.ai) return 0; const w = (profile || PROFILE_DEF).w || PROFILE_DEF.w, v = Object.assign({}, r.ai, {pop: popScore(r), match: match > 0 ? match / 10 : 0}); let s = 0, n = 0;
+  if (!r.ai) return 0; const w = (profile || PROFILE_DEF).w || PROFILE_DEF.w, v = Object.assign({}, r.ai, {pop: popScore(r) || POP_UNKNOWN, match: match > 0 ? match / 10 : 0}); let s = 0, n = 0;
   for (const c of CRITERIA) if (w[c.k] > 0 && v[c.k] > 0) { s += v[c.k] * w[c.k]; n += w[c.k]; }
   return n ? Math.round(s / n * 10) / 10 : 0;
 }
@@ -798,7 +803,7 @@ const MEATS = ['chicken', 'beef', 'fish'];
 /** סינון קשיח: false = המתכון לא מוצג בכלל. (מתכון בספר תמיד מוצג: הבדיקה הזו לא רצה עליו) */
 function hardFilter(r, profile, keepDisliked) {
   const p = profile || PROFILE_DEF, d = p.diet || [], names = ingNames(r);
-  if (r.paid) return false;
+  if (r.paid || (!keepDisliked && !goodEnough(r))) return false;
   if ((p.never || []).some(x => names.some(n => ingMatch(x, n)))) return false;
   if (!keepDisliked && (p.dislike || []).some(x => names.some(n => ingMatch(x, n)))) return false;
   if (p.kosher === 'no-mix' && r.kosher === 'mixed') return false;
@@ -923,7 +928,7 @@ function candidates(recipes, decisions, o) {
   return out;
 }
 const SORT = {match: (a, b) => b.score - a.score, ai: (a, b) => (b.pts || 0) - (a.pts || 0), pop: (a, b) => popScore(b.r) - popScore(a.r), new: (a, b) => a.r.foundAt < b.r.foundAt ? 1 : a.r.foundAt > b.r.foundAt ? -1 : 0, fast: (a, b) => (a.r.total || 1e6) - (b.r.total || 1e6)};
-const DECK_SORTS = [['match', 'התאמה אליי'], ['ai', 'ציון'], ['pop', 'פופולריות'], ['new', 'חדש'], ['fast', 'מהיר']];
+const DECK_SORTS = [['ai', 'ציון'], ['match', 'התאמה אליי'], ['pop', 'פופולריות'], ['new', 'חדש'], ['fast', 'מהיר']];
 const byScore = (a, b) => (a.act === 'skip') - (b.act === 'skip') || b.score - a.score || (a.r.foundAt < b.r.foundAt ? 1 : a.r.foundAt > b.r.foundAt ? -1 : 0) || (a.r.id < b.r.id ? -1 : 1);
 /** סינונים מהירים, אפשר כמה יחד. AIR: גם כשרק הטקסט מזכיר אייר פרייר */
 const AIR = 'נינג׳ה / אייר פרייר', airRe = /אייר[ -]?פרייר|נינג[׳'`]?ה|airfryer|air fryer/i;
@@ -1003,7 +1008,7 @@ function catGrid(items, axis, ctx) {
   const rank = x => { const k = pin.indexOf(x.key); return !x.total ? 2000 + x.i : k >= 0 ? k : 100 + x.i; };
   return out.sort((a, b) => rank(a) - rank(b));
 }
-const CAT_SORTS = [['match', 'התאמה אליי'], ['ai', 'ציון'], ['pop', 'פופולריות'], ['new', 'חדש'], ['fast', 'מהיר'], ['stars', 'הדירוג שלי'], ['made', 'הוכן הכי הרבה']];
+const CAT_SORTS = [['ai', 'ציון'], ['match', 'התאמה אליי'], ['pop', 'פופולריות'], ['new', 'חדש'], ['fast', 'מהיר'], ['stars', 'הדירוג שלי'], ['made', 'הוכן הכי הרבה']];
 /** הציון שלי 1–10. בלי ציון: לפי הכוכבים של ההכנה האחרונה */
 const myRate = b => b ? b.rate || ((lastMade(b) || {}).stars || 0) * 2 : 0;
 const lastMade = b => (b && b.made || []).reduce((m, x) => !m || x.at > m.at ? x : m, null);
@@ -1247,14 +1252,15 @@ Accept: application/vnd.github+json
 Content-Type: application/json
 
 גוף הבקשה (JSON), עם שני שדות: title ו-body. בתוך body טקסט JSON של כל המתכונים:
-{"title": "מתכונים ממיוז", "body": "{\\"recipes\\": [{\\"title\\": \\"שם המנה\\", \\"url\\": \\"קישור לפוסט\\", \\"source\\": \\"שם החשבון\\", \\"ingredients\\": [\\"2 בצלים\\"], \\"steps\\": [\\"לטגן 10 דקות\\"], \\"total\\": 30, \\"serves\\": 4, \\"img\\": \\"קישור לתמונה\\", \\"views\\": 120000, \\"likes\\": 4300}]}"}
+{"title": "מתכונים ממיוז", "body": "{\\"recipes\\": [{\\"title\\": \\"שם המנה\\", \\"url\\": \\"קישור לפוסט\\", \\"source\\": \\"שם החשבון\\", \\"ingredients\\": [\\"2 בצלים\\"], \\"steps\\": [\\"לטגן 10 דקות\\"], \\"total\\": 30, \\"serves\\": 4, \\"img\\": \\"קישור לתמונה\\", \\"views\\": 120000, \\"likes\\": 4300, \\"comments\\": 75}]}"}
 
 כללים:
 • כל מתכון עם קישור לפוסט המקורי. בלי קישור לא שולחים.
 • רק מה שכתוב בפוסט או נאמר בסרטון. מה שלא ידוע משאירים ריק, לא מנחשים.
 • מצרכים עם כמויות, במידות של ישראל (גרם, מ״ל, כוסות, כפות). מתכון בלי כמויות לא נכנס.
 • תמונה של המנה בכל מתכון (img).
-• views ו-likes: המספרים שמופיעים בפוסט, כמו שהם. לא רואים מספר: משאירים 0.
+• likes, comments ו-views: המספרים שמופיעים בפוסט, כמו שהם. לפיהם נקבע הציון של המתכון, אז חשוב לשלוח אותם. לא רואים מספר: משאירים 0.
+• רק מתכונים ברורים: כל המצרכים, הכמויות והשלבים. הסבר חלקי לא נכנס.
 • לערבב מתכונים פופולריים וגם פחות מוכרים.
 • בלי מתכונים שכבר נשלחו.
 • תשובה 201 אומרת שההודעה התקבלה.
@@ -1285,7 +1291,7 @@ function b64decode(t) {
   return s;
 }
 
-return {ACTS, AIR, CRITERIA, WEIGHTS, QUICK, DECK_SORTS, PEOPLE, LIB, personPath, validWho, about, popOf, popScore, popText, recipeScore, quickOk, listDiff, sourceStats, myRate, AISLES, AISLE_WORDS, CARD_FIELDS, CAT_AXES, CAT_SORTS, CLASSES, DAY, DAY_NAMES, EQUIP, FRAC, GLUTEN, HE_MONTHS, HOUR,
+return {goodEnough, MIN_AI, ACTS, AIR, CRITERIA, WEIGHTS, QUICK, DECK_SORTS, PEOPLE, LIB, personPath, validWho, about, popOf, popScore, popText, recipeScore, quickOk, listDiff, sourceStats, myRate, AISLES, AISLE_WORDS, CARD_FIELDS, CAT_AXES, CAT_SORTS, CLASSES, DAY, DAY_NAMES, EQUIP, FRAC, GLUTEN, HE_MONTHS, HOUR,
   INBOX_URL, ING_GROUPS, KOSHER_ICONS, KOSHER_NAMES, LEVEL_NAMES, MATCH_BANDS, MEATS, MIN, PREFS, PROFILE_DEF, PROFILE_FIELDS,
   QWORDS, REASONS, REPO, SEC, SOURCE_KINDS, STATUSES, STATUS_ORDER, TZ_IL, UNIT_FORMS, VEGAN_NO, WHENS,
   addDays, agentClean, ago, aisleOf, appCfg, appCfgClean, applyAnswer, applyCatFix, axisOf, b64decode, b64encode, blank, bookCounts,
