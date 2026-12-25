@@ -598,7 +598,7 @@ function item(id){
   if(!id) return null; const c = C(), x = c.items.find(y => y.b ? y.b.id === id || y.b.recipeId === id : y.r.id === id); if(x) return x;
   const r = c.byId.get(id); return r ? Object.assign({r, b: null, act: ל.decisionOf(DECS(), id)?.act || '', cls: ''}, ל.matchScore(r, PROF, c.o.learn)) : null;
 }
-const deck = o => ל.deckView(C().recs, DECS(), Object.assign({}, C().o, {source: D.config.srcFilter || '', when: D.config.whenFilter || 'all', quick: D.config.quick || [], sort: D.config.sort || 'match'}, o));
+const deck = o => ל.deckView(C().recs, DECS(), Object.assign({}, C().o, {source: D.config.srcFilter || '', when: D.config.whenFilter || 'all', quick: D.config.quick || [], sort: D.config.sort || 'ai'}, o));
 function persist(name){ store(PFX + FILES[name], JSON.stringify(D.file[name])); }
 function saveItems(name, recs){
   if(!recs || !recs.length) return;
@@ -694,10 +694,10 @@ function renderRecs(){
     + (q.length ? `<div class="flag"><span>🤖 ${q.length === 1 ? 'לסוכן יש שאלה' : `לסוכן יש ${q.length} שאלות`}</span><button type="button" data-goq>לענות ›</button></div>` : '');
   const src = ל.sourceCounts(c.recs, DECS(), c.o), sf = D.config.srcFilter || '', wf = D.config.whenFilter || 'all';
   if(sf && !src.some(s => s.name === sf)) src.push({name: sf, n: 0});
-  const qk = D.config.quick || [], so = D.config.sort || 'match'; $('rc-src').hidden = src.length < 2 && !sf; $('rc-when').hidden = !all.length && wf === 'all' && !qk.length;
+  const qk = D.config.quick || [], so = D.config.sort || 'ai'; $('rc-src').hidden = src.length < 2 && !sf; $('rc-when').hidden = !all.length && wf === 'all' && !qk.length;
   $('rc-src').innerHTML = [['', '🌐 כל האתרים', ''], ...src.map(s => [s.name, s.name, s.n])].map(([k, n, t]) => `<button type="button" data-src="${esc(k)}" class="${k === sf ? 'on' : ''}" dir="auto">${esc(n)}${t === '' ? '' : ` <small>${t}</small>`}</button>`).join('');
   const none = wf === 'all' && !qk.length;
-  $('rc-when').innerHTML = `<button type="button" data-sort>⇅ ${ל.DECK_SORTS.find(x => x[0] === so)?.[1] || 'התאמה אליי'}</button><button type="button" data-when="all" class="${none ? 'on' : ''}">הכול</button>`
+  $('rc-when').innerHTML = `<button type="button" data-sort>⇅ ${ל.DECK_SORTS.find(x => x[0] === so)?.[1] || 'ציון'}</button><button type="button" data-when="all" class="${none ? 'on' : ''}">הכול</button>`
     + ל.QUICK.map(k => `<button type="button" data-quick="${k.k}" aria-pressed="${qk.includes(k.k)}" class="${qk.includes(k.k) ? 'on' : ''}">${k.ic} ${k.name}</button>`).join('') + ל.WHENS.filter(w => w.k !== 'all').map(w => `<button type="button" data-when="${w.k}" class="${w.k === wf ? 'on' : ''}">${w.name}</button>`).join('');
   const rows = ל.homeRows(c.recs, DECS(), Object.assign({}, c.o, {source: sf, when: wf, q: recQ, quick: qk, sort: so}));
   $('rc-body').innerHTML = rows.map(w => `<button type="button" class="row-h${w.cls ? ' cls' : ''}" data-deck="${w.key}"><b>${w.ic} ${esc(w.name)}</b><span>${w.list.length} ›</span></button>
@@ -711,7 +711,7 @@ $('scr-rec').addEventListener('click', e => {
   const t = e.target, s = t.closest('[data-src]'), w = t.closest('[data-when]'), d = t.closest('[data-deck]'), m = t.closest('[data-rid]');
   if(s) return saveConfig({srcFilter: s.dataset.src}); if(w){ const k = w.dataset.when; return saveConfig(k === 'all' ? {whenFilter: 'all', quick: []} : {whenFilter: D.config.whenFilter === k ? 'all' : k}); }
   const qb = t.closest('[data-quick]')?.dataset.quick, ql = D.config.quick || []; if(qb) return saveConfig({quick: ql.includes(qb) ? ql.filter(x => x !== qb) : [...ql, qb]});
-  if(t.closest('[data-sort]')) return sheet('מיון', ל.DECK_SORTS.map(([k, n]) => [(k === (D.config.sort || 'match') ? '✓ ' : '• ') + n, () => saveConfig({sort: k})]));
+  if(t.closest('[data-sort]')) return sheet('מיון', ל.DECK_SORTS.map(([k, n]) => [(k === (D.config.sort || 'ai') ? '✓ ' : '• ') + n, () => saveConfig({sort: k})]));
   if(d) return openDeck(d.dataset.deck); if(m) return openRec(m.dataset.rid);
   if(t.closest('[data-nt]')){ store(PFX + 'הודעה.נסגרה', ל.appCfg().notice); return renderRecs(); } if(t.closest('[data-goq]')) return show('agent');
 });
@@ -813,8 +813,8 @@ function setFav(id){ const b = bookGet(id); if(b) saveItems('book', [Object.assi
 function rateHtml(x){
   const b = x.b, a = x.r.ai, pop = ל.popText(x.r); if(!b && !x.pts && !pop) return '';
   return `<div class="card rate">${b ? `<div class="rh"><b>הציון שלי</b><button type="button" class="fv" data-a="fav" aria-pressed="${!!b.fav}" aria-label="מועדף">${b.fav ? '❤️' : '🤍'}</button></div><div class="rn" role="radiogroup" aria-label="הציון שלי, 1 עד 10">${Array.from({length: 10}, (_, i) => `<button type="button" role="radio" aria-checked="${b.rate === i + 1}" data-rt="${i + 1}" class="${b.rate === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('')}</div>` : ''}
-    ${x.pts ? `<div class="ai">${pt(x)}<b>ציון AI</b>${a.why ? ' · ' + esc(a.why) : ''}<div class="note" style="margin:4px 0 0">${ל.CRITERIA.filter(c => a[c.k]).map(c => `${c.ic} ${c.name} ${a[c.k]}`).join(' · ')}</div></div>` : b ? '<div class="note">הסוכן ייתן ציון בריצה הבאה</div>' : ''}
-    ${pop ? `<div class="ai">${ל.popOf(x.r) === 'hot' ? '🔥 פופולרי' : '🌙 פחות פופולרי'} · ${esc(pop)}</div>` : ''}</div>`;
+    ${pop ? `<div class="ai">${ל.popOf(x.r) === 'hot' ? '🔥 פופולרי' : '🌙 פחות פופולרי'} · ${esc(pop)}</div>` : x.pts ? '<div class="ai">אין נתוני פופולריות, ולכן הציון נמוך יותר</div>' : ''}
+    ${x.pts ? `<div class="ai">${pt(x)}<b>ציון</b> · ${PROF.w.pop >= 8 ? 'בעיקר לפי פופולריות' : 'לפי המשקלים שלך'}</div><div class="ai"><b>מה הסוכן חושב</b>${a.why ? ' · ' + esc(a.why) : ''}<div class="note" style="margin:4px 0 0">${ל.CRITERIA.filter(c => a[c.k]).map(c => `${c.ic} ${c.name} ${a[c.k]}`).join(' · ')}</div></div>` : b ? '<div class="note">הסוכן ייתן ציון בריצה הבאה</div>' : ''}</div>`;
 }
 const catTags = r => [...r.type.map(k => ['type', k]), ['cuisine', r.cuisine], ['main', r.main], ...r.occasion.map(k => ['occasion', k]), ...r.diet.map(k => ['diet', k])].map(([a, k]) => ל.catInfo(a, k)).filter(c => c && c.key !== 'other').map(c => `<span class="tag">${c.ic} ${esc(c.name)}</span>`).join('');
 function renderRec(){
@@ -903,7 +903,7 @@ function renderCats(){
   $('ct-body').innerHTML = `<div class="tiles">${g.map(t => `<button type="button" class="tile${t.total ? '' : ' no'}${t.hidden ? ' hid' : ''}" data-cat="${t.key}">${t.total ? `<span class="pic" style="--h:${hueOf(ax + t.key)}">${t.cover ? `<img ${/^https?:/.test(t.cover) ? `src="${esc(t.cover)}"` : `data-loc="${esc(t.cover)}" src="data:,"`} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="picFail(this)">` : ''}</span>` : ''}
     <span class="ic">${t.ic}</span><span class="tx"><b>${esc(t.name)}</b><small>${t.total ? [t.total, t.inBook && t.inBook + ' בספר', t.fresh && nMany(t.fresh, 'חדש אחד', 'חדשים')].filter(Boolean).join(' · ') : 'אין עדיין'}</small></span></button>`).join('')}</div>`;
 }
-const catF = ax => Object.assign({time: 0, level: 0, kosher: '', onlyBook: false, sort: 'match'}, D.config.catF?.[ax]);
+const catF = ax => Object.assign({time: 0, level: 0, kosher: '', onlyBook: false, sort: 'ai'}, D.config.catF?.[ax]);
 function renderCatPage(items, ax){
   const c = ל.catInfo(ax, CT.cat); if(!c){ CT.cat = null; return renderCats(); } const f = catF(ax), v = ל.catView(items, Object.assign({axis: ax, cat: CT.cat, sub: CT.sub}, f), C().o);
   const b = (k, on, t) => `<button type="button" data-f="${k}" class="${on ? 'on' : ''}">${t}</button>`;
@@ -1678,7 +1678,7 @@ const PAGES = [
     <div class="note">אסימון מסוג Fine-grained, רק על ${ל.REPO.name}, עם שתי הרשאות: Contents ו-Actions (קריאה וכתיבה).</div>`],
   ['recs', '🍽️', 'מתכונים ותזכורות', () => 'תזכורת ערב ' + (pref('eveningOn') ? pref('eveningAt') : 'כבויה'), () => ['eveningOn', 'eveningAt', 'planOn', 'planAt', 'askReason', 'showEmpty'].map(prefRow).join('') + profField(ל.PROFILE_FIELDS.find(f => f.k === 'serves')) + (NATIVE ? '' : '<div class="note">התזכורות עובדות רק באפליקציה שבטלפון</div>')],
   ['prof', '🥘', 'פרופיל טעם', () => 'מה אוהבים, אלרגיות, זמן, ציוד', () => profForm()],
-  ['score', '★', 'חישוב הציון', () => 'מה חשוב לך בציון של מתכון', () => `<div class="note">הסוכן נותן לכל מתכון 1–10 בחמישה נושאים. כאן קובעים כמה כל נושא נחשב, והציון מתעדכן מיד. נושא בלי נתון לא מוריד.</div>` + ל.CRITERIA.map(c => field(c.ic + ' ' + c.name, optRow('w:' + c.k, ל.WEIGHTS, PROF.w[c.k]))).join('') + `<div class="btns">${act('wreset', '↺ ברירת מחדל')}</div>`
+  ['score', '★', 'חישוב הציון', () => 'מה חשוב לך בציון של מתכון', () => `<div class="note">הציון הוא בעיקר פופולריות: לייקים, תגובות, ודירוג הגולשים באתרים. השאר משלים אותו. כאן קובעים כמה כל נושא נחשב, והציון מתעדכן מיד. מתכון לא ברור או לא טוב לא נכנס בכלל.</div>` + ל.CRITERIA.map(c => field(c.ic + ' ' + c.name, optRow('w:' + c.k, ל.WEIGHTS, PROF.w[c.k]))).join('') + `<div class="btns">${act('wreset', '↺ ברירת מחדל')}</div>`
     + (l => l.length ? `<h2 class="sec-h">הציון הכי גבוה עכשיו</h2>${l.map(x => lrow(x)).join('')}` : '<div class="note">עוד אין ציונים. הסוכן ייתן בריצה הבאה</div>')(C().items.filter(x => x.pts).sort((a, b) => b.pts - a.pts).slice(0, 3))],
   ['look', '🎨', 'תצוגה ולשוניות', () => ({system: 'לפי הטלפון', light: 'בהיר', dark: 'כהה'})[D.config.theme || 'system'], () => field('מראה: בהיר / כהה', optRow('theme', [['system', 'לפי הטלפון'], ['light', 'בהיר'], ['dark', 'כהה']], D.config.theme || 'system')) + field('גודל תצוגה', optRow('size', SIZES, D.config.size || 'auto'))
     + field('צבע ראשי', `<div class="sws">${ACCENTS.map(a => `<button type="button" data-o="accent" data-v="${a[0]}" style="background:${a[2]}" class="${(D.config.accent || '') === a[0] ? 'on' : ''}" aria-label="${a[1]}"></button>`).join('')}</div>`)
