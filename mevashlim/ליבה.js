@@ -1228,15 +1228,20 @@ function sourceStats(src, recipes, notes, run) {
 }
 const notesOf = (notes, kind) => live(notes).filter(n => n.kind === kind);
 /** who: האדם שבמכשיר הזה. שאלות, לימוד וצילומים של אחרים לא מוצגים */
+/** גרסה שהסוכן הכין בענן, ומחכה לאישור. כל מצב אחר: null */
+function releaseClean(r) {
+  if (!r || typeof r !== 'object' || r.state !== 'ready' || !/^[0-9a-f]{40}$/.test(r.sha || '') || !(+r.v > 0)) return null;
+  return {v: +r.v, sha: r.sha, tid: String(r.tid || ''), at: String(r.at || ''), text: String(r.text || ''), changes: strList(r.changes).slice(0, 12), shots: strList(r.shots).filter(p => /^תמונות\/גרסה\/[\w-]+\.jpg$/.test(p)).slice(0, 4)};
+}
 function agentClean(raw, who) {
   const arr = k => (raw && Array.isArray(raw[k]) ? raw[k] : []).filter(x => x && x.id && (!x.who || !who || x.who === who)), run = raw && raw.run && typeof raw.run === 'object' ? raw.run : null, R = x => ({at: String(x.at || ''), sites: Array.isArray(x.sites) ? x.sites.length : +x.sites || 0, n: +x.n || 0, failed: Array.isArray(x.failed) ? x.failed.length : +x.failed || 0, mins: +x.mins || 0, err: String(x.err || ''), text: String(x.text || ''), muse: +x.muse || 0, museOut: +x.museOut || 0, kind: x.kind === 'task' ? 'task' : 'run'});
   return {v: 1, run: run ? R(run) : null, runs: (raw && Array.isArray(raw.runs) ? raw.runs : []).filter(x => x && x.at).map(R).sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 30),
     questions: arr('questions').map(q => ({id: String(q.id), q: String(q.q || ''), options: strList(q.options || q.opts), profile: q.profile && typeof q.profile === 'object' ? q.profile : null})),
     learned: arr('learned').map(x => ({id: String(x.id), text: String(x.text || ''), at: String(x.at || '')})),
     replies: arr('replies').map(x => ({id: String(x.id), fid: String(x.fid || ''), text: String(x.text || ''), done: x.done !== false})),
-    answers: arr('answers').filter(x => x.text).map(x => ({id: String(x.id), at: String(x.at || ''), kind: x.kind === 'task' ? 'task' : 'run', tid: String(x.tid || ''), text: String(x.text), recipes: strList(x.recipes).slice(0, 40), ok: x.ok !== false})).sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 40),
+    answers: arr('answers').filter(x => x.text).map(x => ({id: String(x.id), at: String(x.at || ''), kind: x.kind === 'task' || x.kind === 'app' ? x.kind : 'run', tid: String(x.tid || ''), text: String(x.text), recipes: strList(x.recipes).slice(0, 40), ok: x.ok !== false, app: !!x.app, needsApp: !!x.needsApp})).sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 40),
     imgDone: arr('imgDone').map(x => ({id: String(x.id), text: String(x.text || ''), at: String(x.at || '')})).slice(-10),
-    inboxDone: arr('inboxDone').map(x => ({id: String(x.id), text: String(x.text || ''), added: +x.added || 0, dropped: +x.dropped || 0, at: String(x.at || '')})).slice(-200), app: appCfgClean(raw && raw.app)};
+    inboxDone: arr('inboxDone').map(x => ({id: String(x.id), text: String(x.text || ''), added: +x.added || 0, dropped: +x.dropped || 0, at: String(x.at || '')})).slice(-200), app: appCfgClean(raw && raw.app), release: releaseClean(raw && raw.release)};
 }
 const openQuestions = (agent, notes) => (agent && agent.questions || []).filter(q => !notesOf(notes, 'answer').some(n => n.qid === q.id));
 /** המשימות ששלחתי, מהחדשה: {n, a}. a = התשובה, או null כל עוד מחכים */
