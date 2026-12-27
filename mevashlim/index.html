@@ -65,16 +65,13 @@ html.has-timer main.screen{padding-top:calc(var(--st) + 48px)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 /* ---------- סרגל תחתון ---------- */
 #nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--sb))}
-#navs{display:flex;overflow-x:auto;scrollbar-width:none;justify-content:space-between;padding-inline:4px;scroll-snap-type:x proximity}
-#navs::-webkit-scrollbar{display:none}
-#nav button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--mute);padding:7px 4px;flex:1 0 78px;scroll-snap-align:start;white-space:nowrap}
+/* השורה התחתונה קבועה: כל הלשוניות נכנסות לרוחב, בלי גלילה */
+#navs{display:flex;padding-inline:4px;container-type:inline-size;overflow:hidden;touch-action:manipulation}
+#nav button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-size:clamp(8px,2.85cqw,11.5px);color:var(--mute);padding:7px 0;flex:1 1 0;min-width:0;white-space:nowrap}
 #nav button svg{width:26px;height:26px}
 #nav button.on{color:var(--accent);font-weight:600}
-#nav .nb{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+#nav .nb{position:absolute;top:2px;right:max(0px,calc(50% - 24px));min-width:18px;height:18px;border-radius:9px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 [data-gear].upd::after{content:"";position:absolute;top:5px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:#DC2626}
-#navs.more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent)}
-#navs.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
-#navs.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
 #fab{position:fixed;left:16px;bottom:calc(var(--nav-h) + 16px + var(--sb));z-index:15;width:56px;height:56px;border-radius:18px;border:0;background:var(--accent);color:var(--onacc);font-size:28px;line-height:1;box-shadow:0 6px 18px rgba(60,20,0,.3)}
 /* ---------- ראש מסך ---------- */
 .hello{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
@@ -135,6 +132,7 @@ html.has-timer main.screen{padding-top:calc(var(--st) + 48px)}
 .lrow input{pointer-events:none}
 /* ---------- קטגוריות ---------- */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles-h{font-size:16px;margin:18px 0 8px}.tiles-h:first-child{margin-top:4px}
 .tile{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;border:0;padding:0;text-align:right;color:#fff;box-shadow:var(--sh)}
 .tile .pic{position:absolute;inset:0;display:block;background:linear-gradient(150deg,hsl(var(--h) 45% 52%),hsl(var(--h) 50% 28%))!important}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.68))}
@@ -350,7 +348,7 @@ a.src{color:var(--accent);font-weight:600;text-decoration:none}
 #dock h2{font-size:17px;margin:0 0 8px}#dock .day{box-shadow:none;background:var(--bg)}
 html.desk body{padding-bottom:30px}
 html.desk #nav{top:0;right:0;left:auto;width:220px;border-top:0;border-left:1px solid var(--line);padding:20px 10px}
-html.desk #navs{flex-direction:column;-webkit-mask-image:none!important;mask-image:none!important;gap:4px}
+html.desk #navs{flex-direction:column;container-type:normal;overflow:visible;gap:4px}
 html.desk #nav button{flex:none;flex-direction:row;gap:12px;font-size:15px;padding:11px 14px;border-radius:12px}
 html.desk #nav button.on{background:var(--soft)}
 html.desk #nav .nb{position:static;margin-inline-start:auto}
@@ -375,7 +373,7 @@ html.desk #dlg-rec .rp-foot{position:sticky}html.desk #dlg-rec{padding-bottom:0}
   <input id="rc-q" class="q" type="search" autocomplete="off" placeholder="שם או מצרך, גם עם טעויות" aria-label="חיפוש במתכונים" hidden>
   <div id="rc-flags"></div>
   <div class="seg" id="rc-from" aria-label="מאיפה המתכון"></div>
-  <div class="chips" id="rc-src" aria-label="סינון לפי אתר"></div>
+  <div class="chips" id="rc-style" aria-label="סגנון"></div>
   <div class="chips" id="rc-when" aria-label="מיון וסינון"></div>
   <div id="rc-body"></div>
 </main>
@@ -641,7 +639,6 @@ function C(){
   if(_c) return _c;
   const fixes = ל.notesOf(NOTES(), 'catfix'), all = allRecs(), recs = fixes.length ? all.map(r => ל.applyCatFix(r, fixes)) : all, byId = new Map(recs.map(r => [r.id, r]));
   const o = {profile: PROF, book: BOOK(), learn: ל.learnFrom(DECS(), BOOK(), recs)}; o.cands = ל.candidates(recs, DECS(), o);
-  o.small = ל.smallSources(recs);
   return _c = {recs, byId, o, items: ל.catItems(recs, DECS(), o)};
 }
 /** מתכון לפי מזהה של מתכון או של רשומה בספר: {r, b, score, why, missing, act, cls} */
@@ -649,9 +646,7 @@ function item(id){
   if(!id) return null; const c = C(), x = c.items.find(y => y.b ? y.b.id === id || y.b.recipeId === id : y.r.id === id); if(x) return x;
   const r = c.byId.get(id); return r ? Object.assign({r, b: null, act: ל.decisionOf(DECS(), id)?.act || '', cls: ''}, ל.matchScore(r, PROF, c.o.learn)) : null;
 }
-/** הסינון לפי אתר. אתר שיש בו פחות מ-5 מתכונים נמצא תחת "אחר" */
-const srcNow = () => { const s = D.config.srcFilter || ''; return s && C().o.small.has(s) ? ל.OTHER_SRC : s; };
-const deck = o => ל.deckView(C().recs, DECS(), Object.assign({}, C().o, {source: srcNow(), from: D.config.fromFilter || '', prep: D.config.prepMax || 0, when: D.config.whenFilter || 'all', quick: D.config.quick || [], sort: D.config.sort || 'ai'}, o));
+const deck = o => ל.deckView(C().recs, DECS(), Object.assign({}, C().o, {from: D.config.fromFilter || '', prep: D.config.prepMax || 0, when: D.config.whenFilter || 'all', quick: D.config.quick || [], sort: D.config.sort || 'ai'}, o));
 function persist(name){ store(PFX + FILES[name], JSON.stringify(D.file[name])); }
 function saveItems(name, recs){
   if(!recs || !recs.length) return;
@@ -750,26 +745,25 @@ function renderRecs(){
   const un = unread(); if(un.length) $('rc-flags').innerHTML += `<div class="flag"><span>💬 ${un.length === 1 ? 'הסוכן ענה לך' : `${un.length} תשובות חדשות מהסוכן`}</span><button type="button" data-goq>לקריאה ›</button></div>`;
   const ff = D.config.fromFilter || '', pm = D.config.prepMax || 0, nf = k => k ? all.filter(x => ל.fromOf(x.r) === k).length : all.length, fr = ל.FROM.filter(f => f.k !== 'mine' || ff === 'mine');
   $('rc-from').hidden = !ff && !fr.every(f => nf(f.k)); $('rc-from').innerHTML = [{k: '', ic: '', name: 'הכול'}, ...fr].map(f => `<button type="button" data-from="${f.k}" aria-pressed="${f.k === ff}" class="${f.k === ff ? 'on' : ''}">${f.ic} ${f.name} <small>${nf(f.k)}</small></button>`).join('');
-  const src = ל.sourceCounts(c.recs, DECS(), Object.assign({}, c.o, {from: ff})), sf = srcNow(), wf = D.config.whenFilter || 'all';
-  if(sf && !src.some(s => s.name === sf)) src.push({name: sf, n: 0});
-  const qk = D.config.quick || [], so = D.config.sort || 'ai'; $('rc-src').hidden = src.length < 2 && !sf; $('rc-when').hidden = !all.length && wf === 'all' && !qk.length && !pm;
-  $('rc-src').innerHTML = [['', 'כל המקורות', ''], ...src.map(s => [s.name, s.name, s.n])].map(([k, n, t]) => `<button type="button" data-src="${esc(k)}" class="${k === sf ? 'on' : ''}" dir="auto">${esc(n)}${t === '' ? '' : ` <small>${t}</small>`}</button>`).join('');
+  const wf = D.config.whenFilter || 'all', gs = ל.STYLE_GROUPS.map(g => Object.assign({n: all.filter(x => ל.styleGroup(x.r) === g.key).length}, g)), sg = gs.some(g => g.key === D.config.styleGroup) ? D.config.styleGroup : '';
+  const qk = D.config.quick || [], so = D.config.sort || 'ai'; $('rc-style').hidden = !all.length && !sg; $('rc-when').hidden = !all.length && wf === 'all' && !qk.length && !pm;
+  $('rc-style').innerHTML = [{key: '', ic: '', name: 'כל הסגנונות', n: ''}, ...gs.filter(g => g.n || g.key === sg)].map(g => `<button type="button" data-sg="${g.key}" aria-pressed="${g.key === sg}" class="${g.key === sg ? 'on' : ''}">${g.ic} ${g.name}${g.n === '' ? '' : ` <small>${g.n}</small>`}</button>`).join('');
   const none = wf === 'all' && !qk.length && !pm;
   $('rc-when').innerHTML = `<button type="button" data-sort>⇅ ${ל.DECK_SORTS.find(x => x[0] === so)?.[1] || 'ציון'}</button><button type="button" data-when="all" class="${none ? 'on' : ''}">הכול</button><button type="button" data-prep class="${pm ? 'on' : ''}">⏱ ${pm ? `עד ${pm} דק׳ עבודה` : 'זמן עבודה'}</button>`
     + ל.QUICK.map(k => `<button type="button" data-quick="${k.k}" aria-pressed="${qk.includes(k.k)}" class="${qk.includes(k.k) ? 'on' : ''}">${k.ic} ${k.name}</button>`).join('') + ל.WHENS.filter(w => w.k !== 'all').map(w => `<button type="button" data-when="${w.k}" class="${w.k === wf ? 'on' : ''}">${w.name}</button>`).join('');
-  const rows = ל.homeRows(c.recs, DECS(), Object.assign({}, c.o, {source: sf, from: ff, prep: pm, when: wf, q: recQ, quick: qk, sort: so}));
+  const rows = ל.homeRows(c.recs, DECS(), Object.assign({}, c.o, {group: sg, from: ff, prep: pm, when: wf, q: recQ, quick: qk, sort: so}));
   $('rc-body').innerHTML = (rows[0]?.near ? NEAR : '') + (rows.map(w => `<button type="button" class="row-h${w.cls ? ' cls' : ''}" data-deck="${w.key}"><b>${w.ic} ${esc(w.name)}</b><span>${w.list.length} ›</span></button>
     <div class="strip">${w.list.slice(0, 20).map(miniHtml).join('')}${w.list.length > 20 ? `<button type="button" class="mini more" data-deck="${w.key}">עוד ${w.list.length - 20} ›</button>` : ''}</div>`).join('')
-    || `<div class="empty">${recQ || sf || ff || !none ? 'לא נמצא מתכון' : c.recs.length ? '🎉 עברת על הכול' : tokenOk() ? 'הסוכן ירוץ בלילה. אפשר גם להריץ עכשיו: סוכן ← ▶' : 'עוד אין מתכונים. מחברים את הסוכן בהגדרות, או מוסיפים מתכון עם +'}</div>`);
+    || `<div class="empty">${recQ || sg || ff || !none ? 'לא נמצא מתכון' : c.recs.length ? '🎉 עברת על הכול' : tokenOk() ? 'הסוכן ירוץ בלילה. אפשר גם להריץ עכשיו: סוכן ← ▶' : 'עוד אין מתכונים. מחברים את הסוכן בהגדרות, או מוסיפים מתכון עם +'}</div>`);
 }
 $('rc-q').oninput = () => { recQ = $('rc-q').value; renderRecs(); };
 $('rc-find').onclick = () => { const h = $('rc-q').hidden; $('rc-q').hidden = !h; if(h) $('rc-q').focus(); else{ recQ = $('rc-q').value = ''; renderRecs(); } };
-$('rc-tinder').onclick = () => openDeck(D.config.deckCat || 'all');
+$('rc-tinder').onclick = () => openDeck(ל.catInfo('style', D.config.deckCat) ? D.config.deckCat : 'all');
 $('scr-rec').addEventListener('click', e => {
-  const t = e.target, s = t.closest('[data-src]'), w = t.closest('[data-when]'), d = t.closest('[data-deck]'), m = t.closest('[data-rid]');
-  if(s) return saveConfig({srcFilter: s.dataset.src}); if(w){ const k = w.dataset.when; return saveConfig(k === 'all' ? {whenFilter: 'all', quick: [], prepMax: 0} : {whenFilter: D.config.whenFilter === k ? 'all' : k}); }
+  const t = e.target, s = t.closest('[data-sg]'), w = t.closest('[data-when]'), d = t.closest('[data-deck]'), m = t.closest('[data-rid]');
+  if(s) return saveConfig({styleGroup: s.dataset.sg}); if(w){ const k = w.dataset.when; return saveConfig(k === 'all' ? {whenFilter: 'all', quick: [], prepMax: 0} : {whenFilter: D.config.whenFilter === k ? 'all' : k}); }
   const qb = t.closest('[data-quick]')?.dataset.quick, ql = D.config.quick || []; if(qb) return saveConfig({quick: ql.includes(qb) ? ql.filter(x => x !== qb) : [...ql, qb]});
-  const fb = t.closest('[data-from]'); if(fb) return saveConfig({fromFilter: fb.dataset.from, srcFilter: ''}); if(t.closest('[data-prep]')) return prepSheet(D.config.prepMax || 0, m => saveConfig({prepMax: m}));
+  const fb = t.closest('[data-from]'); if(fb) return saveConfig({fromFilter: fb.dataset.from}); if(t.closest('[data-prep]')) return prepSheet(D.config.prepMax || 0, m => saveConfig({prepMax: m}));
   if(t.closest('[data-sort]')) return sheet('מיון', ל.DECK_SORTS.map(([k, n]) => [(k === (D.config.sort || 'ai') ? '✓ ' : '• ') + n, () => saveConfig({sort: k})]));
   if(d) return openDeck(d.dataset.deck); if(m) return openRec(m.dataset.rid);
   if(t.closest('[data-nt]')){ store(PFX + 'הודעה.נסגרה', ל.appCfg().notice); return renderRecs(); } if(t.closest('[data-goq]')) return show('agent');
@@ -804,9 +798,9 @@ function cardHtml(x, back){
 }
 function renderDeck(){
   if(!$('dlg-deck').open) return;
-  const cats = [{k: 'all', n: 'הכול'}, {k: 'q-protein', n: '💪 עתיר חלבון'}, ...ל.axisOf('type').cats.map(c => ({k: c.key, n: c.ic + ' ' + c.name})), ...ל.CLASSES.map(c => ({k: c.k, n: c.ic + ' ' + c.short})), {k: 'saved', n: '🔖 שמורים'}].map(c => Object.assign(c, {c: deck({cat: c.k}).length})).filter(c => c.c || c.k === 'all' || c.k === DK.cat);
+  const cats = [{k: 'all', n: 'הכול'}, {k: 'q-protein', n: '💪 עתיר חלבון'}, ...ל.axisOf('style').cats.map(c => ({k: c.key, n: c.ic + ' ' + c.name})), ...ל.CLASSES.map(c => ({k: c.k, n: c.ic + ' ' + c.short})), {k: 'saved', n: '🔖 שמורים'}].map(c => Object.assign(c, {c: deck({cat: c.k}).length})).filter(c => c.c || c.k === 'all' || c.k === DK.cat);
   $('dk-cats').innerHTML = cats.map(c => `<button type="button" data-dc="${c.k}" class="${c.k === DK.cat ? 'on' : ''}">${esc(c.n)} <small>${c.c}</small></button>`).join('');
-  const sf = srcNow(), ff = ל.FROM.find(f => f.k === D.config.fromFilter), pm = D.config.prepMax; $('dk-src').innerHTML = sf ? `<button type="button" aria-label="ביטול הסינון לפי אתר">📍 <bdi>${esc(sf)}</bdi> ✕</button> ` : '';
+  const ff = ל.FROM.find(f => f.k === D.config.fromFilter), pm = D.config.prepMax; $('dk-src').innerHTML = '';
   $('dk-src').innerHTML += ל.QUICK.filter(k => (D.config.quick || []).includes(k.k)).map(k => `<button type="button" data-qx="${k.k}" aria-label="ביטול הסינון ${k.name}">${k.ic} ${k.name} ✕</button> `).join('');
   $('dk-src').innerHTML += (ff ? `<button type="button" data-xf="fromFilter" aria-label="ביטול הסינון ${ff.name}">${ff.ic} ${ff.name} ✕</button> ` : '') + (pm ? `<button type="button" data-xf="prepMax" aria-label="ביטול הסינון לפי זמן עבודה">⏱ עד ${pm} דק׳ עבודה ✕</button>` : '');
   const l = deckList();
@@ -814,8 +808,8 @@ function renderDeck(){
   document.querySelectorAll('.tacts button').forEach(b => b.disabled = b.dataset.dk === 'undo' ? !UNDO.length : !l.length);
   const top = $('dk-area').querySelector('.tcard:not(.back)'); if(top) bindDrag(top, l[0].r.id);
 }
-$('dk-cats').onclick = e => { const b = e.target.closest('[data-dc]'); if(!b) return; DK.cat = b.dataset.dc; DK.front = null; if(DK.cat === 'all' || ל.catInfo('type', DK.cat)) saveConfig({deckCat: DK.cat}, true); renderDeck(); };
-$('dk-src').onclick = e => { const b = e.target.closest('button'), q = b?.dataset.qx; if(b?.dataset.xf) return saveConfig({[b.dataset.xf]: ''}); if(b) saveConfig(q ? {quick: D.config.quick.filter(x => x !== q)} : {srcFilter: ''}); };
+$('dk-cats').onclick = e => { const b = e.target.closest('[data-dc]'); if(!b) return; DK.cat = b.dataset.dc; DK.front = null; if(DK.cat === 'all' || ל.catInfo('style', DK.cat)) saveConfig({deckCat: DK.cat}, true); renderDeck(); };
+$('dk-src').onclick = e => { const b = e.target.closest('button'), q = b?.dataset.qx; if(b?.dataset.xf) return saveConfig({[b.dataset.xf]: ''}); if(q) saveConfig({quick: D.config.quick.filter(x => x !== q)}); };
 /** גרירה: ימינה = לנסות, שמאלה = לא, למעלה = שמירה. נגיעה בלי תנועה = דף המתכון */
 function bindDrag(el, id){
   let x0 = 0, y0 = 0, dx = 0, dy = 0, drag = false; const st = c => el.querySelector('.stamp.' + c).style;
@@ -876,10 +870,10 @@ function rateHtml(x){
     ${pop ? `<div class="ai">${ל.popOf(x.r) === 'hot' ? '🔥 פופולרי' : '🌙 פחות פופולרי'} · ${esc(pop)}</div>` : x.pts ? '<div class="ai">אין נתוני פופולריות, ולכן הציון נמוך יותר</div>' : ''}
     ${x.pts ? `<div class="ai">${pt(x)}<b>ציון</b> · ${PROF.w.pop >= 8 ? 'בעיקר לפי פופולריות' : 'לפי המשקלים שלך'}</div><div class="ai"><b>מה הסוכן חושב</b>${a.why ? ' · ' + esc(a.why) : ''}<div class="note" style="margin:4px 0 0">${ל.CRITERIA.filter(c => a[c.k]).map(c => `${c.ic} ${c.name} ${a[c.k]}`).join(' · ')}</div></div>` : b ? '<div class="note">הסוכן ייתן ציון בריצה הבאה</div>' : ''}</div>`;
 }
-const catTags = r => [...r.type.map(k => ['type', k]), ['cuisine', r.cuisine], ['main', r.main], ...r.occasion.map(k => ['occasion', k]), ...r.diet.map(k => ['diet', k])].map(([a, k]) => [a, ל.catInfo(a, k)]).filter(([, c]) => c && c.key !== 'other').map(([a, c]) => `<button type="button" class="tag" data-ax="${a}" data-tag="${esc(c.key)}">${c.ic} ${esc(c.name)}</button>`).join('');
+const catTags = r => [['style', ל.styleOf(r)], ...ל.axisOf('how').cats.filter(c => ל.inCat(r, 'how', c.key)).map(c => ['how', c.key]), ['cuisine', r.cuisine], ['main', r.main], ...r.occasion.map(k => ['occasion', k]), ...r.diet.map(k => ['diet', k])].map(([a, k]) => [a, ל.catInfo(a, k)]).filter(([, c]) => c && c.key !== 'other').map(([a, c]) => `<button type="button" class="tag" data-ax="${a}" data-tag="${esc(c.key)}">${c.ic} ${esc(c.name)}</button>`).join('');
 /** לחיצה על תגית בדף המתכון: סוגר את מה שפתוח ופותח את הקטגוריה */
 function openCat(ax, k){
-  document.querySelectorAll('dialog[open]').forEach(d => d.close()); saveConfig({catAxis: ax}, true); CT.q = $('ct-q').value = ''; show('cats'); CT.cat = k; CT.sub = ''; CT.y = 0; renderCats();
+  document.querySelectorAll('dialog[open]').forEach(d => d.close()); saveConfig({catTab: ax}, true); CT.q = $('ct-q').value = ''; show('cats'); CT.cat = k; CT.sub = ''; CT.y = 0; renderCats();
 }
 function renderRec(){
   if(!$('dlg-rec').open) return; const x = item(RP.id); if(!x){ $('dlg-rec').close(); return; }
@@ -935,9 +929,10 @@ $('rp-edit').onclick = () => { const x = item(RP.id); if(x?.b) editBook(x.b.id);
 async function editCats(id){
   const x = item(id); if(!x) return; const r = x.r;
   const v = await ask('✏️ קטגוריות', [], {ok: 'שמירה', html: catPicker(r), init: d => catPickerBind(d, r.sub), read: d => catPickerRead(d)}); if(!v) return;
+  if(!r.style && v.style === ל.styleOf(r)) v.style = '';   // לא נגעו בסגנון: ממשיך להיות מחושב
   if(!v.type.length) v.type = ['other']; saveNote(Object.assign({id: 'cf:' + r.id, kind: 'catfix', recipeId: r.id}, v)); toast('✓ נשמר. הסוכן ילמד מזה'); renderRec();
 }
-const catPicker = r => ל.CAT_AXES.filter(a => a.cats.some(c => !c.auto)).map(a => `<div class="field"><label>${a.name}</label><div class="opts" data-ax="${a.key}"${a.multi ? ' data-multi' : ''}>${a.cats.filter(c => !c.auto).map(c => `<button type="button" data-k="${c.key}" class="${[].concat(r[a.key] || []).includes(c.key) ? 'on' : ''}">${c.ic} ${esc(c.name)}</button>`).join('')}</div>${a.key === 'type' ? `<div class="opts" data-ax="sub" data-multi style="margin-top:8px"></div>` : ''}</div>`).join('');
+const catPicker = r => ל.CAT_AXES.filter(a => a.cats.some(c => !c.auto)).map(a => `<div class="field"><label>${a.name}</label><div class="opts" data-ax="${a.key}"${a.multi ? ' data-multi' : ''}>${a.cats.filter(c => !c.auto).map(c => `<button type="button" data-k="${c.key}" class="${(a.key === 'style' ? [ל.styleOf(r)] : [].concat(r[a.key] || [])).includes(c.key) ? 'on' : ''}">${c.ic} ${esc(c.name)}</button>`).join('')}</div>${a.key === 'type' ? `<div class="opts" data-ax="sub" data-multi style="margin-top:8px"></div>` : ''}</div>`).join('');
 function catPickerBind(d, sub){
   const box = d.querySelector('[data-ax=sub]'); let on = new Set(sub || []);
   const subs = () => { on = new Set([...on, ...[...box.querySelectorAll('.on')].map(b => b.dataset.k)]); const seen = new Map(); d.querySelectorAll('[data-ax=type] .on').forEach(b => (ל.catInfo('type', b.dataset.k)?.subs || []).forEach(s => seen.set(s.key, s.name)));
@@ -951,11 +946,11 @@ const catPickerRead = d => { const o = {}; d.querySelectorAll('[data-ax]').forEa
    קטגוריות: רשת אריחים לפי ציר, ובתוך כל אריח רשימה עם סינון ומיון
    ===================================================================== */
 const CT = {cat: null, sub: '', q: ''};
-const axisNow = () => ל.axisOf(D.config.catAxis || 'type').key;
+const axisNow = () => ל.axisOf(D.config.catTab || 'style').key;
 /** שורה של מתכון (קטגוריות, ספר, תוצאות חיפוש) */
 function lrow(x, o){
   const r = x.r, b = x.b, m = b && ל.lastMade(b), n = b?.made?.length || 0, id = b ? b.id : r.id, cls = x.cls && ל.CLASSES.find(c => c.k === x.cls);
-  const s = o?.book ? [ל.catName('type', r.type[0]), m ? `הוכן ${nMany(n, 'פעם אחת', 'פעמים')} · אחרון ${ל.dm(m.at)}` : 'נבחר ' + ל.dm(b.at)] : [r.total && ל.about(r, 'total', ל.durText(r.total)), ל.levelName(r.level), b && n ? (n > 1 ? `הוכן ${n} פעמים` : '✓ הכנתי ' + ל.dm(m.at)) : r.source];
+  const s = o?.book ? [ל.catName('style', ל.styleOf(r)), m ? `הוכן ${nMany(n, 'פעם אחת', 'פעמים')} · אחרון ${ל.dm(m.at)}` : 'נבחר ' + ל.dm(b.at)] : [r.total && ל.about(r, 'total', ל.durText(r.total)), ל.levelName(r.level), b && n ? (n > 1 ? `הוכן ${n} פעמים` : '✓ הכנתי ' + ל.dm(m.at)) : r.source];
   const mine = ל.myRate(b), e = b ? (b.fav ? '<span aria-label="מועדף">❤️</span>' : '') + (mine ? `<span class="mr" aria-label="הציון שלי ${mine}">${mine}</span>` : `<span role="img" aria-label="${ל.statusOf(b.status).name}">${ל.statusOf(b.status).ic}</span>`) + (o?.book ? pt(x.pts == null ? {pts: ל.recipeScore(r, PROF)} : x) : '') : (cls ? `<small>${cls.ic}</small>` : '') + (x.act === 'save' ? '<small>🔖</small>' : '') + pt(x) + pc(x.score);
   return `<button type="button" class="lrow${SEL?.has(id) ? ' sel' : ''}" data-rid="${esc(id)}" draggable="${DESK}">${SEL && o?.book ? `<input type="checkbox" tabindex="-1"${SEL.has(id) ? ' checked' : ''} aria-label="סימון">` : ''}${pic(r)}<span class="b"><span class="t" dir="auto">${esc(ל.titleOf(r))}</span><span class="s">${esc(s.filter(Boolean).join(' · '))}</span></span><span class="e">${e}</span></button>`;
 }
@@ -965,8 +960,10 @@ function renderCats(){
   $('ct-axes').innerHTML = ל.CAT_AXES.map(a => `<button type="button" role="tab" aria-selected="${a.key === ax}" data-ax="${a.key}" class="${a.key === ax ? 'on' : ''}">${a.name}</button>`).join(''); $('ct-axes').hidden = !!CT.q.trim();
   if(CT.q.trim()){ const v = ל.catView(items, {q: CT.q}, C().o); $('ct-body').innerHTML = v.list.length ? `${v.near ? NEAR : ''}<div class="note">${nRec(v.list.length)}</div>` + v.list.slice(0, 200).map(x => lrow(x)).join('') : '<div class="empty">לא נמצא מתכון</div>'; return; }
   const g = ל.catGrid(items, ax, {profile: PROF, pin: D.config.catPin?.[ax], hide: D.config.catHide?.[ax], showEmpty: pref('showEmpty'), showHidden: CT.hidden});
-  $('ct-body').innerHTML = `<div class="tiles">${g.map(t => `<button type="button" class="tile${t.total ? '' : ' no'}${t.hidden ? ' hid' : ''}" data-cat="${t.key}">${t.total ? `<span class="pic" style="--h:${hueOf(ax + t.key)}">${t.cover ? `<img ${/^https?:/.test(t.cover) ? `src="${esc(t.cover)}"` : `data-loc="${esc(t.cover)}" src="data:,"`} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="picFail(this)">` : ''}</span>` : ''}
-    <span class="ic">${t.ic}</span><span class="tx"><b>${esc(t.name)}</b><small>${t.total ? [t.total, t.inBook && t.inBook + ' בספר', t.fresh && nMany(t.fresh, 'חדש אחד', 'חדשים')].filter(Boolean).join(' · ') : 'אין עדיין'}</small></span></button>`).join('')}</div>`;
+  const tile = t => `<button type="button" class="tile${t.total ? '' : ' no'}${t.hidden ? ' hid' : ''}" data-cat="${t.key}">${t.total ? `<span class="pic" style="--h:${hueOf(ax + t.key)}">${t.cover ? `<img ${/^https?:/.test(t.cover) ? `src="${esc(t.cover)}"` : `data-loc="${esc(t.cover)}" src="data:,"`} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="picFail(this)">` : ''}</span>` : ''}
+    <span class="ic">${t.ic}</span><span class="tx"><b>${esc(t.name)}</b><small>${t.total ? [t.total, t.inBook && t.inBook + ' בספר', t.fresh && nMany(t.fresh, 'חדש אחד', 'חדשים')].filter(Boolean).join(' · ') : 'אין עדיין'}</small></span></button>`;
+  const pinned = D.config.catPin?.[ax] || [], secs = ax === 'style' ? [{name: 'למעלה', l: g.filter(t => pinned.includes(t.key))}, ...ל.STYLE_GROUPS.map(s => ({name: s.ic + ' ' + s.name, l: g.filter(t => t.g === s.key && !pinned.includes(t.key))}))] : [{name: '', l: g}];
+  $('ct-body').innerHTML = secs.filter(s => s.l.length).map(s => `${s.name ? `<h2 class="tiles-h">${s.name}</h2>` : ''}<div class="tiles">${s.l.map(tile).join('')}</div>`).join('');
 }
 const catF = ax => Object.assign({time: 0, prep: 0, level: 0, kosher: '', onlyBook: false, sort: 'ai'}, D.config.catF?.[ax]);
 function renderCatPage(items, ax){
@@ -980,7 +977,7 @@ function renderCatPage(items, ax){
 $('ct-q').oninput = () => { CT.q = $('ct-q').value; renderCats(); };
 $('scr-cats').addEventListener('click', e => {
   const q = s => e.target.closest(s), ax = axisNow(); let b;
-  if(b = q('[data-ax]')) return saveConfig({catAxis: b.dataset.ax});
+  if(b = q('[data-ax]')) return saveConfig({catTab: b.dataset.ax});
   if(b = q('[data-cat]')){ if(b.classList.contains('no')) return; CT.cat = b.dataset.cat; CT.sub = ''; CT.y = scrollY; renderCats(); return scrollTo(0, 0); }
   if(q('[data-back]')){ CT.cat = null; renderCats(); return scrollTo(0, CT.y || 0); }
   if(b = q('[data-sub]')){ CT.sub = b.dataset.sub; return renderCats(); }
@@ -1677,7 +1674,7 @@ const FAB = {rec: 'הוספה', book: 'מתכון חדש', src: 'מקור חדש
 function show(s){
   if(!SCREENS.includes(s)) s = HOME_SCR; if(SEL && s !== 'book') selEnd(); if(s === 'prefs' && screen !== 'prefs') pfPage = null; if(s === 'cats' && screen === 'cats') CT.cat = null;
   screen = s; for(const x of SCREENS) $('scr-' + x).hidden = x !== s; $('fab').hidden = !FAB[s]; $('fab').setAttribute('aria-label', FAB[s] || '');
-  document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.scr === s); b.setAttribute('aria-current', b.dataset.scr === s ? 'page' : 'false'); }); renderAll(); document.querySelector(`#nav button[data-scr="${s}"]`)?.scrollIntoView({inline: 'center', block: 'nearest'}); setTimeout(navEdges, 300); scrollTo(0, 0);
+  document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.scr === s); b.setAttribute('aria-current', b.dataset.scr === s ? 'page' : 'false'); }); renderAll(); scrollTo(0, 0);
 }
 function renderAll(){
   applyNav(); navBadges();
@@ -1694,11 +1691,9 @@ $('fab').onclick = () => screen === 'src' ? addSource() : screen === 'book' ? sh
   : sheet('הוספה', [['📋 הדבקת מתכון', () => pasteRecipe()], ['🔗 מקישור', () => linkRecipe()], ['📄 ממסמך', () => fileRecipe()], ['✏️ הוספה ידנית', () => editBook()], ['📥 הדבקה ממיוז', () => pasteInbox()], ['⏱ טיימר', () => newTimer()]]);
 let DAY_NOW = today(); setInterval(() => { if(!document.hidden && today() !== DAY_NOW){ DAY_NOW = today(); changed(); } }, 3e4);
 const navButtons = () => [...document.querySelectorAll('#nav button[data-scr]')], navName = b => [...b.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim();
-function navEdges(){ const n = $('navs'), max = n.scrollWidth - n.clientWidth, x = Math.abs(n.scrollLeft); n.classList.toggle('more-l', max - x > 2); n.classList.toggle('more-r', x > 2 && max > 2); }
-$('navs').addEventListener('scroll', navEdges, {passive: true}); addEventListener('resize', navEdges);
 function applyNav(){
   const order = D.config.navOrder || [], hidden = new Set(D.config.navHidden || []), key = JSON.stringify([order, [...hidden]]); if(key === applyNav.k) return; applyNav.k = key; const btns = navButtons();
-  const idx = b => { const i = order.indexOf(b.dataset.scr); return b.dataset.scr === 'prefs' ? 999 : i < 0 ? 500 + SCREENS.indexOf(b.dataset.scr) : i; }; btns.sort((a, b) => idx(a) - idx(b)).forEach(b => { b.hidden = hidden.has(b.dataset.scr) && !NAV_FIXED.includes(b.dataset.scr); $('navs').appendChild(b); }); setTimeout(navEdges);
+  const idx = b => { const i = order.indexOf(b.dataset.scr); return b.dataset.scr === 'prefs' ? 999 : i < 0 ? 500 + SCREENS.indexOf(b.dataset.scr) : i; }; btns.sort((a, b) => idx(a) - idx(b)).forEach(b => { b.hidden = hidden.has(b.dataset.scr) && !NAV_FIXED.includes(b.dataset.scr); $('navs').appendChild(b); });
 }
 /* ---------- מחשב: קניות והשבוע בצד, גרירת מתכון ליום, מקשים בטינדר ---------- */
 function deskApply(){ DESK = !!DESK_MQ?.matches; document.documentElement.classList.toggle('desk', DESK); $('dock').hidden = !DESK; applyTheme(); renderAll(); }

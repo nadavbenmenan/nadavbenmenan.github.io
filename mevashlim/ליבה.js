@@ -119,11 +119,64 @@ const PREFS = [
 function pref(config, k) { const p = PREFS.find(x => x.k === k); return config && config[k] != null ? config[k] : p ? p.def : undefined; }
 
 /* =====================================================================
-   טבלת הקטגוריות: 5 צירים. הסוכן מסווג רק לפי המפתחות האלה (הוראות לסוכן.md).
+   טבלת הקטגוריות. הציר הראשון, "סגנון", הוא החלוקה הראשית בבית ובקטגוריות. הסוכן מסווג רק לפי המפתחות האלה (הוראות לסוכן.md).
    hidden: "אחר" בציר שאין לו "אחר" משלו. מוצג רק כשיש בו משהו
    ===================================================================== */
 const S = (key, name) => ({key, name});
+/* ---------- סגנונות: כל מתכון מקבל סגנון אחד, הכלל הראשון שמתאים לשם. מחושב לבד גם למתכון חדש. תיקון ידני (style) גובר. "איך מכינים" (HOW): אפשר כמה ---------- */
+const STYLE_GROUPS = [{key: 'meal', ic: '🍗', name: 'עיקריות'}, {key: 'dough', ic: '🍝', name: 'פסטה, אורז ולחם'}, {key: 'fresh', ic: '🥗', name: 'מרקים, סלטים וירקות'}, {key: 'sweet', ic: '🍰', name: 'מתוקים'}, {key: 'morning', ic: '🍳', name: 'בוקר'}];
+const STYLES = [
+  ['meal', 'roast', '🍗', 'עוף בתנור ובאייר פרייר'], ['meal', 'crispy', '🍤', 'שניצלים ועוף פריך'], ['meal', 'chicken', '🐔', 'עוף במחבת וברוטב'], ['meal', 'meat', '🥩', 'בשר, צלי וסטייק'], ['meal', 'balls', '🧆', 'קציצות וקבב'],
+  ['meal', 'burger', '🍔', 'המבורגרים'], ['meal', 'fish', '🐟', 'סלמון ודגים'], ['meal', 'curry', '🍛', 'קארי ותבשילים'], ['meal', 'asian', '🥢', 'מוקפצים ואסייתי'], ['meal', 'mex', '🌮', 'טאקו, בוריטו וקסדייה'], ['meal', 'grill', '🥙', 'שווארמה ושיפודים'],
+  ['dough', 'pasta', '🍝', 'פסטות'], ['dough', 'lasagna', '🧀', 'לזניות ופסטה בתנור'], ['dough', 'rice', '🍚', 'אורז וקערות'], ['dough', 'pizza', '🍕', 'פיצות וקלצונה'], ['dough', 'bread', '🥖', 'לחמים ופיתות'], ['dough', 'pie', '🥧', 'פשטידות ומאפים מלוחים'],
+  ['fresh', 'soup', '🍲', 'מרקים'], ['fresh', 'salad', '🥗', 'סלטים'], ['fresh', 'potato', '🥔', 'תפוחי אדמה ובטטה'], ['fresh', 'veg', '🥦', 'ירקות, טופו ולביבות'], ['fresh', 'nosh', '🥨', 'נשנושים מלוחים'], ['fresh', 'sauce', '🥫', 'רטבים וממרחים'],
+  ['sweet', 'cheesecake', '🍰', 'עוגות גבינה'], ['sweet', 'choc', '🍫', 'עוגות שוקולד ובראוניז'], ['sweet', 'cake', '🎂', 'עוגות אחרות ולחם בננה'], ['sweet', 'cookie', '🍪', 'עוגיות'], ['sweet', 'cups', '🍮', 'מוס, פודינג וקינוחי כוס'], ['sweet', 'ice', '🍨', 'גלידות וקפואים'], ['sweet', 'bites', '🍬', 'כדורי שוקולד וחטיפים'], ['sweet', 'donut', '🍩', 'סופגניות ומאפים מתוקים'],
+  ['morning', 'pancake', '🥞', 'פנקייקים, ופלים ופרנץ׳ טוסט'], ['morning', 'oats', '🥣', 'שיבולת שועל וגרנולה'], ['morning', 'eggs', '🍳', 'ביצים ושקשוקה'], ['morning', 'sandwich', '🥪', 'כריכים וטוסטים'],
+].map(([g, key, ic, name]) => ({key, ic, name, g})).concat({key: 'other', ic: '🍽️', name: 'עוד מתכונים', g: 'meal', hidden: true});
+const has = (r, k, v) => [].concat(r[k] || []).includes(v);
+/** [סגנון, מה יש בשם, מה פוסל, תנאי נוסף]. הסדר קובע: "סלט פסטה" הוא סלט, "פסטה אפויה" היא פסטה בתנור */
+const STYLE_RULES = [
+  ['sauce', /^(רוטב|שישה רטבי|רטבי|ממרח|צ.?ימיצ|פסטו |מרינדה|חומוס ביתי|נוטלה)/, /בצק/], ['soup', /מרק(?!ח)|ראמן/],
+  ['cheesecake', /עוג(ת|ות|יות) ?גבינה|צ.יזקייק|cheesecake/i], ['ice', /גליד|ארטיק|סורבה|אייס קפה|קפוא(ים)?$/, /ספגטי|פסטה/],
+  ['oats', /דייס|שיבולת שועל|גרנולה|דגני בוקר/, /מאפינס|ופל|^עוג|פנקייק|לחם/], ['pancake', /פנקייק|(^|\s)ופל(ים|$|\s)|פרנץ|(^|\s)קרפ/],
+  ['cups', /(^|\s)(מוס|פודינג|פרפה|פנה קוטה|מלבי) |טירמיסו|קינוח שוקולד|קראמבל|(^|\s)מוס$/, /סופגני/], ['donut', /סופגני|מאפי (תפוח|בננה)|מאפינס|לביבות (שמרים|גבינה מתוק)|קינמון רול|שושני/],
+  ['bites', /חטיפי?(\s|$)|כדורי (שוקולד|תמרים|אנרגיה)|טראפל|בצק עוגיות|קראנץ|שוקולד ביתי|כוס חמאת בוטנים|כריות|פאדג.$/, /חומוס|עוגת|תפוחי אדמה/], ['cookie', /עוגי|שורטברד|ביסקוטי/],
+  ['choc', /בראוני|(עוג|טורט |טארט |ספל).*(שוקולד|נוטלה)|שוקולד.*עוג/], ['cake', /(^|\s)עוג|לחם בננה|(^|\s)(טורט|טארט)(\s|$)/],
+  ['lasagna', /לזני|(פסטה|מק אנד|מקרוני|אורזו|ניוקי|זיטי).*(אפוי|תבנית|בתנור)|מאפה.*(פסטה|מק אנד|אורזו|ניוקי)|ספגטי מיליון/, /סלט/],
+  ['salad', /סלט/, /(עם|על) (סלט|.*וסלט)|וסלט|לסלט/], ['bread', /קרקר/], ['pizza', /פיצ(ה|ת|ות)(\s|$)|קלצונ|ביגה/, /קינוח|בוריטו/], ['burger', /בורגר/, /הלפר|טאקו/],
+  ['mex', /טאקו|טוסטדס|בוריטו|אנצ.?ילד|קסדי|פחיט|פאהיט|טאקיטו|טורטי|נאצ/, /שניצל|אורזו|קערת/], ['grill', /שווארמ|שיפוד|עראיס|פיתות בשר|סאטה|גירוס|על האש/],
+  ['balls', /קציצ|קבב|כדורי (בשר|עוף)|נקניקיות עוף/], ['nosh', /חומוס (קלוי|פריך)|חטיפי חומוס|מקלות מוצרלה|קממבר אפוי|תפוצ.יפס$|פופקורן$/],
+  ['crispy', /שניצל|נאגט|פופקורן|פופרס|כנפי|רצועות עוף|קריספי|קאטסו|עוף (פריך|מטוגן)|פרמיג|ציפוי/, /סלמון|מק אנד|קציצ|טופו|לביב/],
+  ['pie', /(^|\s)קיש(?! פריטטה)/], ['eggs', /שקשוק|חבית|פריטט|(^|\s)ביצ(ה|ים)|אומלט/, /אטריות|תבשיל|כריך|בייגל|אורז/], ['sandwich', /כריך|טוסט|ראפ |בייגל (דף|עם)/], ['bread', /(^|\s)לחם|לחמני|פית(ה|ות)|פוקאצ|בייגל|לאפה|(^|\s)חלה(\s|$)/],
+  ['asian', /מוקפץ|פאד תאי|אורז מטוגן|אטריות|נודלס|קוריאני|מונגולי|בסגנון סיני|מתוק וחמוץ|צ.ילי מתוק|מומו|גיוזה|מדפי אורז|מזוגג/],
+  ['pasta', /פסט(ה|ת)|ספגטי|(^|\s)פנה |אלפרדו|קרבונר|ניוקי|אורזו|בולונז|מק אנד|הלפר|פטוצ/], ['fish', /סלמון|(^|\s)דג(ים)?(\s|$)|טונה|אמנון|סושי|שרימפס/], ['asian', /טריאקי|אסייתי/, /טופו/],
+  ['meat', /סטייק|צלי (כתף|בקר)|גולאש|סטרוגנוף|קון קרנה|תבשיל בקר|אסאדו|אונטריב/, /קער/], ['rice', /ביריאני|קער|(^|\s|ו)אורז/, /שיפוד|קארי|טיקה|תבשיל/], ['curry', /קארי|תבשיל|צ.ולה|צ.ילי|קדרה|טיקה|מסאלה|תבנית עגבניות/, /תבנית שוקי|צ.ילי מתוק|ברוטב צ/],
+  ['veg', /לביב|טופו|טמפה/], ['pie', /פשטיד|(^|\s)פאי|מאפה|לחמניות ספירלה/, /עוף/], ['potato', /^(צ.יפס|פירה|תפוחי אדמה|בטטות|האש|פרוסות בטטה)/],
+];
+/** בלי מילה מוכרת בשם: לפי הסיווג של המתכון */
+const styleRest = (r, t) => has(r, 'type', 'dessert') ? 'bites' : has(r, 'type', 'sauce') ? 'sauce' : has(r, 'type', 'salad') ? 'salad' : has(r, 'type', 'soup') ? 'soup'
+  : r.main === 'chicken' ? (has(r, 'sub', 'oven') || /תנור|צלוי|אפוי|תבנית|פרייר|נינג/.test(t) ? 'roast' : 'chicken') : r.main === 'beef' ? 'meat' : r.main === 'fish' ? 'fish' : r.main === 'pasta' ? 'pasta'
+  : r.main === 'egg' || has(r, 'type', 'breakfast') ? 'eggs' : has(r, 'type', 'bake') ? 'pie' : has(r, 'type', 'snack') ? 'nosh' : r.main === 'grain' ? 'rice' : has(r, 'type', 'side') || ['veg', 'legume'].includes(r.main) || has(r, 'diet', 'veg') ? 'veg' : 'other';
+const styleMemo = new WeakMap();
+function styleOf(r) {
+  if (r.style && STYLES.some(s => s.key === r.style)) return r.style; let k = styleMemo.get(r); if (k) return k;
+  const t = String(r.titleHe || r.title || '').replace(/[׳’`]/g, "'").trim(), hit = STYLE_RULES.find(([, yes, no]) => yes.test(t) && !(no && no.test(t)));
+  k = hit ? hit[0] : styleRest(r, t); styleMemo.set(r, k); return k;
+}
+const styleGroup = r => (STYLES.find(s => s.key === styleOf(r)) || {}).g || 'meal', tOf = r => r.titleHe || r.title || '';
+const HOW = [
+  ['micro', '♨️', 'במיקרוגל', r => /מיקרו|בספל|עוגת ספל/.test(tOf(r)) || (r.steps || []).some(s => /מבשלים במיקרו|אופים במיקרו/.test(s)) || (has(r, 'equip', 'מיקרוגל') && !has(r, 'equip', 'תנור') && !isAir(r) && !has(r, 'sub', 'nobake') && styleOf(r) !== 'bites')],
+  ['air', '🍟', 'באייר פרייר', r => isAir(r)],
+  ['pot', '🍲', 'בסיר או במחבת אחת', r => /(סיר|מחבת|כלי) אחד|(במחבת|בסיר) אחת/.test(tOf(r)) || (has(r, 'sub', 'pot') && !has(r, 'equip', 'תנור'))],
+  ['tray', '🍽️', 'בתבנית אחת', r => /תבנית|בכלי אחד/.test(tOf(r)) && has(r, 'type', 'main')],
+  ['nobake', '🧊', 'קינוחים בלי אפייה', r => styleGroup(r) === 'sweet' && !has(r, 'equip', 'תנור') && !/אפייה של|בספל|מיקרו/.test(tOf(r)) && (has(r, 'sub', 'nobake') || ['ice', 'cups', 'bites'].includes(styleOf(r)) || /(ללא|בלי) אפי/.test(tOf(r)))],
+  ['min15', '⚡', 'מוכן ב-15 דקות', r => r.total > 0 && r.total <= 15],
+  ['slow', '🕰️', 'בישול ארוך', r => has(r, 'equip', 'סיר בישול איטי') || /(בישול|בישולים) (ארוך|איטי)/.test(tOf(r)) || (r.total >= 120 && ['roast', 'chicken', 'meat', 'curry', 'soup', 'rice'].includes(styleOf(r)))],
+  ['fit', '💪', 'קינוחים חלבוניים ובריאים', r => styleGroup(r) === 'sweet' && (has(r, 'diet', 'protein') || has(r, 'diet', 'light') || /חלבון|חלבוני|בריא|דל(ת)? קלוריות|(בלי|ללא) סוכר/.test(tOf(r)))],
+];
 const CAT_AXES = [
+  {key: 'style', name: 'סגנון', multi: false, cats: STYLES},
+  {key: 'how', name: 'איך מכינים', cats: HOW.map(([key, ic, name]) => ({key, ic, name, auto: true}))},
   {key: 'type', name: 'סוג מנה', multi: true, cats: [
     {key: 'main', ic: '🍗', name: 'עיקריות', subs: [S('chicken', 'עוף'), S('beef', 'בקר'), S('fish', 'דגים'), S('veg', 'צמחוני'), S('stirfry', 'מוקפץ'), S('oven', 'בתנור'), S('pot', 'בסיר'), S('bbq', 'על האש')]},
     {key: 'side', ic: '🥔', name: 'תוספות', subs: [S('rice', 'אורז ודגנים'), S('potato', 'תפוחי אדמה'), S('veggies', 'ירקות'), S('pasta', 'פסטה')]},
@@ -189,7 +242,7 @@ function setAppCfg(a) {
   CFG = appCfgClean(a);
   CATS0.forEach((ax, i) => {
     const over = CFG.categories && CFG.categories[ax.key], base = JSON.parse(JSON.stringify(ax.cats));
-    CAT_AXES[i].cats = !over ? base : over.concat(base.filter(c => (c.key === 'other' || c.auto) && !over.some(o => o.key === c.key)));
+    CAT_AXES[i].cats = !over ? base : ax.key === 'style' ? base.map(c => Object.assign(c, (({ic, name}) => ({ic, name}))(over.find(o => o.key === c.key) || c))) : over.concat(base.filter(c => (c.key === 'other' || c.auto) && !over.some(o => o.key === c.key)));
   });
   return CFG;
 }
@@ -1219,7 +1272,7 @@ function recipeClean(r) {
   const type = pick('type', r.type);
   return {
     id: String(r.id), title: String(r.title || r.titleHe).trim(), titleHe: String(r.titleHe || r.title).trim(), img: httpUrl(r.img),
-    type: type.length ? type : ['other'], sub: strList(r.sub), cuisine: pick('cuisine', r.cuisine || 'other')[0] || 'other', main: pick('main', r.main || 'other')[0] || 'other',
+    type: type.length ? type : ['other'], sub: strList(r.sub), cuisine: pick('cuisine', r.cuisine || 'other')[0] || 'other', main: pick('main', r.main || 'other')[0] || 'other', style: STYLES.some(c => c.key === r.style) ? r.style : '',
     occasion: pick('occasion', r.occasion), diet: pick('diet', r.diet), kosher: KOSHER_NAMES[r.kosher] ? r.kosher : '',
     prep: n(r.prep, 5000), total: n(r.total, 10000), serves: n(r.serves, 100), level: [1, 2, 3].includes(+r.level) ? +r.level : 0,
     equip: strList(r.equip).filter(x => EQUIP.includes(x)), spicy: clamp(Math.round(+r.spicy) || 0, 0, 2),
@@ -1277,7 +1330,7 @@ function applyCatFix(r, notes) {
   if (!f) return r;
   const o = Object.assign({}, r);
   for (const k of ['type', 'sub', 'occasion', 'diet']) if (Array.isArray(f[k])) o[k] = f[k].slice();
-  for (const k of ['cuisine', 'main']) if (f[k]) o[k] = f[k];
+  for (const k of ['cuisine', 'main', 'style']) if (f[k]) o[k] = f[k];
   if (!o.type.length) o.type = r.type;
   return o;
 }
@@ -1422,39 +1475,32 @@ const byScore = (a, b) => (a.act === 'skip') - (b.act === 'skip') || b.score - a
 const AIR = 'נינג׳ה / אייר פרייר', airRe = /אייר[ -]?פרייר|נינג[׳'`]?ה|airfryer|air fryer/i;
 const QUICK = [
   {k: 'protein', ic: '💪', name: 'עתיר חלבון', f: r => (r.diet || []).includes('protein')}, {k: 'fast', ic: '⚡', name: 'עד 20 דק׳', f: r => r.total > 0 && r.total <= 20},
-  {k: 'air', ic: '🍟', name: 'אייר פרייר', f: r => isAir(r)},
+  {k: 'air', ic: '🍟', name: 'אייר פרייר', f: r => isAir(r)}, {k: 'micro', ic: '♨️', name: 'מיקרוגל', f: r => inCat(r, 'how', 'micro')}, {k: 'pot', ic: '🍲', name: 'סיר אחד', f: r => inCat(r, 'how', 'pot')},
   {k: 'freezer', ic: '🧊', name: 'מראש ולהקפאה', f: r => (r.occasion || []).includes('freezer')}, {k: 'hot', ic: '🔥', name: 'פופולרי', f: r => popOf(r) === 'hot'},
 ];
 const quickOk = (r, l) => (l || []).every(k => { const q = QUICK.find(x => x.k === k); return !q || q.f(r); });
-const passes = (x, o) => quickOk(x.r, o.quick) && (!o.from || fromOf(x.r) === o.from) && (!o.source || (o.source === OTHER_SRC ? !x.r.source || (o.small && o.small.has(x.r.source)) : x.r.source === o.source)) && prepOk(x.r, o.prep) && whenOk(x.r, o.when, o.profile || PROFILE_DEF);
+const passes = (x, o) => quickOk(x.r, o.quick) && (!o.from || fromOf(x.r) === o.from) && prepOk(x.r, o.prep) && whenOk(x.r, o.when, o.profile || PROFILE_DEF);
 /** מאיפה המתכון הגיע: מיוז (מהרשתות), אתר שהסוכן קרא, או שלי */
 const FROM = [{k: 'muse', ic: '📲', name: 'ממיוז'}, {k: 'web', ic: '🌐', name: 'מהאתרים'}, {k: 'mine', ic: '✍️', name: 'שלי'}];
 const fromOf = r => r.via === 'muse' ? 'muse' : r.fromMe || !r.url || !r.foundAt ? 'mine' : 'web';
-/** מקור עם פחות מ-5 מתכונים (בכל המאגר) נכנס תחת "אחר" */
-const OTHER_SRC = 'אחר', MIN_SRC = 5;
-function smallSources(recipes) { const m = new Map(); for (const r of recipes || []) if (r.source) m.set(r.source, (m.get(r.source) || 0) + 1); return new Set([...m].filter(x => x[1] < MIN_SRC).map(x => x[0])); }
 /** זמן עבודה (הכנה), לא הזמן הכולל. מתכון בלי זמן עבודה לא עובר סינון כזה */
 const PREPS = [5, 10, 20, 30], prepOk = (r, m) => !m || (r.prep > 0 && r.prep <= m);
 const isAir = r => (r.equip || []).includes(AIR) || airRe.test(r.title + ' ' + r.titleHe + ' ' + (r.steps || []).join(' '));
-/** החפיסה: ממוינת, לפי o: {cat: 'all' | סוג מנה | סיווג | 'saved', source, when, q, profile, book, learn, cands} */
+/** החפיסה: ממוינת, לפי o: {cat: 'all' | סגנון | סיווג | 'saved', when, q, profile, book, learn, cands} */
 function deckView(recipes, decisions, o) {
   o = o || {}; const cat = o.cat || 'all', S = o.found || searchList((o.cands || candidates(recipes, decisions, o)).filter(x => passes(x, o)), o.q, x => x.r), list = S.list, near = bySearch(S.score);
   const cls = CLASSES.some(c => c.k === cat), cmp = SORT[o.sort] || SORT.match;
   if (cat.startsWith('q-')) return list.filter(x => x.act !== 'save' && !x.cls && quickOk(x.r, [cat.slice(2)])).sort((a, b) => near(a, b) || (a.act === 'skip') - (b.act === 'skip') || cmp(a, b) || byScore(a, b));
-  return list.filter(x => cat === 'saved' ? x.act === 'save' : x.act !== 'save' && (cls ? x.cls === cat : !x.cls && (cat === 'all' || (x.r.type || [])[0] === cat))).sort((a, b) => near(a, b) || (a.act === 'skip') - (b.act === 'skip') || cmp(a, b) || byScore(a, b));
+  return list.filter(x => cat === 'saved' ? x.act === 'save' : x.act !== 'save' && (cls ? x.cls === cat : !x.cls && (cat === 'all' || styleOf(x.r) === cat))).sort((a, b) => near(a, b) || (a.act === 'skip') - (b.act === 'skip') || cmp(a, b) || byScore(a, b));
 }
-/** השורות בבית: קטגוריות, הכול, שמורים, סיווגים. רק שורות שיש בהן משהו */
+/** השורות בבית: סגנונות (או רק של קבוצה אחת, o.group), הכול, שמורים, סיווגים. רק שורות שיש בהן משהו */
 function homeRows(recipes, decisions, o) {
   o = Object.assign({}, o); o.cands = o.cands || candidates(recipes, decisions, o); o.found = searchList(o.cands.filter(x => passes(x, o)), o.q, x => x.r);
   const row = (key, name, ic, cls) => Object.assign({key, name, ic, list: deckView(recipes, decisions, Object.assign({}, o, {cat: key}))}, cls ? {cls: true} : {});
   const own = QUICK[0], first = (o.quick || []).includes(own.k) ? [] : [row('q-' + own.k, own.name, own.ic)];
-  return [...first, ...axisOf('type').cats.map(c => row(c.key, c.name, c.ic)), row('all', 'הכול', '🍽️'), row('saved', 'שמורים להמשך', '🔖'), ...CLASSES.map(c => row(c.k, c.name, c.ic, true))].filter(x => x.list.length).map(x => o.found.near ? Object.assign(x, {near: true}) : x);
-}
-/** כמה מחכים בכל אתר (בלי סיווגים), מהגדול לקטן */
-function sourceCounts(recipes, decisions, o) {
-  const m = new Map(), small = (o && o.small) || smallSources(recipes); let other = 0;
-  for (const x of deckView(recipes, decisions, Object.assign({}, o, {cat: 'all', source: '', q: ''}))) if (!x.r.source || small.has(x.r.source)) other++; else m.set(x.r.source, (m.get(x.r.source) || 0) + 1);
-  return [...m].map(([name, n]) => ({name, n})).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).concat(other ? [{name: OTHER_SRC, n: other}] : []);
+  const styles = axisOf('style').cats.filter(c => !o.group || c.g === o.group).map(c => row(c.key, c.name, c.ic)), out = l => l.filter(x => x.list.length).map(x => o.found.near ? Object.assign(x, {near: true}) : x);
+  if (o.group) return out(styles);
+  return out([...first, ...styles, row('all', 'הכול', '🍽️'), row('saved', 'שמורים להמשך', '🔖'), ...CLASSES.map(c => row(c.k, c.name, c.ic, true))]);
 }
 /** מה השתנה ברשימה אחרי שינוי בהעדפות. a, b: רשימות של {r, score} לפני ואחרי */
 function listDiff(a, b) {
@@ -1560,6 +1606,8 @@ function catItems(recipes, decisions, o) {
   return c.concat(live(o.book).map(b => { const r = bookRecipe(b, byId); return Object.assign({r, b, act: '', cls: '', waiting: false}, matchScore(r, p, learn)); }));
 }
 function inCat(r, axis, key, p) {
+  if (axis === 'style') return styleOf(r) === key;
+  if (axis === 'how') { const h = HOW.find(x => x[0] === key); return !!h && h[3](r); }
   if (axis === 'pop') return popOf(r) === key;
   if (axis === 'from') return fromOf(r) === key;
   if (axis === 'occasion' && key === 'prep5') return prepOk(r, 5);
@@ -1572,7 +1620,7 @@ function catGrid(items, axis, ctx) {
   const out = axisOf(axis).cats.map((c, i) => {
     const l = (items || []).filter(x => inCat(x.r, axis, c.key, ctx.profile)), top = l.filter(x => x.r.img).sort((a, b) => b.score - a.score)[0];
     return {key: c.key, name: c.name, ic: c.ic, total: l.length, inBook: l.filter(x => x.b).length, fresh: l.filter(x => x.waiting && now - Date.parse(x.r.foundAt || 0) < 3 * DAY).length,
-      cover: top ? top.r.img : '', i, extra: !!c.hidden, hidden: hide.includes(c.key)};
+      cover: top ? top.r.img : '', i, g: c.g || '', extra: !!c.hidden, hidden: hide.includes(c.key)};
   }).filter(x => (x.total || (ctx.showEmpty !== false && !x.extra)) && (ctx.showHidden || !x.hidden));
   const rank = x => { const k = pin.indexOf(x.key); return !x.total ? 2000 + x.i : k >= 0 ? k : 100 + x.i; };
   return out.sort((a, b) => rank(a) - rank(b));
@@ -1602,7 +1650,7 @@ function bookRecipe(b, byId) {
   const src = b.recipeId && get(b.recipeId) || {}, base = src, o = Object.assign({title: '', titleHe: '', img: '', type: [], sub: [], cuisine: '', main: '', occasion: [], diet: [], kosher: '', prep: 0, total: 0, serves: 0, level: 0, equip: [], spicy: 0,
     ingredients: [], steps: [], source: '', url: '', lang: '', foundAt: ''}, base);
   if (b.img && b.img !== src.img) { o.pic = ''; o.ill = false; o.imgBy = ''; } if (src.est) o.est = src.est.filter(k => !b[k]);
-  for (const k of ['img', 'cuisine', 'main', 'kosher', 'prep', 'total', 'serves', 'level', 'source', 'url']) if (b[k]) o[k] = b[k];
+  for (const k of ['img', 'cuisine', 'main', 'kosher', 'prep', 'total', 'serves', 'level', 'source', 'url', 'style']) if (b[k]) o[k] = b[k];
   for (const k of ['type', 'sub', 'occasion', 'diet', 'ingredients', 'steps', 'equip']) if (Array.isArray(b[k]) && b[k].length) o[k] = b[k];
   if (b.title) { o.titleHe = b.title; if (!o.title) o.title = b.title; }
   o.id = b.recipeId || b.id; o.notes = b.notes || ''; o.ingredients = (o.ingredients || []).map(parseIng);
@@ -1931,7 +1979,7 @@ function b64decode(t) {
   return s;
 }
 
-return {CART, CART_UNITS, cartStep, cartChips, cartUnit, cartActive, cartQty, cartAdd, cartSet, cartBump, cartOff, cartPast, cartSuggest, cartQuick, cartAll, cartRec, FROM, OTHER_SRC, PREPS, fromOf, prepOk, smallSources, searchList, searcher, taskList, goodEnough, MIN_AI, ACTS, AIR, CRITERIA, WEIGHTS, QUICK, DECK_SORTS, PEOPLE, LIB, personPath, validWho, about, popOf, popScore, popText, recipeScore, quickOk, listDiff, sourceStats, myRate, AISLES, AISLE_WORDS, CARD_FIELDS, CAT_AXES, CAT_SORTS, CLASSES, DAY, DAY_NAMES, EQUIP, FRAC, GLUTEN, HE_MONTHS, HOUR,
+return {STYLE_GROUPS, STYLES, styleOf, styleGroup, CART, CART_UNITS, cartStep, cartChips, cartUnit, cartActive, cartQty, cartAdd, cartSet, cartBump, cartOff, cartPast, cartSuggest, cartQuick, cartAll, cartRec, FROM, PREPS, fromOf, prepOk, searchList, searcher, taskList, goodEnough, MIN_AI, ACTS, AIR, CRITERIA, WEIGHTS, QUICK, DECK_SORTS, PEOPLE, LIB, personPath, validWho, about, popOf, popScore, popText, recipeScore, quickOk, listDiff, sourceStats, myRate, AISLES, AISLE_WORDS, CARD_FIELDS, CAT_AXES, CAT_SORTS, CLASSES, DAY, DAY_NAMES, EQUIP, FRAC, GLUTEN, HE_MONTHS, HOUR,
   INBOX_URL, ING_GROUPS, KOSHER_ICONS, KOSHER_NAMES, LEVEL_NAMES, MATCH_BANDS, MEATS, MIN, PREFS, PROFILE_DEF, PROFILE_FIELDS,
   QWORDS, REASONS, REPO, SEC, SOURCE_KINDS, STATUSES, STATUS_ORDER, TZ_IL, UNIT_FORMS, VEGAN_NO, WHENS,
   addDays, agentClean, ago, aisleOf, appCfg, appCfgClean, applyAnswer, applyCatFix, axisOf, b64decode, b64encode, blank, bookCounts,
@@ -1943,7 +1991,7 @@ return {CART, CART_UNITS, cartStep, cartChips, cartUnit, cartActive, cartQty, ca
   minText, missingEquip, mmss, newBook, niceQty, normIng, normTitle, notesOf, nowIso, openQuestions, pad, parseIng, parseRaw,
   parseRecipeText, pdfLines, planOf, planPicks, pref, profileClean, profileLines, qVal, qtyText, recipeClass, recipeClean, recipeFromLd,
   recipeRows, recipeSearch, recipeText, recipesClean, repoUrl, scaleQty, setAppCfg, shopAdd, shopGroups, shopItem, shopLine,
-  shopText, similarTitle, sourceCounts, sourcesClean, statusOf, stems, stepIngredients,
+  shopText, similarTitle, sourcesClean, statusOf, stems, stepIngredients,
   stepTimers, strList, strListKeep, timeAgo, titleOf, toMin, todayIL, uid, undoRec, unitText, validTime, weekDays,
   weekLeft, museText, weekStart, weekday, whenOk, zonedMs};
 });
