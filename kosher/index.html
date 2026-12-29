@@ -353,6 +353,12 @@ details.card summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .wk-ctl .btn{padding:12px 4px}
 .wk-next{font-size:14px;margin:6px 2px}
 .wk-next b{color:var(--navy)}
+/* סוכן */
+.ans{border-top:1px solid var(--line);padding:12px 0}.ans .aq{font-weight:600;line-height:1.4}.ans .at{font-size:12px;color:var(--mute);margin-top:2px}
+.ans p{margin:8px 0;line-height:1.55;white-space:pre-line}.ans .btns{margin-top:8px}.ans .btns .btn{font-size:14px;padding:9px 8px}
+.rshots{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px}.rshots button{flex:none;width:112px;height:200px;border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0;background:var(--bg)}.rshots img{width:100%;height:100%;object-fit:cover;object-position:top}
+#nav button{position:relative}#nav button.dot::after{content:"";position:absolute;top:4px;inset-inline-end:16px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+@media (max-width:400px){#nav button{min-width:0;padding:6px 6px;flex:1}}
 .rest-hint{font-size:13px;opacity:.9;margin-top:4px;text-align:center}
 
 </style>
@@ -390,6 +396,12 @@ details.card summary{cursor:pointer;font-weight:600;color:var(--navy)}
   <div id="hl-body"></div>
 </main>
 
+<!-- ===== סוכן ===== -->
+<main class="screen" id="scr-agent" hidden>
+  <div class="hello"><div class="tb"><h1>🤖 הסוכן</h1><small id="ag-sub"></small></div><button type="button" data-gear="1" class="gear" aria-label="הגדרות">⚙️</button></div>
+  <div id="ag-body"></div>
+</main>
+
 <!-- ===== הגדרות ===== -->
 <main class="screen" id="scr-prefs" hidden>
   <button class="pf-back" type="button" id="pf-back">‹ הגדרות</button>
@@ -419,6 +431,7 @@ details.card summary{cursor:pointer;font-weight:600;color:var(--navy)}
   <button type="button" data-scr="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>תוכנית</button>
   <button type="button" data-scr="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20v-6M12 20V8M18 20V4"/></svg>התקדמות</button>
   <button type="button" data-scr="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/></svg>בריאות</button>
+  <button type="button" data-scr="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>סוכן</button>
 </nav>
 <button id="fab" type="button" aria-label="מטרה חדשה">+</button>
 
@@ -528,7 +541,7 @@ function ask(title, fields, o){
   return new Promise(res => {
     const d = document.createElement('dialog'); d.className = 'ask';
     d.innerHTML = `<div class="dlg"><h2>${esc(title)}</h2>${o.note ? `<div class="note" style="margin:0 0 6px">${esc(o.note)}</div>` : ''}
-      ${o.html || ''}${fields.map((f, i) => `<div class="field"><label for="ask-${i}">${esc(f.label)}</label><input type="${f.type || 'text'}" id="ask-${i}"${f.num ? ' inputmode="decimal"' : ''} value="${esc(f.value ?? '')}" placeholder="${esc(f.ph || '')}" autocomplete="off"></div>`).join('')}
+      ${o.html || ''}${fields.map((f, i) => `<div class="field"><label for="ask-${i}">${esc(f.label)}</label>${f.area ? `<textarea id="ask-${i}" rows="4" dir="auto">${esc(f.value ?? '')}</textarea></div>` : `<input type="${f.type || 'text'}" id="ask-${i}"${f.num ? ' inputmode="decimal"' : ''} value="${esc(f.value ?? '')}" placeholder="${esc(f.ph || '')}" autocomplete="off"></div>`}`).join('')}
       <div class="btns"><button class="btn" type="button" data-no>${esc(o.no || 'ביטול')}</button><button class="btn primary${o.danger ? ' danger' : ''}" type="button" data-ok>${esc(o.ok || 'אישור')}</button></div></div>`;
     document.body.appendChild(d);
     let done = false;
@@ -543,7 +556,7 @@ function ask(title, fields, o){
     d.addEventListener('close', () => fin(null));
     d.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); d.querySelector('[data-ok]').click(); } });
     if(o.init) o.init(d);
-    d.showModal(); if(fields.length) setTimeout(() => { const i = d.querySelector('input'); i?.focus(); if(i && fields[0].sel != null) i.setSelectionRange(0, fields[0].sel); }, 60);
+    d.showModal(); if(fields.length) setTimeout(() => { const i = d.querySelector('input, textarea'); i?.focus(); if(i && fields[0].sel != null) i.setSelectionRange(0, fields[0].sel); }, 60);
   });
 }
 /** לחיצה ארוכה על אלמנט: fn(el). הלחיצה הרגילה שאחריה לא נספרת. */
@@ -615,12 +628,14 @@ const mergeItems = (a, b) => ({v: 1, items: ל.mergeById(a?.items, b?.items)});
 const FILES = {
   log: {cache: PFX + 'יומן', merge: mergeItems},
   health: {cache: PFX + 'בריאות', merge: mergeItems},
+  notes: {cache: PFX + 'משימות לסוכן', merge: mergeItems},
   timers: {cache: PFX + 'טיימרים', merge: (a, b) => ({v: 1, timers: ל.mergeById(a?.timers, b?.timers)})},
 };
 const D = {
   file: {
     log: FILES.log.merge(storeJson(FILES.log.cache, null) || {items: []}, null),
     health: FILES.health.merge(storeJson(FILES.health.cache, null) || {items: []}, null),
+    notes: FILES.notes.merge(storeJson(FILES.notes.cache, null) || {items: []}, null),
     timers: FILES.timers.merge(storeJson(FILES.timers.cache, null) || {timers: []}, null),
   },
   config: storeJson(PFX + 'תצורה', null) || {},
@@ -687,6 +702,7 @@ function renderToday(){
   // מה המאמן שינה (שינוי מהיומיים האחרונים)
   const ch = (P.changes || []).filter(c => c.at && Date.now() - Date.parse(c.at) < 2 * 864e5).slice(-1)[0];
   $('td-agent').innerHTML = (ch ? `<div class="card agent"><h2><span>📝</span><span>המאמן עדכן</span></h2><div class="t">${esc(ch.text)}</div><div class="when">${esc(whenText(ch.at))}</div></div>` : '')
+    + (AGENT.release || unread().length ? `<div class="card agent" data-goagent="1" role="button" tabindex="0" style="cursor:pointer"><div class="t">${AGENT.release ? '📱 גרסה ' + AGENT.release.v + ' מחכה לאישור שלך ›' : '💬 הסוכן ענה לך ›'}</div></div>` : '')
     + (day.note ? `<div class="card agent"><div class="t">💬 ${esc(day.note)}</div></div>` : '');
   const goals = (day.goals || []).filter(g => g.kind !== 'rest');
   if(!hasPlan()) $('td-goals').innerHTML = `<div class="card rest-day"><div class="big-ic">🗓️</div><b>עוד אין תוכנית</b><div class="note">התוכנית מגיעה מהמאמן (המאגר הפרטי). מחברים פעם אחת: הגדרות ← המאמן</div>
@@ -717,6 +733,7 @@ async function goalClick(e){
   openGoal(date, id);
 }
 $('td-goals').addEventListener('click', goalClick);
+$('td-agent').addEventListener('click', e => { if(e.target.closest('[data-goagent]')) show('agent'); });
 function quickDone(date, id){
   const r = ל.goalLog(LOG(), date, id), was = r ? Object.assign({}, r) : null;
   saveLog([ל.logSetGoal(LOG(), date, id, {done: !(r && r.done)}, Date.now())]);
@@ -1103,11 +1120,14 @@ document.addEventListener('focusin', e => { if(e.target.closest?.('dialog.ask') 
 /* =====================================================================
    המאמן: סנכרון עם המאגר הפרטי (GitHub). הטלפון כותב יומן ושינויים, וקורא תוכנית והיסטוריה. האסימון רק בטלפון
    ===================================================================== */
+const AGENT_KEY = PFX + 'סוכן';
+let AGENT = ל.agentClean(storeJson(AGENT_KEY, null));
+const NOTES = () => D.file.notes.items;
 let SYNC = storeJson(SYNC_KEY, {}), syncBusy = false, syncT = null, SYNC_ERR = '';
 const tokenOk = () => !!store(TOK_KEY);
 async function gh(method, path, body){
   const tok = store(TOK_KEY); if(!tok) throw new Error('אין אסימון');
-  const url = ל.repoUrl(path) + (method === 'GET' ? '?ref=' + ל.REPO.branch + '&t=' + Date.now() : '');
+  const url = /^https:/.test(path) ? path : ל.repoUrl(path) + (method === 'GET' ? '?ref=' + ל.REPO.branch + '&t=' + Date.now() : '');
   const headers = {Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28'};
   const H = NATIVE ? window.Capacitor?.Plugins?.CapacitorHttp : null;
   if(H){ const r = await H.request({url, method, headers, data: body}); let d = r.data; if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){} } return {status: r.status, data: d}; }
@@ -1130,7 +1150,8 @@ async function ghPut(path, text, sha, msg){
 function syncSoon(){ clearTimeout(syncT); if(tokenOk()) syncT = setTimeout(() => syncNow(), 4000); }
 async function syncNow(manual){
   if(!tokenOk()){ if(manual) toast('קודם מדביקים אסימון (הגדרות ← המאמן)', {err: true}); return; }
-  if(syncBusy) return; syncBusy = true;
+  if(syncBusy) return syncBusy;
+  let free; syncBusy = new Promise(res => { free = res; });
   try{
     for(let tries = 0; tries < 3; tries++){
       try{
@@ -1147,6 +1168,12 @@ async function syncNow(manual){
         const of = await ghGet('שינויים.json'), ovText = JSON.stringify({v: 1, items: OVERRIDES}, null, 1);
         let ovRemote = null; try{ ovRemote = of ? JSON.parse(of.text).items : null; }catch(e){}
         if(JSON.stringify(ovRemote || {}) !== JSON.stringify(OVERRIDES)) await ghPut('שינויים.json', ovText, of?.sha, 'שינויים בתוכנית מהטלפון');
+        // משימות לסוכן (מהטלפון), והתשובות שלו (מהענן)
+        const nf = await ghGet('מהטלפון.json'); let nr = null; try{ nr = nf ? JSON.parse(nf.text) : null; }catch(e){}
+        const nm = ל.logMerge(NOTES(), nr), nk = x => JSON.stringify(ל.logFile(x, 0).items);
+        if(nk(nm) !== nk(NOTES())){ D.file.notes = {v: 1, items: nm}; persist('notes'); }
+        if(nm.length && (!nr || nk(nm) !== nk(nr.items || []))) await ghPut('מהטלפון.json', JSON.stringify(ל.logFile(nm), null, 1), nf?.sha, 'משימה מהטלפון');
+        const af = await ghGet('סוכן.json'); if(af && af.sha !== SYNC.agentSha){ let raw = null; try{ raw = JSON.parse(af.text); }catch(e){} if(raw){ AGENT = ל.agentClean(raw); store(AGENT_KEY, JSON.stringify(AGENT)); SYNC.agentSha = af.sha; } }
         break;
       }catch(e){ if(!e.conflict || tries === 2) throw e; }
     }
@@ -1157,14 +1184,113 @@ async function syncNow(manual){
     SYNC_ERR = e.message || String(e);
     if(manual || e.auth) toast((e.auth ? '🔑 ' : '') + (navigator.onLine === false ? 'אין רשת. יסתנכרן כשיחזור החיבור' : SYNC_ERR), {err: true, ms: 6000});
     if(screen === 'prefs') renderPrefs();
-  }finally{ syncBusy = false; }
+  }finally{ syncBusy = false; free(); }
 }
 function syncAuto(){ if(tokenOk() && Date.now() - Date.parse(SYNC.at || 0) > 60e3) syncNow(); }
+
+/* =====================================================================
+   סוכן: משימה מהאפליקציה (שינוי בתוכנית או באפליקציה עצמה), תשובות, וגרסה שמחכה לאישור. רץ ב-GitHub Actions של המאגר הפרטי
+   ===================================================================== */
+const READ_KEY = PFX + 'תשובה.נקראה', RUN_KEY = PFX + 'ריצה';
+let RUN = storeJson(RUN_KEY, {}), TASK_APP = false, ansAll = false;
+const running = () => !!RUN.status && RUN.status !== 'completed';
+const unread = () => AGENT.answers.filter(a => a.at > (store(READ_KEY) || ''));
+function agentBadge(){ document.querySelector('#nav [data-scr="agent"]')?.classList.toggle('dot', screen !== 'agent' && unread().length > 0); }
+const goCoach = () => { show('prefs'); pfGo('coach'); };
+const needTok = () => { if(tokenOk()) return false; toast('קודם מחברים את הסוכן (הגדרות ← המאמן)', {err: true}); return true; };
+/** סנכרון שבטוח כולל את מה שנכתב הרגע (גם אם סנכרון קודם עוד רץ) */
+const syncAll = async () => { if(syncBusy) await syncBusy; await syncNow(); if(SYNC_ERR) throw new Error(navigator.onLine === false ? 'אין רשת' : SYNC_ERR); };
+const ACT_URL = p => `https://api.github.com/repos/${ל.REPO.owner}/${ל.REPO.name}/actions/${p}`;
+async function dispatch(wf, inputs, task){
+  const r = await gh('POST', ACT_URL(`workflows/${wf}/dispatches`), {ref: ל.REPO.branch, inputs});
+  if([401, 403, 404].includes(r.status)) throw new Error('לאסימון אין הרשאת Actions (כתיבה)');
+  if(r.status !== 204 && r.status !== 200) throw new Error('הפעולה לא התחילה (' + r.status + ')');
+  RUN = {at: nowIso(), status: 'queued', task: task || '', wf, act: inputs.action || ''}; store(RUN_KEY, JSON.stringify(RUN)); renderAll();
+}
+const runTask = (id, app) => app ? dispatch('app.yml', {action: 'build', task: id}, id) : dispatch('agent.yml', {task: id}, id);
+async function sendTask(text, re, app){
+  const id = 'tk:' + uid(), busy = running();
+  saveItems('notes', [Object.assign({id, kind: 'task', text, at: nowIso()}, re ? {re} : {}, app ? {app: true} : {})]); show('agent');
+  if(!tokenOk()) return toast('המשימה נשמרה. כדי לשלוח: הגדרות ← המאמן ← חיבור', {err: true, ms: 7000});
+  try{ await syncAll(); await runTask(id, app); toast(app ? '📱 נשלח. כשהגרסה תהיה מוכנה היא תופיע כאן לאישור' : busy ? '🎯 נשלח. יתחיל אחרי הריצה הנוכחית' : '🎯 הסוכן התחיל. התשובה תופיע כאן'); }
+  catch(e){ toast(`${e.message || e}. המשימה נשמרה${app ? ', ואפשר ללחוץ עליה ▶' : ', והמאמן יענה עליה ב-05:00'}`, {err: true, ms: 8000}); }
+}
+function ansHtml(){
+  const T = ל.taskList(AGENT, NOTES()), by = new Map(T.map(x => [x.n.id, x.n])), wait = T.filter(x => !x.a), list = AGENT.answers.slice(0, ansAll ? 40 : 5);
+  if(!wait.length && !list.length) return '<div class="note">אחרי כל משימה תופיע כאן תשובה</div>';
+  return wait.map(({n}) => { const now = running() && RUN.task === n.id; return `<div class="ans"><div class="aq" dir="auto">${n.app ? '📱' : '🎯'} ${esc(n.text)}</div><div class="at">${now ? '🟡 הסוכן עובד על זה עכשיו' : n.app ? '⏳ עוד לא נענה' : '⏳ עוד לא נענה. אם לא ירוץ עכשיו, המאמן יענה ב-05:00'} · ${esc(whenText(n.at))}</div>${now ? '' : `<div class="btns"><button type="button" class="btn" data-td="${esc(n.id)}">🗑 ביטול</button><button type="button" class="btn" data-tr="${esc(n.id)}">▶ להריץ עכשיו</button></div>`}</div>`; }).join('')
+    + list.map(a => { const n = by.get(a.tid); return `<div class="ans"><div class="aq" dir="auto">${a.kind === 'app' ? '📱 גרסה' : (a.app ? '📱 ' : '🎯 ') + esc(n ? n.text : 'משימה')}</div><div class="at">${esc(whenText(a.at))}</div><p dir="auto">${a.ok ? '' : '⚠️ '}${esc(a.text)}</p>${a.kind === 'task' ? `<div class="btns"><button type="button" class="btn" data-re="${esc(a.id)}">↩️ המשך</button>${a.ok || !n ? '' : `<button type="button" class="btn" data-ta="${esc(n.id)}">🔁 שוב</button>`}${a.needsApp && n ? `<button type="button" class="btn primary" data-tapp="${esc(n.id)}">📱 לשנות את האפליקציה</button>` : ''}</div>` : ''}</div>`; }).join('')
+    + (AGENT.answers.length > list.length ? '<button type="button" class="btn" data-ag="more">תשובות קודמות</button>' : '');
+}
+const TASK_EX = ['אין לי ציוד השבוע, רק משקל הגוף', 'להזיז את האימון של מחר ליום אחר', 'התחלתי חדר כושר'];
+const APP_EX = ['להגדיל את השעון במצב אימון', 'להוסיף גרף של זמן אימון', 'לתקן: '], taskEx = () => TASK_APP ? APP_EX : TASK_EX;
+/** גרסה שהסוכן הכין, עם צילומי מסך. רק מכאן היא יוצאת */
+function releaseHtml(r){
+  if(!r) return ''; const act = running() && RUN.wf === 'app.yml' ? RUN.act : '';
+  return `<div class="card" id="ag-rel"><h2>📱 גרסה ${r.v} מחכה לאישור</h2><p dir="auto" style="margin:4px 0 8px;line-height:1.55;white-space:pre-line">${esc(r.text)}</p>${r.changes.length ? `<ul style="margin:0 0 10px;padding-inline-start:20px;line-height:1.6">${r.changes.map(x => `<li dir="auto">${esc(x)}</li>`).join('')}</ul>` : ''}${r.shots.length ? `<div class="rshots">${r.shots.map((p, i) => `<button type="button" data-rshot="${esc(p)}" aria-label="צילום ${i + 1}">${PICS[p] ? `<img src="${PICS[p]}" alt="צילום מסך ${i + 1}">` : '…'}</button>`).join('')}</div>` : ''}
+    <div class="note">כל הבדיקות עברו. לא נבדק על טלפון אמיתי</div>${act === 'release' ? '<div class="note">🟡 הגרסה בדרך. בערך 10 דקות</div>' : act === 'drop' ? '<div class="note">🟡 מבטל…</div>' : `<div class="btns"><button type="button" class="btn primary" data-ag="rel">🚀 לשחרר</button><button type="button" class="btn" data-ag="relfix">✏️ לתקן</button><button type="button" class="btn del" data-ag="reldrop">🗑 לבטל</button></div>`}</div>`;
+}
+/** צילומי המסך של הגרסה, מהמאגר הפרטי (רק בזיכרון) */
+const PICS = {};
+async function loadShots(){
+  for(const p of AGENT.release?.shots || []) if(PICS[p] === undefined && tokenOk()){ PICS[p] = ''; try{ const r = await gh('GET', p); if(r.status === 200 && r.data?.content){ PICS[p] = 'data:image/jpeg;base64,' + r.data.content.replace(/[^A-Za-z0-9+/=]/g, ''); if(screen === 'agent') renderAgent(); } }catch(e){ delete PICS[p]; } }
+}
+function renderAgent(){
+  const val = $('ag-task')?.value || '', foc = document.activeElement?.id === 'ag-task';
+  $('ag-sub').textContent = running() ? `🟡 עובד… ${Math.max(0, Math.round((Date.now() - Date.parse(RUN.at)) / 6e4))} דק׳` : tokenOk() ? 'משנה את התוכנית ואת האפליקציה' : '';
+  $('ag-body').innerHTML = `${tokenOk() ? '' : '<div class="flag">הסוכן עוד לא מחובר<div class="btns"><button type="button" class="btn" data-ag="conn">🔗 לחיבור</button></div></div>'}
+    ${releaseHtml(AGENT.release)}
+    <div class="card"><h2>🎯 משימה לסוכן</h2><div class="seg" style="margin:0 0 8px"><button type="button" data-tk="0" class="${TASK_APP ? '' : 'on'}" aria-pressed="${!TASK_APP}">🏋️ התוכנית</button><button type="button" data-tk="1" class="${TASK_APP ? 'on' : ''}" aria-pressed="${TASK_APP}">📱 האפליקציה</button></div>
+      <div class="note">${TASK_APP ? 'הסוכן משנה את האפליקציה, בודק ומראה לך צילומים. גרסה יוצאת רק אחרי "לשחרר". משתמש יותר במכסת Claude' : 'שאלה או שינוי באימונים. הסוכן מעדכן את התוכנית ועונה כאן, בדרך כלל תוך כמה דקות'}</div>
+      <textarea id="ag-task" rows="3" dir="auto" placeholder="למשל: ${esc(taskEx()[0])}" aria-label="משימה לסוכן"></textarea>
+      <div class="chips" style="margin-top:6px">${taskEx().map((t, i) => `<button type="button" data-ex="${i}">${esc(t)}</button>`).join('')}</div>
+      <div class="btns"><button type="button" class="btn primary" data-ag="task">🎯 שליחה</button></div></div>
+    <div class="card" id="ag-ans"><h2>💬 תשובות</h2>${ansHtml()}</div>`;
+  $('ag-task').value = val; if(foc) $('ag-task').focus();
+  if(!document.hidden && unread().length) store(READ_KEY, AGENT.answers[0].at);
+  loadShots();
+}
+$('ag-body').addEventListener('click', async e => {
+  const X = k => e.target.closest(`[data-${k}]`)?.dataset[k], note = id => NOTES().find(n => n.id === id), g = X('ag');
+  if(X('tk') != null){ TASK_APP = X('tk') === '1'; return renderAgent(); }
+  if(X('ex') != null){ $('ag-task').value = taskEx()[+X('ex')]; return $('ag-task').focus(); }
+  if(X('td')){ const n = note(X('td')); saveItems('notes', [Object.assign({}, n, {deleted: true})]); syncSoon(); return toast('המשימה בוטלה', {undo: () => { saveItems('notes', [n]); syncSoon(); }}); }
+  if(X('tr')){ if(needTok()) return; if(running()) return toast('יש ריצה באמצע. אפשר ללחוץ שוב כשהיא תסתיים', {err: true}); try{ await syncAll(); await runTask(X('tr'), note(X('tr'))?.app); toast('🎯 הסוכן התחיל'); }catch(err){ toast(err.message || String(err), {err: true, ms: 7000}); } return; }
+  if(X('ta')){ const n = note(X('ta')); return sendTask(n.text, n.re, n.app); }
+  if(X('tapp')){ const n = note(X('tapp')); if(await sure('לשלוח את זה כשינוי באפליקציה?', '📱 שליחה', {note: 'הסוכן ישנה ויבדוק. שום דבר לא יוצא בלי האישור שלך'})) sendTask(n.text, '', true); return; }
+  if(X('re')){ const a = AGENT.answers.find(x => x.id === X('re')), r = await ask('↩️ המשך', [{label: 'מה לשנות או להוסיף?', area: true, req: true}], {ok: '🎯 שליחה', note: 'הסוכן יקבל גם את הבקשה והתשובה הקודמות'}); if(r) sendTask(r[0], a.id, a.app); return; }
+  if(X('rshot')){ const s = PICS[X('rshot')]; if(s) ask('צילום מסך', [], {ok: 'סגירה', no: 'חזרה', html: `<img src="${s}" alt="צילום מסך" style="width:100%;border-radius:12px">`}); return; }
+  if(g === 'conn') return goCoach();
+  if(g === 'more'){ ansAll = true; return renderAgent(); }
+  if(g === 'task'){ const t = $('ag-task').value.trim(); if(!t) return $('ag-task').focus(); $('ag-task').value = ''; return sendTask(t, '', TASK_APP); }
+  if(g) return releaseAct(g);
+});
+async function releaseAct(g){
+  const r = AGENT.release; if(!r || needTok()) return;
+  if(g === 'relfix'){ const a = AGENT.answers.find(x => x.tid === r.tid), t = await ask('✏️ מה לתקן?', [{label: 'מה לשנות בגרסה הזו?', area: true, req: true}], {ok: '📱 שליחה', note: 'הסוכן ממשיך מהגרסה שמחכה'}); if(t) sendTask(t[0], a ? a.id : '', true); return; }
+  if(running()) return toast('יש ריצה באמצע. אפשר ללחוץ שוב כשהיא תסתיים', {err: true});
+  const out = g === 'rel'; if(!await sure(out ? `לשחרר את גרסה ${r.v}?` : `לבטל את גרסה ${r.v}?`, out ? '🚀 לשחרר' : '🗑 לבטל', {note: out ? 'היא תוצע כעדכון באפליקציה' : 'השינויים שבה יימחקו. האפליקציה תישאר כמו שהיא'})) return;
+  try{ await dispatch('app.yml', out ? {action: 'release', sha: r.sha} : {action: 'drop'}); toast(out ? '🚀 הגרסה בדרך. בערך 10 דקות' : '🗑 מבטל…'); }catch(e){ toast(e.message || String(e), {err: true, ms: 7000}); }
+}
+/** מה מצב הריצה. כשהיא נגמרת: סנכרון, והתשובה מופיעה */
+async function runCheck(){
+  if(!tokenOk() || !running()) return;
+  try{
+    const x = (await gh('GET', ACT_URL(`workflows/${RUN.wf || 'agent.yml'}/runs?per_page=1&t=${Date.now()}`))).data?.workflow_runs?.[0];
+    if(x && Date.parse(x.created_at) >= Date.parse(RUN.at) - 12e4){
+      RUN = Object.assign({}, RUN, {status: x.status}); store(RUN_KEY, JSON.stringify(RUN));
+      if(x.status === 'completed'){ const a0 = AGENT.answers[0]?.at || ''; if(syncBusy) await syncBusy; await syncNow(); const got = (AGENT.answers[0]?.at || '') > a0; toast(got ? '💬 הסוכן ענה' : x.conclusion === 'success' ? '✓ הסתיים' : '⚠️ הריצה נכשלה. אפשר לנסות שוב', {err: x.conclusion !== 'success', ms: 7000}); }
+    } else if(Date.now() - Date.parse(RUN.at) > 3600e3) RUN.status = 'completed';
+  }catch(e){}
+  store(RUN_KEY, JSON.stringify(RUN)); if(screen === 'agent') renderAgent();
+}
+setInterval(() => { if(!document.hidden && running()) runCheck(); }, 3e4);
 function renderPfCoach(){
   const P = PLAN(), last = (P.changes || []).slice(-1)[0];
   $('pf-coach').innerHTML = `<div class="note" style="margin-top:0">התוכנית וההיסטוריה הרפואית נמצאות במאגר פרטי. הטלפון מעלה לשם את מה שעשית ואת ההערות, וכל בוקר ב-05:00 המאמן (סוכן Claude) קורא, מעדכן את הימים הבאים וכותב מה שינה ולמה.</div>
     <div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">${tokenOk() ? '🟢' : '⚪'}</span><span class="b"><span class="t">${tokenOk() ? 'מחובר' : 'לא מחובר'}</span><span class="s">${esc(SYNC_ERR ? '⚠️ ' + SYNC_ERR : SYNC.at ? 'סנכרון אחרון: ' + whenText(SYNC.at) : 'עוד לא סונכרן')}</span></span></div>
     ${last ? `<div class="note">📝 המאמן, ${esc(whenText(last.at))}: ${esc(last.text)}</div>` : ''}
+    <div class="note">משימה מיידית לסוכן: לשונית 🤖 סוכן. צריך לאסימון גם הרשאת Actions (Read and write)</div>
     <div class="note">${hasPlan() ? `תוכנית: ${ל.planDays(P).length} ימים${P.updatedAt ? ' · עודכנה ' + esc(whenText(P.updatedAt)) : ''}` : 'עוד אין תוכנית'}${Object.keys(OVERRIDES).length ? ` · ✋ ${Object.keys(OVERRIDES).length} שינויים שלי מחכים למאמן` : ''}</div>
     <div class="field"><label for="co-tok">אסימון גישה למאגר (נשמר רק בטלפון, לא בגיבוי)</label><input id="co-tok" type="password" autocomplete="off" placeholder="${tokenOk() ? '•••••••• (מחובר)' : 'github_pat_…'}"></div>
     <div class="btns"><button class="btn primary" type="button" data-co="save">🔗 חיבור</button><button class="btn" type="button" data-co="sync"${tokenOk() ? '' : ' disabled'}>🔄 סנכרון עכשיו</button>${tokenOk() ? '<button class="btn del" type="button" data-co="out">ניתוק</button>' : ''}</div>
@@ -1223,7 +1349,7 @@ function applyTheme(){
 
 /* ---------- ניווט בין המסכים ---------- */
 let screen = 'today';
-const SCREENS = ['today', 'plan', 'prog', 'health', 'prefs'];
+const SCREENS = ['today', 'plan', 'prog', 'health', 'agent', 'prefs'];
 const HOME_SCR = 'today';
 function show(s){
   if(!SCREENS.includes(s)) s = HOME_SCR;
@@ -1237,12 +1363,13 @@ function show(s){
   renderAll(); scrollTo(0, 0);
 }
 function renderAll(){
-  applyNav(); updBadge();
+  applyNav(); updBadge(); agentBadge();
   try{
     if(screen === 'today') renderToday();
     else if(screen === 'plan') renderPlan();
     else if(screen === 'prog') renderProg();
     else if(screen === 'health') renderHealth();
+    else if(screen === 'agent') renderAgent();
     else if(screen === 'prefs') renderPrefs();
     if($('dlg-day').open && DY) openDay(DY);
   }catch(e){ console.error(e); toast('שגיאה בתצוגה: ' + (e.message || e), {err: true}); }
@@ -1985,12 +2112,12 @@ document.documentElement.classList.remove('booting');
 if(NEW_USER) onboard(); else setTimeout(permsSetup, 1500);   // מי שכבר מותקן: פעם אחת אחרי העדכון
 nativeInit();
 if(WK && WK.st.phase !== 'done') wkLoop();
-setTimeout(() => { syncAuto(); importRides(); }, 1200);
+setTimeout(() => { syncAuto(); importRides(); runCheck(); }, 1200);
 if(LOCAL){
   updBadge(); setTimeout(() => checkUpdate(), 2500); backupDaily();
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ mirrorNow(); return; } checkUpdate(); backupDaily(); });
 } else if(!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-document.addEventListener('visibilitychange', () => { if(!document.hidden){ renderAll(); renderTimers(); syncAuto(); importRides(); } else { mirrorNow(); clearTimeout(syncT); if(tokenOk()) syncNow(); } });
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ renderAll(); renderTimers(); syncAuto(); importRides(); runCheck(); } else { mirrorNow(); clearTimeout(syncT); if(tokenOk()) syncNow(); } });
 addEventListener('online', () => syncAuto());
 </script>
 </body>
