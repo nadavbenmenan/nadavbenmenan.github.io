@@ -105,10 +105,6 @@ const mmss = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec 
 
 /* ---------- הגדרות ---------- */
 const PREFS = [
-  {k: 'eveningOn', label: '🍲 תזכורת ערב: מה מבשלים הערב?', type: 'toggle', def: true},
-  {k: 'eveningAt', label: 'שעת תזכורת הערב', type: 'time', def: '16:30'},
-  {k: 'planOn', label: '📅 תזכורת שישי לתכנון השבוע', type: 'toggle', def: false},
-  {k: 'planAt', label: 'שעת תזכורת התכנון', type: 'time', def: '09:00'},
   {k: 'askReason', label: 'אחרי ✕ להציע סיבה (לא חובה)', type: 'toggle', def: true},
   {k: 'showEmpty', label: 'להציג קטגוריות ריקות', type: 'toggle', def: true},
   {k: 'haptic', label: 'רטט', type: 'toggle', def: true},
@@ -1782,12 +1778,6 @@ function cartAll(items) {
 /** רשומה למוצר מוכר שעוד לא היה בסל, בלי להכניס אותו לסל */
 const cartRec = (x, o, at) => stamp(Object.assign({}, x.rec || fresh({name: x.name, done: true, count: 0}, at), o), at);
 
-/** גוף תזכורת הערב: עד 3 מ"השבוע". מה שמתוכנן להיום ראשון. אין: כמה חדשים מחכים */
-function eveningNote(book, byId, plan, waiting, date) {
-  const today = planOf(plan, date), l = bookList(book, byId, {status: 'week'}).sort((a, b) => (today && b.b.id === today.recipeId) - (today && a.b.id === today.recipeId)).slice(0, 3).map(x => titleOf(x.r));
-  return l.length ? {body: l.join(' · '), go: 'book'} : {body: waiting ? `יש ${waiting} מתכונים חדשים לעבור עליהם` : 'אפשר לבחור מהספר, או לחכות לסוכן הלילה', go: waiting ? 'rec' : 'book'};
-}
-
 /* ---------- ייצוא לאקסל ---------- */
 const catList = r => [...(r.type || []).map(t => catName('type', t)), catName('cuisine', r.cuisine), catName('main', r.main), ...(r.occasion || []).map(x => catName('occasion', x)), ...(r.diet || []).map(x => catName('diet', x))].filter(x => x && x !== 'אחר');
 function bookRows(book, byId) {
@@ -1985,7 +1975,7 @@ return {STYLE_GROUPS, STYLES, styleOf, styleGroup, CART, CART_UNITS, cartStep, c
   addDays, agentClean, ago, aisleOf, appCfg, appCfgClean, applyAnswer, applyCatFix, axisOf, b64decode, b64encode, blank, bookCounts,
   bookList, bookRecipe, bookRows, bookStatusAfterMade, candidates, catGrid, catInfo, catItems, catList, catName, catView, cookSteps,
   dayLong, dayShort, daysBetween, decMap, decide, decisionOf, deckView, dishEmoji, dm, docxText, domainOf, dropEmptySubs, durText,
-  durationsIn, eveningNote, fileOut, findSimilar, fmtQty, fuzzyHit, greeting, hardFilter, homeRows, httpUrl, inCat, inPantry,
+  durationsIn, fileOut, findSimilar, fmtQty, fuzzyHit, greeting, hardFilter, homeRows, httpUrl, inCat, inPantry,
   inboxInfo, ingEmoji, ingMatch, ingName, ingNames, ingText, isDurationOnly, isHead, isSimilar, isSub, kindOfUrl, kosherName,
   lastMade, learnFrom, learnedView, levelName, live, localParts, makeXlsx, matchBand, matchColor, matchScore, mergeById, mergeIngredients,
   minText, missingEquip, mmss, newBook, niceQty, normIng, normTitle, notesOf, nowIso, openQuestions, pad, parseIng, parseRaw,

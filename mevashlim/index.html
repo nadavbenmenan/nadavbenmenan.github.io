@@ -54,6 +54,9 @@ html.has-timer main.screen{padding-top:calc(var(--st) + 48px)}
 .chips button.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
 .chips button small{opacity:.9}
 .chips.wrap{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
+.axes{gap:8px;padding-block:6px 12px}
+.axes button{min-height:42px;padding:9px 17px;font-size:14.5px;font-weight:500;color:var(--ink,inherit)}
+.axes.more{-webkit-mask-image:linear-gradient(to right,transparent,#000 44px);mask-image:linear-gradient(to right,transparent,#000 44px)}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);margin:8px 0 10px}
 .seg button{flex:1;border:0;background:none;border-radius:11px;padding:9px 4px;font-weight:500;font-size:13.5px;color:var(--mute);white-space:nowrap}
 .seg button.on{background:var(--soft);color:var(--accent);font-weight:600}
@@ -381,7 +384,7 @@ html.desk #dlg-rec .rp-foot{position:sticky}html.desk #dlg-rec{padding-bottom:0}
 <main class="screen" id="scr-cats" hidden>
   <div id="cat-home"><div class="hello"><div class="tb"><h1>קטגוריות</h1></div></div>
     <input id="ct-q" class="q" type="search" autocomplete="off" placeholder="🔍 חיפוש מתכון או מצרך" aria-label="חיפוש מתכון או מצרך">
-    <div class="seg" id="ct-axes" role="tablist"></div><div id="ct-body"></div></div>
+    <div class="chips axes" id="ct-axes" role="tablist" aria-label="לפי מה לסדר"></div><div id="ct-body"></div></div>
   <div id="cat-page" hidden></div>
 </main>
 <!-- ===== הספר שלי ===== -->
@@ -954,10 +957,14 @@ function lrow(x, o){
   const mine = ל.myRate(b), e = b ? (b.fav ? '<span aria-label="מועדף">❤️</span>' : '') + (mine ? `<span class="mr" aria-label="הציון שלי ${mine}">${mine}</span>` : `<span role="img" aria-label="${ל.statusOf(b.status).name}">${ל.statusOf(b.status).ic}</span>`) + (o?.book ? pt(x.pts == null ? {pts: ל.recipeScore(r, PROF)} : x) : '') : (cls ? `<small>${cls.ic}</small>` : '') + (x.act === 'save' ? '<small>🔖</small>' : '') + pt(x) + pc(x.score);
   return `<button type="button" class="lrow${SEL?.has(id) ? ' sel' : ''}" data-rid="${esc(id)}" draggable="${DESK}">${SEL && o?.book ? `<input type="checkbox" tabindex="-1"${SEL.has(id) ? ' checked' : ''} aria-label="סימון">` : ''}${pic(r)}<span class="b"><span class="t" dir="auto">${esc(ל.titleOf(r))}</span><span class="s">${esc(s.filter(Boolean).join(' · '))}</span></span><span class="e">${e}</span></button>`;
 }
+/** השורה של סוגי הקטגוריות: נגללת לצד, הנבחר תמיד נראה, ובקצה דהייה כשיש עוד */
+function axesMore(){ const b = $('ct-axes'); b.classList.toggle('more', b.scrollWidth - b.clientWidth - Math.abs(b.scrollLeft) > 8); }
+function axesView(){ const b = $('ct-axes'), on = b.querySelector('.on'); if(!on || !b.clientWidth) return; const r = on.getBoundingClientRect(), c = b.getBoundingClientRect(); if(r.left < c.left + 44 || r.right > c.right - 14) b.scrollLeft += (r.left + r.right - c.left - c.right) / 2; axesMore(); }
+$('ct-axes').addEventListener('scroll', axesMore, {passive: true}); addEventListener('resize', axesMore);
 function renderCats(){
   const items = C().items, ax = axisNow(), home = !CT.cat; $('cat-home').hidden = !home; $('cat-page').hidden = home; $('fab').hidden = true;
   if(!home) return renderCatPage(items, ax);
-  $('ct-axes').innerHTML = ל.CAT_AXES.map(a => `<button type="button" role="tab" aria-selected="${a.key === ax}" data-ax="${a.key}" class="${a.key === ax ? 'on' : ''}">${a.name}</button>`).join(''); $('ct-axes').hidden = !!CT.q.trim();
+  $('ct-axes').innerHTML = ל.CAT_AXES.map(a => `<button type="button" role="tab" aria-selected="${a.key === ax}" data-ax="${a.key}" class="${a.key === ax ? 'on' : ''}">${a.name}</button>`).join(''); $('ct-axes').hidden = !!CT.q.trim(); axesView();
   if(CT.q.trim()){ const v = ל.catView(items, {q: CT.q}, C().o); $('ct-body').innerHTML = v.list.length ? `${v.near ? NEAR : ''}<div class="note">${nRec(v.list.length)}</div>` + v.list.slice(0, 200).map(x => lrow(x)).join('') : '<div class="empty">לא נמצא מתכון</div>'; return; }
   const g = ל.catGrid(items, ax, {profile: PROF, pin: D.config.catPin?.[ax], hide: D.config.catHide?.[ax], showEmpty: pref('showEmpty'), showHidden: CT.hidden});
   const tile = t => `<button type="button" class="tile${t.total ? '' : ' no'}${t.hidden ? ' hid' : ''}" data-cat="${t.key}">${t.total ? `<span class="pic" style="--h:${hueOf(ax + t.key)}">${t.cover ? `<img ${/^https?:/.test(t.cover) ? `src="${esc(t.cover)}"` : `data-loc="${esc(t.cover)}" src="data:,"`} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="picFail(this)">` : ''}</span>` : ''}
@@ -1713,7 +1720,8 @@ async function checkUpdate(manual){
   try{ const u = SITE + 'sw.js?t=' + Date.now(), H = window.Capacitor?.Plugins?.CapacitorHttp, t = H ? (await H.get({url: u, responseType: 'text'})).data : await (await fetch(u, {cache: 'no-store'})).text(), m = String(t).match(/'mevashlim-v(\d+)'/); if(!m) throw 0; updLive = +m[1]; store(PFX + 'עדכון-נבדק', String(Date.now())); store(PFX + 'עדכון-באתר', String(updLive)); }catch(e){ if(manual) toast('אין חיבור. אפשר לנסות שוב אחר כך', {err: true}); return; }
   navBadges(); if(screen === 'prefs') renderPrefs(); if(!updAvail()){ if(manual) toast('✓ זו הגרסה הכי חדשה'); return; }
   if(!manual && (store(PFX + 'עדכון-לא') === String(updLive) || document.querySelector('dialog[open]'))) return;
-  if(await sure('יש גרסה חדשה. לעדכן עכשיו?', '⬇️ עדכון', {no: 'אחר כך', note: 'כל הנתונים נשמרים'})) doUpdate(); else store(PFX + 'עדכון-לא', String(updLive));
+  store(PFX + 'עדכון-לא', String(updLive));   // שואלים פעם אחת לכל גרסה, גם אם ההתקנה בוטלה באמצע. אחר כך רק נקודה אדומה על ההגדרות
+  if(await sure('יש גרסה חדשה. לעדכן עכשיו?', '⬇️ עדכון', {no: 'אחר כך', note: 'כל הנתונים נשמרים. אפשר לעדכן גם אחר כך, בהגדרות'})) doUpdate();
 }
 async function doUpdate(){
   const u = APK_URL + '&b=' + (updLive || Date.now()); if(!NATIVE) return openUrl(u); toast('מוריד את העדכון…', {ms: 9e4});
@@ -1859,30 +1867,24 @@ async function printDoc(html, name){
 }
 
 /* =====================================================================
-   אנדרואיד: תזכורת ערב, תזכורת שישי, שעון מעורר לטיימרים
+   אנדרואיד: שעון מעורר לטיימרים. אין שום תזכורת או התראה אחרת (בקשת נדב, 29.12.2026)
    ===================================================================== */
-function reminders(now){
-  const out = [], c = C(), n = ל.deckView(c.recs, DECS(), Object.assign({}, c.o, {cat: 'all'})).length, tr = ל.bookCounts(BOOK()).try;
-  for(let k = 0; k < 14; k++){ const d = ל.addDays(today(), k);
-    if(pref('eveningOn')){ const at = ל.zonedMs(d, pref('eveningAt'), ל.TZ_IL), e = ל.eveningNote(BOOK(), c.byId, PLAN(), n, d); if(at > now) out.push({id: 'e' + d, at, title: 'מה מבשלים הערב? 🍲', body: e.body, go: e.go, ch: 'evening'}); }
-    if(pref('planOn') && ל.weekday(d) === 5){ const at = ל.zonedMs(d, pref('planAt'), ל.TZ_IL); if(at > now) out.push({id: 'p' + d, at, title: '📅 תכנון שבוע', body: tr ? `יש ${nRec(tr)} בספר שעוד לא הכנת` : 'מה מבשלים השבוע?', go: 'plan', ch: 'plan'}); } }
-  return out;
-}
-const intId = s => { let h = 0; for(const c of String(s)) h = (h * 31 + c.codePointAt(0)) | 0; return Math.abs(h) % 2000000000 + 1; };
 let nativeTimer = null; function nativeSchedule(){ clearTimeout(nativeTimer); nativeTimer = setTimeout(nativeScheduleNow, 300); }
 async function nativeScheduleNow(){
   const now = Date.now(), want = live(TM()).filter(t => !t.stopped && t.at > now), key = t => t.id + '@' + t.at + nativeSound(), had = storeJson(PFX + 'שעונים', {});
   for(const id in had) if(!want.some(t => t.id === id) && !TM().some(t => t.id === id && !t.deleted && !t.stopped)) await NAlarm.cancel({id}).catch(() => {});
   for(const t of want) if(had[t.id] !== key(t)) await NAlarm.schedule({id: t.id, at: t.at, title: t.title, body: 'הזמן עבר', sound: nativeSound()}).catch(e => toast('הטיימר לא נקבע בטלפון: ' + (e.message || e), {err: true, ms: 8000}));
   store(PFX + 'שעונים', JSON.stringify(Object.fromEntries(want.map(t => [t.id, key(t)]))));
-  const list = reminders(now), sig = JSON.stringify(list); if(sig === store(PFX + 'תזכורות')) return;
-  try{ const p = await NLN.getPending(); if(p?.notifications?.length) await NLN.cancel({notifications: p.notifications.map(n => ({id: n.id}))});
-    if(list.length) await NLN.schedule({notifications: list.map(n => ({id: intId(n.id), title: n.title, body: n.body, channelId: n.ch, smallIcon: 'ic_stat_notify', extra: {go: n.go}, schedule: {at: new Date(n.at), allowWhileIdle: true}}))}); store(PFX + 'תזכורות', sig); }catch(e){}
 }
-const goTo = g => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); if(g === 'plan'){ show('book'); openPlan(); } else show(g); };
+/** מנקה מהטלפון תזכורות שגרסאות ישנות קבעו מראש. בלי הערוץ אנדרואיד לא מציג אותן גם אם נשארה אחת */
+async function noReminders(){
+  for(const id of ['evening', 'plan']) try{ await NLN.deleteChannel({id}); }catch(e){}
+  try{ const p = await NLN.getPending(); if(p?.notifications?.length) await NLN.cancel({notifications: p.notifications.map(n => ({id: n.id}))}); }catch(e){}
+  store(PFX + 'תזכורות', null);
+}
 async function nativeInit(){
   if(!NATIVE) return;
-  try{ await NLN.createChannel({id: 'evening', name: 'תזכורת ערב', importance: 4, visibility: 1, vibration: true}); await NLN.createChannel({id: 'plan', name: 'תכנון שבוע', importance: 3, visibility: 1}); NLN.addListener('localNotificationActionPerformed', a => { const g = a?.notification?.extra?.go; if(g) goTo(g); }); }catch(e){}
+  noReminders();
   const events = async () => { try{ const ev = await NAlarm.takeEvents(); if(!ev) return; const rec = [];
       for(const id of ev.stopped || []){ const t = tmGet(id); if(t && !t.stopped) rec.push(Object.assign({}, t, {stopped: true})); } for(const [id, at] of Object.entries(ev.extended || {})){ const t = tmGet(id); if(t) rec.push(Object.assign({}, t, {at: +at, stopped: false})); }
       if(rec.length) saveItems('timers', rec); if(ev.opened && tmGet(ev.opened)) openTimer(ev.opened); if(ev.shared) handleShared(ev.shared); }catch(e){} };
@@ -1903,7 +1905,7 @@ const PAGES = [
     ${PID && tokenOk() ? `<div class="note">👤 ${esc(PROF.name || 'בלי שם')}: הספר, ההעדפות והציונים במכשיר הזה הם רק שלך. המתכונים משותפים</div>` : ''}
     <div class="field"><label for="co-tok">אסימון גישה (נשמר רק כאן, לא בגיבוי)</label><input id="co-tok" type="password" autocomplete="off" dir="ltr" placeholder="${tokenOk() ? '•••••••• מחובר' : 'github_pat_…'}"></div><div class="btns">${act('tok', '🔗 חיבור', 'primary')}${tokenOk() ? act('sync', '🔄 סנכרון עכשיו') + act('out', 'ניתוק', 'del') : ''}</div>
     <div class="note">אסימון מסוג Fine-grained, רק על ${ל.REPO.name}, עם שתי הרשאות: Contents ו-Actions (קריאה וכתיבה).</div>`],
-  ['recs', '🍽️', 'מתכונים ותזכורות', () => 'תזכורת ערב ' + (pref('eveningOn') ? pref('eveningAt') : 'כבויה'), () => ['eveningOn', 'eveningAt', 'planOn', 'planAt', 'askReason', 'showEmpty'].map(prefRow).join('') + profField(ל.PROFILE_FIELDS.find(f => f.k === 'serves')) + (NATIVE ? '' : '<div class="note">התזכורות עובדות רק באפליקציה שבטלפון</div>')],
+  ['recs', '🍽️', 'מתכונים', () => 'מנות, סיבות, קטגוריות ריקות', () => ['askReason', 'showEmpty'].map(prefRow).join('') + profField(ל.PROFILE_FIELDS.find(f => f.k === 'serves'))],
   ['prof', '🥘', 'פרופיל טעם', () => 'מה אוהבים, אלרגיות, זמן, ציוד', () => profForm()],
   ['score', '★', 'חישוב הציון', () => 'מה חשוב לך בציון של מתכון', () => `<div class="note">הציון הוא בעיקר פופולריות: לייקים, תגובות, ודירוג הגולשים באתרים. השאר משלים אותו. כאן קובעים כמה כל נושא נחשב, והציון מתעדכן מיד. מתכון לא ברור או לא טוב לא נכנס בכלל.</div>` + ל.CRITERIA.map(c => field(c.ic + ' ' + c.name, optRow('w:' + c.k, ל.WEIGHTS, PROF.w[c.k]))).join('') + `<div class="btns">${act('wreset', '↺ ברירת מחדל')}</div>`
     + (l => l.length ? `<h2 class="sec-h">הציון הכי גבוה עכשיו</h2>${l.map(x => lrow(x)).join('')}` : '<div class="note">עוד אין ציונים. הסוכן ייתן בריצה הבאה</div>')(C().items.filter(x => x.pts).sort((a, b) => b.pts - a.pts).slice(0, 3))],
@@ -1914,7 +1916,7 @@ const PAGES = [
   ['cart', '🛒', 'סל ומוצרים', () => 'מועדפים, מחלקות, כל המוצרים', prodPage],
   ['behav', '⚙️', 'התנהגות', () => 'רטט, יציאה, מסך דולק', () => ['haptic', 'exitAsk', 'cookAwake'].map(prefRow).join('')],
   ['sound', '🔊', 'צלילים', () => SOUNDS.find(s => s[0] === sndNow())?.[1] || '', () => field('צליל טיימר', optRow('timerSound', SOUNDS.map(s => [s[0], s[1]]), sndNow())) + field('עוצמה', optRow('timerVol', VOLS, volNow())) + `<div class="btns">${act('play', '▶ השמעה')}</div>${NATIVE ? '<div class="note">כאן נשמע צליל דומה. הטיימר עצמו מצלצל כשעון מעורר</div>' : ''}`],
-  NATIVE && ['phone', '📱', 'טלפון והרשאות', () => 'התראות, שעון מעורר', () => '<div data-perms></div><div class="btns">' + act('appinfo', '⚙️ פרטי האפליקציה') + act('testn', '🔔 התראת בדיקה') + '</div>'],
+  NATIVE && ['phone', '📱', 'טלפון והרשאות', () => 'הרשאות לטיימר', () => '<div data-perms></div><div class="btns">' + act('appinfo', '⚙️ פרטי האפליקציה') + '</div>'],
   ['data', '📤', 'ייצוא וגיבוי', () => 'גיבוי, אקסל, ספר PDF', () => `<div class="btns col">${LOCAL ? act('backup', '💾 גיבוי עכשיו') : ''}${act('share', '📤 שיתוף גיבוי')}${act('restore', '♻️ שחזור מגיבוי')}${act('xbook', '📊 הספר לאקסל')}${act('xrec', '📊 מתכונים לאקסל')}${act('pdf', '📕 ספר מתכונים ל-PDF')}</div><div class="note">${LOCAL ? 'גיבוי אוטומטי פעם ביום. ' + (store(PFX + 'גיבוי') ? 'אחרון: ' + whenText(store(PFX + 'גיבוי')) + '. ' : '') : ''}האסימון לא נכנס לגיבוי</div>`],
   ['about', 'ℹ️', 'גרסאות', () => updAvail() ? '🔴 יש גרסה חדשה' : APP_BUILD ? 'גרסה ' + APP_BUILD : NATIVE ? '' : 'אתר', () => `<h2 class="sec-h">🍲 ${APP_NAME}</h2><div class="note">${APP_BUILD ? 'גרסה ' + APP_BUILD : 'גרסת האתר'}${updAvail() ? ` · יש חדשה: ${updLive}` : ''}\n${C().recs.length} מתכונים · ${ל.bookCounts(BOOK()).all} בספר · ${SRC.items.length} מקורות</div><div class="btns">${LOCAL && APP_BUILD ? act(updAvail() ? 'upd' : 'updchk', updAvail() ? '⬇️ עדכון גרסה' : '🔄 בדיקת עדכון', updAvail() ? 'primary' : '') : ''}${NATIVE ? act('apk', '📦 התקנה מחדש') : ''}</div><div class="note">גופן: Rubik (OFL)</div>`],
 ].filter(Boolean);
@@ -1928,7 +1930,7 @@ function renderPrefs(){
 }
 function pfGo(k){ pfPage = k; $('pf-q').value = ''; renderPrefs(); scrollTo(0, 0); }
 $('pf-back').onclick = () => pfGo(null); $('pf-menu').onclick = e => { const b = e.target.closest('[data-go]'); if(b) pfGo(b.dataset.go); };
-const PF_ALIAS = {score: 'ציון דירוג משקל ai', conn: 'טוקן token סנכרון מאגר גיטהאב github', recs: 'התראה התראות בוקר ערב', look: 'לילה ערכת נושא theme dark סרגל זום גופן', sound: 'ווליום רעש צלצול', cart: 'קניות רשימה סופר מועדפים היסטוריה', data: 'excel backup ייבוא', about: 'עדכון update'};
+const PF_ALIAS = {score: 'ציון דירוג משקל ai', conn: 'טוקן token סנכרון מאגר גיטהאב github', phone: 'התראה התראות טיימר', look: 'לילה ערכת נושא theme dark סרגל זום גופן', sound: 'ווליום רעש צלצול', cart: 'קניות רשימה סופר מועדפים היסטוריה', data: 'excel backup ייבוא', about: 'עדכון update'};
 const PF_SEL = '.field > label, .sw > span, button[data-p], h2';
 function pfFind(q){
   const out = []; for(const [k, i, t, , html] of PAGES){ const box = pageBox(k); box.innerHTML = html(); if(ל.fuzzyHit(q, t + ' ' + (PF_ALIAS[k] || ''))) out.push({k, i, t, n: -1, s: ''}); box.querySelectorAll(PF_SEL).forEach((el, n) => { const own = el.childNodes[0]?.textContent.trim() || el.textContent.trim(), extra = el.matches('.field > label') ? [...el.parentNode.querySelectorAll('.opts button')].map(b => b.textContent).join(' ') : el.textContent; if(own && ל.fuzzyHit(q, own + ' ' + extra)) out.push({k, i, t: own, n, s: t}); }); } return out.slice(0, 30);
@@ -1946,7 +1948,7 @@ $('pf-pages').addEventListener('click', async e => {
   if(p === 'tok'){ const t = $('co-tok').value.trim(); if(!t) return $('co-tok').focus(); $('co-tok').value = ''; $('co-tok').blur(); store(TOK_KEY, t); SYNC = {}; SYNC_ERR = ''; await syncNow(true); return renderPrefs(); }
   if(p === 'sync') return syncNow(true); if(p === 'out'){ if(await sure('לנתק את הסוכן?', 'ניתוק', {note: 'כל מה שבטלפון נשאר'})){ store(TOK_KEY, null); SYNC_ERR = ''; renderPrefs(); } return; }
   if(p === 'play'){ unlockAudio(); beep(2); } if(p === 'backup') backupNow(true); if(p === 'share') shareBackup(); if(p === 'restore') restoreBackup(); if(p === 'xbook') exportBook(); if(p === 'xrec') exportRecs(); if(p === 'pdf') exportPdf(); if(p === 'updchk') checkUpdate(true); if(p === 'upd') doUpdate(); if(p === 'apk') openUrl(APK_URL);
-  if(p === 'appinfo') NAlarm.openSettings({what: 'app'}).catch(() => {}); if(p === 'testn') NLN.schedule({notifications: [{id: intId('בדיקה'), title: 'מה מבשלים הערב? 🍲', body: 'ככה נראית תזכורת', channelId: 'evening', smallIcon: 'ic_stat_notify', schedule: {at: new Date(Date.now() + 1000)}}]}).catch(() => {});
+  if(p === 'appinfo') NAlarm.openSettings({what: 'app'}).catch(() => {});
 });
 prodWire(pageBox('cart')); for(const k of ['prof', 'recs']) profWire(pageBox(k), () => renderPrefs());
 
@@ -1954,11 +1956,11 @@ prodWire(pageBox('cart')); for(const k of ['prof', 'recs']) profWire(pageBox(k),
 async function permRows(box){
   let nt = '', al = {}; try{ nt = (await NLN.checkPermissions())?.display; }catch(e){} try{ al = await NAlarm.status() || {}; }catch(e){}
   const row = (i, t, s, ok, k) => `<div class="it"><span style="font-size:22px">${i}</span><span class="b"><span class="t">${t}</span><span class="s">${ok ? '✓ מאושר' : '✗ ' + s}</span></span>${ok ? '' : `<button type="button" data-perm="${k}">אישור</button>`}</div>`;
-  box.innerHTML = row('🔔', 'התראות', 'תזכורת הערב והטיימר', nt === 'granted', 'notif') + row('⏰', 'שעון מעורר מדויק', 'הטיימר יצלצל בזמן', al.exact !== false, 'exact') + (al.sdk >= 34 ? row('📱', 'מסך מלא כשהטלפון נעול', 'הטיימר יוצג על המסך', al.fullScreen !== false, 'fullscreen') : '');
+  box.innerHTML = row('🔔', 'התראות', 'רק כדי שהטיימר יצלצל', nt === 'granted', 'notif') + row('⏰', 'שעון מעורר מדויק', 'הטיימר יצלצל בזמן', al.exact !== false, 'exact') + (al.sdk >= 34 ? row('📱', 'מסך מלא כשהטלפון נעול', 'הטיימר יוצג על המסך', al.fullScreen !== false, 'fullscreen') : '');
   box.onclick = async e => { const k = e.target.closest('[data-perm]')?.dataset.perm; if(!k) return; if(k === 'notif'){ try{ const r = await NLN.requestPermissions(); if(r?.display !== 'granted') await NAlarm.openSettings({}); }catch(x){} } else NAlarm.openSettings({what: k}).catch(() => {}); permRows(box); };
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && NATIVE) setTimeout(() => document.querySelectorAll('[data-perms]').forEach(b => { if(b.offsetParent) permRows(b); }), 500); });
-async function permsSetup(){ if(!NATIVE || store(PFX + 'הרשאות.הוצג')) return; store(PFX + 'הרשאות.הוצג', nowIso()); await ask('🔐 הרשאות', [], {ok: 'סיום', note: 'כדי שהתזכורת והטיימר יעבדו. אפשר לשנות אחר כך בהגדרות', html: '<div data-perms></div>', init: d => { d.querySelector('[data-no]').remove(); permRows(d.querySelector('[data-perms]')); }}); nativeSchedule(); }
+async function permsSetup(){ if(!NATIVE || store(PFX + 'הרשאות.הוצג')) return; store(PFX + 'הרשאות.הוצג', nowIso()); await ask('🔐 הרשאות', [], {ok: 'סיום', note: 'כדי שהטיימר יצלצל בזמן. האפליקציה לא שולחת שום הודעה אחרת', html: '<div data-perms></div>', init: d => { d.querySelector('[data-no]').remove(); permRows(d.querySelector('[data-perms]')); }}); nativeSchedule(); }
 
 /* =====================================================================
    פתיחה ראשונה: שאלון קצר שממלא את הפרופיל, חיבור לסוכן, הרשאות
