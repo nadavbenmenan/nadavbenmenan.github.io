@@ -530,6 +530,22 @@ const logFile = (log, at) => ({v: 1, at: nowIso(at), items: mergeById(log, []).s
 /** מיזוג יומן שבמאגר עם המקומי (אם עבדו משני מכשירים, או אחרי שחזור) */
 const logMerge = (local, remote) => mergeById(local, remote && remote.items);
 
+/* ---------- הסוכן: משימות מהאפליקציה, תשובות, וגרסה שמחכה לאישור ----------
+   הטלפון כותב: מהטלפון.json {items: [{id: 'tk:…', kind: 'task', text, app, re, at}]}. הענן כותב: סוכן.json {answers, release} */
+const strList = l => (Array.isArray(l) ? l : []).filter(x => x != null && x !== '').map(String);
+/** גרסה שהסוכן הכין בענן, ומחכה לאישור. כל מצב אחר: null */
+function releaseClean(r) {
+  if (!r || typeof r !== 'object' || r.state !== 'ready' || !/^[0-9a-f]{40}$/.test(r.sha || '') || !(+r.v > 0)) return null;
+  return {v: +r.v, sha: r.sha, tid: String(r.tid || ''), at: String(r.at || ''), text: String(r.text || ''), changes: strList(r.changes).slice(0, 12), shots: strList(r.shots).filter(p => /^תמונות\/גרסה\/[\w-]+\.jpg$/.test(p)).slice(0, 4)};
+}
+function agentClean(raw) {
+  const answers = (raw && Array.isArray(raw.answers) ? raw.answers : []).filter(x => x && x.id && x.text)
+    .map(x => ({id: String(x.id), at: String(x.at || ''), kind: x.kind === 'app' ? 'app' : 'task', tid: String(x.tid || ''), text: String(x.text), ok: x.ok !== false, app: !!x.app, needsApp: !!x.needsApp}));
+  return {v: 1, answers: answers.sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 40), release: releaseClean(raw && raw.release)};
+}
+/** המשימות ששלחתי, מהחדשה: {n, a}. a = התשובה, או null כל עוד מחכים */
+const taskList = (agent, notes) => live(notes).filter(n => n.kind === 'task').sort((x, y) => x.at < y.at ? 1 : -1).map(n => ({n, a: (agent && agent.answers || []).find(a => a.tid === n.id) || null}));
+
 /* ---------- ייצוא ---------- */
 function logRows(plan, log) {
   const rows = [['תאריך', 'יום מהניתוח', 'מטרה', 'סוג', 'בוצע', 'ק״מ', 'דקות', 'עלייה (מ׳)', 'הליכה (דק׳)', 'סדרות', 'כאב/קושי', 'הערה']];
@@ -554,6 +570,7 @@ return {
   wkStart, wkSetDone, wkNextPos, wkTick, wkPause, wkResume, wkSkipRest, wkJump, wkAddRest, wkView, wkSummary, wkIsTimed, restOf,
   weekStats, exProgress, painSeries, streak, totals,
   ridesParse, ridesImport,
+  agentClean, taskList,
   REPO, repoUrl, b64encode, b64decode, logFile, logMerge, logRows,
 };
 });
