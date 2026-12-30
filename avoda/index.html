@@ -552,7 +552,7 @@ html.desk dialog.full#dlg-deck{inset:0;margin:auto;width:min(620px,94vw);height:
 <script>
 'use strict';
 /* =====================================================================
-   חיפוש עבודה: סוכן Claude מחפש משרות כל בוקר ב-05:00 (מאגר פרטי avoda-data), ואני מחליט בהחלקה.
+   חיפוש עבודה: סוכן Claude מחפש משרות כל בוקר ב-05:00 (המאגר הפרטי cv), ואני מחליט בהחלקה.
    הלשוניות: משרות, הגשות, מקורות, קו"ח, סוכן, סטטיסטיקה, הגדרות. בנוי לפי /apprules, מהתשתית של "כושר" (שמבוסס על "ניהול שיגרה").
    כל החישובים ב-ליבה.js (ל.xxx). כאן רק תצוגה, אירועים ושמירה. אין כאן שום נתון אישי.
    ===================================================================== */
@@ -1371,7 +1371,7 @@ $('ag-run').onclick = async () => {
   catch(e){ toast(e.message || String(e), {err: true, ms: 7000}); }
 };
 async function dispatchRun(){
-  const r = await gh('POST', ACT_URL('workflows/agent.yml/dispatches'), {ref: ל.REPO.branch});
+  const r = await gh('POST', ACT_URL('workflows/' + ל.REPO.flow + '/dispatches'), {ref: ל.REPO.branch});
   if(r.status === 404) throw new Error('אין עדיין תהליך הרצה במאגר, או שלאסימון אין הרשאת Actions');
   if(r.status === 401 || r.status === 403) throw new Error('לאסימון אין הרשאת Actions (קריאה וכתיבה) על ' + ל.REPO.name);
   if(r.status !== 204 && r.status !== 200) throw new Error('ההרצה לא התחילה (' + r.status + ')');
@@ -1384,7 +1384,7 @@ async function autoRun(){
   const last = (AGENT.run || JOBS.run)?.at; if(last && ל.localParts(Date.parse(last), ל.TZ_IL).date === day) return;
   store(PFX + 'הרצה-אוטומטית', day);
   try{
-    const r = await gh('GET', ACT_URL('runs?per_page=1'));
+    const r = await gh('GET', ACT_URL('workflows/' + ל.REPO.flow + '/runs?per_page=1'));
     const x = r.data?.workflow_runs?.[0];
     if(x && ל.localParts(Date.parse(x.created_at), ל.TZ_IL).date === day) return;
     await dispatchRun(); toast('🤖 הסוכן לא רץ הבוקר, אז הפעלתי אותו עכשיו. בערך 15 דקות');
@@ -1394,7 +1394,7 @@ async function runCheck(){
   if(!tokenOk() || !RUN.at) return;
   RUN.checked = Date.now();
   try{
-    const r = await gh('GET', ACT_URL('runs?per_page=1&event=workflow_dispatch'));
+    const r = await gh('GET', ACT_URL('workflows/' + ל.REPO.flow + '/runs?per_page=1&event=workflow_dispatch'));
     const x = r.data?.workflow_runs?.[0];
     if(x && Date.parse(x.created_at) >= Date.parse(RUN.at) - 120e3){ const was = RUN.status; RUN = Object.assign({}, RUN, {status: x.status, conclusion: x.conclusion, checked: Date.now()});
       if(was !== 'completed' && x.status === 'completed'){ await syncNow(); if(x.conclusion === 'success') toast('🤖 הסוכן סיים'); } }
@@ -1432,7 +1432,7 @@ $('ss-tabs').onclick = e => { const b = e.target.closest('[data-ss]'); if(b){ SS
 $('ss-body').addEventListener('click', e => { const b = e.target.closest('[data-by]'); if(b){ SS.by = b.dataset.by; renderStats(); } const a = e.target.closest('[data-aby]'); if(a){ SS.abyKey = a.dataset.aby; renderStats(); } });
 
 /* =====================================================================
-   סנכרון עם המאגר הפרטי avoda-data (GitHub). האסימון רק בטלפון: לא במראה, לא בגיבוי
+   סנכרון עם המאגר הפרטי cv, תיקייה "חיפוש עבודה/נתונים" (GitHub). האסימון רק בטלפון: לא במראה, לא בגיבוי
    ===================================================================== */
 let SYNC = storeJson(SYNC_KEY, {}), syncBusy = false, syncT = null, SYNC_ERR = '';
 const tokenOk = () => !!store(TOK_KEY);
@@ -1448,14 +1448,14 @@ async function gh(method, path, body){
 async function ghGet(path){
   const r = await gh('GET', path);
   if(r.status === 404) return null;
-  if(r.status === 401 || r.status === 403) throw Object.assign(new Error('האסימון לא תקין, פג או בלי הרשאה למאגר avoda-data'), {auth: true});
+  if(r.status === 401 || r.status === 403) throw Object.assign(new Error('האסימון לא תקין, פג או בלי הרשאה למאגר cv'), {auth: true});
   if(r.status !== 200 || !r.data) throw new Error('שגיאה ' + r.status);
   return {text: ל.b64decode(r.data.content), sha: r.data.sha};
 }
 async function ghPut(path, text, sha, msg){
   const r = await gh('PUT', path, {message: msg, content: ל.b64encode(text), sha: sha || undefined, branch: ל.REPO.branch});
   if(r.status === 409 || r.status === 422) throw Object.assign(new Error('התנגשות'), {conflict: true});
-  if(r.status === 404 || r.status === 403 || r.status === 401) throw Object.assign(new Error('לאסימון הזה אין הרשאת כתיבה למאגר avoda-data. צריך: avoda-data ← Contents: Read and write'), {auth: true});
+  if(r.status === 404 || r.status === 403 || r.status === 401) throw Object.assign(new Error('לאסימון הזה אין הרשאת כתיבה למאגר cv. צריך: cv ← Contents: Read and write'), {auth: true});
   if(r.status !== 200 && r.status !== 201) throw new Error('שמירה נכשלה: ' + r.status);
   return r.data?.content?.sha;
 }
@@ -1474,7 +1474,7 @@ async function syncNow(manual){
   try{
     for(const [k, path, clean, set] of AGENT_FILES){
       const f = await ghGet(path);
-      if(!f && path === 'משרות.json') throw Object.assign(new Error('לאסימון הזה אין גישה למאגר avoda-data (רק ל-cv?). צריך את אותו אסימון כמו בטלפון'), {auth: true});   // מ-v11: 404 = אין גישה, לא "אין קובץ"
+      if(!f && path === 'משרות.json') throw Object.assign(new Error('לאסימון הזה אין גישה למאגר cv. צריך את אותו אסימון כמו בטלפון'), {auth: true});   // מ-v11: 404 = אין גישה, לא "אין קובץ"
       if(!f || f.sha === SYNC[k]) continue;
       let raw = null; try{ raw = JSON.parse(f.text); }catch(e){}
       const c = clean(raw); if(c){ set(c, f.text); SYNC[k] = f.sha; }
@@ -1505,7 +1505,7 @@ function renderPfCoach(){
     <div class="more-row" style="box-shadow:none;padding:6px 0"><span class="i">${!tokenOk() ? '⚪' : SYNC_ERR ? '🟠' : '🟢'}</span><span class="b"><span class="t">${!tokenOk() ? 'לא מחובר' : SYNC_ERR ? 'מחובר חלקית: הסנכרון לא עובד' : 'מחובר'}</span><span class="s">${esc(SYNC_ERR ? '⚠️ ' + SYNC_ERR : SYNC.at ? 'סנכרון אחרון: ' + whenText(SYNC.at) : 'עוד לא סונכרן')}</span></span></div>
     <div class="field"><label for="co-tok">אסימון גישה (נשמר רק בטלפון, לא בגיבוי)</label><input id="co-tok" type="password" autocomplete="off" placeholder="${tokenOk() ? '•••••••• (מחובר)' : 'github_pat_…'}"></div>
     <div class="btns"><button class="btn primary" type="button" data-co="save">🔗 חיבור</button><button class="btn" type="button" data-co="sync"${tokenOk() ? '' : ' disabled'}>🔄 סנכרון עכשיו</button>${tokenOk() ? '<button class="btn del" type="button" data-co="out">ניתוק</button>' : ''}</div>
-    <div class="note">אסימון אחד (Fine-grained) עם הרשאות: ${esc(ל.REPO.name)}: Contents קריאה וכתיבה + Actions קריאה וכתיבה (ל-▶ הרץ עכשיו). ${esc(ל.CV_REPO.name)}: Contents קריאה (לקו״ח).</div>`;
+    <div class="note">אסימון אחד (Fine-grained) עם הרשאות: ${esc(ל.REPO.name)}: Contents קריאה וכתיבה + Actions קריאה וכתיבה (ל-▶ הרץ עכשיו). אותו מאגר לנתונים ולקו״ח.</div>`;
 }
 $('pf-coach').addEventListener('click', async e => {
   const b = e.target.closest('[data-co]'); if(!b) return;
