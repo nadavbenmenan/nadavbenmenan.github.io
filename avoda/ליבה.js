@@ -633,9 +633,10 @@ function ago(iso, now) {
 
 /* ---------- סנכרון למאגר הפרטי (GitHub, Contents API) ----------
    הטלפון כותב: הגשות.json, החלטות.json, מהטלפון.json.  הסוכן כותב: משרות.json, סוכן.json, מקורות.json. */
-const REPO = {owner: 'nadavbenmenan', name: 'avoda-data', branch: 'main'};
+/* מ-v17: הנתונים במאגר cv, בתיקייה "חיפוש עבודה/נתונים" (קודם: מאגר נפרד avoda-data) */
+const REPO = {owner: 'nadavbenmenan', name: 'cv', branch: 'main', root: 'חיפוש עבודה/נתונים', flow: 'avoda.yml'};
 const CV_REPO = {owner: 'nadavbenmenan', name: 'cv', branch: 'main'};
-const repoUrl = (path, repo) => `https://api.github.com/repos/${(repo || REPO).owner}/${(repo || REPO).name}/contents/${encodeURIComponent(path).replace(/%2F/g, '/')}`;
+const repoUrl = (path, repo) => `https://api.github.com/repos/${(repo || REPO).owner}/${(repo || REPO).name}/contents/${encodeURIComponent(((repo || REPO).root ? (repo || REPO).root + '/' : '') + path).replace(/%2F/g, '/')}`;
 const fileOut = (items, at) => ({v: 1, at: nowIso(at), items: mergeById(items, []).sort((a, b) => a.id < b.id ? -1 : 1)});
 
 /** utf-8 ← base64 ובחזרה, בלי תלות ב-Buffer/atob של הסביבה */
