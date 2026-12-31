@@ -1,0 +1,19 @@
+{
+  "id": "/ozer/",
+  "name": "עוזר אישי",
+  "short_name": "עוזר אישי",
+  "description": "כל הפרויקטים, היומן ומה שמחכה, במקום אחד",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F1F4F4",
+  "theme_color": "#0F766E",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
