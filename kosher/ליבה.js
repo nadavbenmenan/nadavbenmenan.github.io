@@ -113,8 +113,9 @@ const PREFS = [
   {k: 'music', label: '🎵 מה מתנגן (ספוטיפיי וכו\') בפס למעלה, עם ⏮ ⏯ ⏭', type: 'toggle', def: true},
   {k: 'screenOn', label: '💡 המסך נשאר דולק כשהאפליקציה פתוחה', type: 'choice', def: '0', options: [['0', 'לפי הטלפון'], ['1', 'דקה'], ['5', '5 דק׳'], ['10', '10 דק׳'], ['30', 'חצי שעה'], ['60', 'שעה']]},
   // אימון
-  {k: 'restSec', label: '⏱ זמן מנוחה בין סדרות (כשהתוכנית לא קובעת)', type: 'choice', def: 90, options: [[45, '45 שנ׳'], [60, 'דקה'], [90, 'דקה וחצי'], [120, '2 דק׳'], [180, '3 דק׳']]},
-  {k: 'wkBeep', label: 'צפצוף ורטט כשהמנוחה נגמרת', type: 'toggle', def: true},
+  {k: 'flow', label: '🔁 אימון ברצף: מפעילים פעם אחת והכול רץ לבד, עם חצי דקה הפסקה אחרי כל 3 דקות. כבוי = סדרה סדרה, עם לחיצה', type: 'toggle', def: true},
+  {k: 'restSec', label: '⏱ זמן מנוחה בין סדרות (כשהאימון לא ברצף והתוכנית לא קובעת)', type: 'choice', def: 90, options: [[45, '45 שנ׳'], [60, 'דקה'], [90, 'דקה וחצי'], [120, '2 דק׳'], [180, '3 דק׳']]},
+  {k: 'wkBeep', label: 'צפצופים ב-3 השניות שלפני כל סיום, ורטט', type: 'toggle', def: true},
   {k: 'morningOn', label: '🌅 תזכורת בוקר עם המטרות של היום', type: 'toggle', def: true},
   {k: 'morningAt', label: 'שעת תזכורת הבוקר', type: 'time', def: '07:30'},
   {k: 'eveningOn', label: '🌙 תזכורת ערב לסמן מה עשיתי (רק אם עוד לא סימנתי)', type: 'toggle', def: true},
@@ -148,7 +149,7 @@ const EXERCISES = {
   squat: {name: 'סקוואט', fig: 'squat', desc: 'רגליים ברוחב כתפיים, ישבן אחורה, גב ישר'},
   boxsquat: {name: 'סקוואט לכיסא', fig: 'boxsquat', desc: 'יורדים עד שנוגעים בכיסא, וקמים'},
   goblet: {name: 'סקוואט גביע', fig: 'goblet', desc: 'משקולת אחת צמודה לחזה. יורדים עמוק, גב ישר'},
-  wallsit: {name: 'ישיבה על הקיר', fig: 'boxsquat', sec: true, desc: 'גב צמוד לקיר, ברכיים ב-90°, מחזיקים'},
+  wallsit: {name: 'ישיבה על הקיר', fig: 'wallsit', sec: true, desc: 'גב צמוד לקיר, ברכיים ב-90°, מחזיקים'},
   lunge: {name: 'לאנג׳', fig: 'lunge', desc: 'צעד קדימה, ברך אחורית יורדת. מחליפים רגל'},
   revlunge: {name: 'לאנג׳ אחורה', fig: 'revlunge', desc: 'צעד אחורה, ברך יורדת. יד על הקיר אם צריך'},
   split: {name: 'סקוואט בולגרי', fig: 'split', desc: 'רגל אחורית על כיסא. יורדים ישר למטה'},
@@ -170,10 +171,12 @@ const EXERCISES = {
   ham: {name: 'מתיחת ירך אחורית', fig: 's-ham', sec: true, desc: 'עקב קדימה, גב ישר, נשענים קדימה'},
   quad: {name: 'מתיחת ירך קדמית', fig: 's-quad', sec: true, desc: 'עקב לכיוון הישבן, יד על הקיר'},
   glute: {name: 'מתיחת ישבן', fig: 'glute', sec: true, desc: 'קרסול על הברך, נשענים קדימה'},
+  chest: {name: 'מתיחת חזה', fig: 's-chest', sec: true, desc: 'יד על הקיר בגובה הכתף, מסתובבים ממנה לאט'},
+  shoulder: {name: 'מתיחת כתף', fig: 'shoulder', sec: true, desc: 'יד ישרה מעבר לחזה, היד השנייה מושכת אותה אליך'},
   shift: {name: 'העברת משקל לצדדים', fig: 'shift', desc: 'תנוחה רחבה, משקל לרגל אחת ולשנייה'},
   skipose: {name: 'תנוחת סקי עם קפיצה קטנה', fig: 'skipose', desc: 'ברכיים כפופות, קפיצה קטנה ונחיתה רכה'},
   kneecirc: {name: 'מעגלי ברכיים', fig: 'kneecirc', desc: 'ידיים על הברכיים, מעגלים קטנים'},
-  balance: {name: 'עמידה על רגל אחת', fig: 'w-march', sec: true, desc: 'עומדים על רגל אחת. קשה יותר: עיניים עצומות'},
+  balance: {name: 'עמידה על רגל אחת', fig: 'balance', sec: true, desc: 'עומדים על רגל אחת. קשה יותר: עיניים עצומות'},
   twist: {name: 'סיבובי גו', fig: 'twist', desc: 'ידיים פתוחות, מסובבים את הגו לאט'},
 };
 const exOf = id => EXERCISES[id] || {name: id || 'תרגיל', fig: '', desc: ''};
@@ -227,7 +230,7 @@ function planClean(raw) {
         reps: num(e.reps) || 0, sec: num(e.sec) || 0, kg: num(e.kg) || 0, rest: num(e.rest) || 0, note: String(e.note || '')})),
       note: String(g.note || '')})),
   }));
-  return {v: 1, surgery: okDate(raw.surgery) ? raw.surgery : '', updatedAt: raw.updatedAt || '', days,
+  return {v: 1, flow: flowClean(raw.flow || FLOW), surgery: okDate(raw.surgery) ? raw.surgery : '', updatedAt: raw.updatedAt || '', days,
     phases: (raw.phases || []).filter(p => p && okDate(p.from) && okDate(p.to)), milestones: (raw.milestones || []).filter(m => m && okDate(m.date)),
     changes: (raw.changes || []).filter(c => c && c.text).slice(-60),
     checks: (raw.checks || []).filter(c => c && c.k && Array.isArray(c.opts)), signs: (raw.signs || []).map(String), note: String(raw.note || '')};
@@ -265,9 +268,9 @@ function planRemoveGoal(plan, date, goalId, at) {
 const logEntry = (log, date) => live(log).find(e => e.id === date) || {id: date, date, goals: {}, note: '', check: {}};
 function logSetGoal(log, date, goalId, patch, at) {
   const e = logEntry(log, date), g = Object.assign({}, e.goals[goalId] || {}, patch);
-  return stamp(Object.assign({}, e, {goals: Object.assign({}, e.goals, {[goalId]: g})}), at);
+  return stamp(Object.assign({}, e, {goals: Object.assign({}, e.goals, {[goalId]: g}), t: Object.assign({}, e.t, {['g:' + goalId]: nowIso(at)})}), at);
 }
-const logPatch = (log, date, patch, at) => stamp(Object.assign({}, logEntry(log, date), patch), at);
+const logPatch = (log, date, patch, at) => { const e = logEntry(log, date); return stamp(Object.assign({}, e, patch, {t: Object.assign({}, e.t, Object.fromEntries(Object.keys(patch).map(k => [k, nowIso(at)])))}), at); };
 const goalLog = (log, date, goalId) => logEntry(log, date).goals[goalId] || null;
 /** מצב יום: rest (מנוחה), done (הכול), part (חלק), miss (עבר ולא סומן), today, future */
 function dayStatus(plan, log, date, today) {
@@ -319,7 +322,68 @@ function overridesPrune(plan, overrides) {
 const wkEx = goal => (goal && goal.ex || []);
 const wkIsTimed = e => !!(e && (e.sec || exOf(e.id).sec));
 const wkWorkSec = e => e.sec || 30;
-function wkStart(goal, date, now) {
+/* ---------- אימון ברצף (בקשת נדב 29.12.2026) ----------
+   מפעילים פעם אחת. לכל סדרה זמן קבוע, ביניהן כמה שניות להתארגן, ואחרי כל כ-3 דקות הפסקה של חצי דקה.
+   st.flow = {work, rest} (שניות), st.k = הקטע הנוכחי. phase: ready (מתארגנים) ← work ← rest (רק בסוף מקבץ) ← ... ← done */
+/* אחרי התרגילים: מתיחות (cool, כל צד coolSec שניות), "נגמר", ועוד free מתיחות חופשיות של freeSec שניות (בקשת נדב 29.12.2026) */
+const FLOW = {work: 180, rest: 30, cool: ['calf', 'ham', 'quad', 'hipflex', 'glute', 'shoulder', 'chest'], coolSec: 15, free: 10, freeSec: 15}, FLOW_END = 8, FLOW_READY = 5, FLOW_FIRST = 10, REP_SEC = 3, FLOW_LATE = 15 * SEC;
+const flowClean = f => ({work: clamp(Math.round(num(f && f.work) || FLOW.work), 60, 900), rest: clamp(Math.round(num(f && f.rest) || FLOW.rest), 10, 180),
+  cool: (f && Array.isArray(f.cool) ? f.cool : []).map(String).filter(id => EXERCISES[id]).slice(0, 20), coolSec: clamp(Math.round(num(f && f.coolSec) || 15), 5, 120),
+  free: clamp(Math.round(num(f && f.free) || 0), 0, 30), freeSec: clamp(Math.round(num(f && f.freeSec) || 15), 5, 120)});
+/** תרגילים שכל סדרה בהם היא צד אחד. מתיחות: שתי הסדרות אחת אחרי השנייה */
+const STRETCH = ['calf', 'hipflex', 'ham', 'quad', 'glute', 'shoulder', 'chest'], SIDED = ['sideplank', ...STRETCH];
+const bothSides = e => /כל (רגל|צד|יד)/.test(e.note || '');
+/** הסדר: חימום (סדרה אחת) ומתיחות כמו שהם. תרגילי כוח שבאים ברצף: סבב מכולם, ואז עוד סבב, כדי שכל שריר ינוח בזמן האחרים.
+    הפסקה בגבול בין סדרות הקרוב ביותר ל-work שניות. מחזיר [{i, n, sec, ready, side, both, rest}] */
+function flowSegs(goal, flow) {
+  const ex = wkEx(goal), f = flowClean(flow), segs = [], solo = e => (e.sets || 1) === 1 || STRETCH.includes(e.id);
+  const add = (i, n) => { const e = ex[i], both = bothSides(e), one = wkIsTimed(e) ? wkWorkSec(e) : (e.reps || 10) * REP_SEC;
+    segs.push({e, i, n, sec: both ? one * 2 : one, ready: segs.length ? FLOW_READY : FLOW_FIRST, both, side: !both && SIDED.includes(e.id) ? (n % 2 ? 'ימין' : 'שמאל') : '', rest: false}); };
+  for (let i = 0; i < ex.length;) {
+    if (solo(ex[i])) { for (let n = 1; n <= (ex[i].sets || 1); n++) add(i, n); i++; continue; }
+    let j = i; while (j < ex.length && !solo(ex[j])) j++;
+    const max = Math.max(...ex.slice(i, j).map(e => e.sets || 1));
+    for (let n = 1; n <= max; n++) for (let k = i; k < j; k++) if (n <= (ex[k].sets || 1)) add(k, n);
+    i = j;
+  }
+  let acc = 0;
+  segs.forEach((s, k) => { const d = s.sec + s.ready; if (acc && acc + d - f.work > f.work - acc) { segs[k - 1].rest = true; acc = 0; } acc += d; });
+  // מתיחות בסוף (לא במטרה שהיא כולה מתיחות), ואחרי "נגמר" המתיחות החופשיות
+  if (goal && goal.kind !== 'mobility') for (const id of f.cool) { const sets = SIDED.includes(id) ? 2 : 1, e = {id, sets, sec: f.coolSec};
+    for (let n = 1; n <= sets; n++) segs.push({e, i: -1, n, sec: f.coolSec, ready: FLOW_READY, both: false, side: sets > 1 ? (n % 2 ? 'ימין' : 'שמאל') : '', rest: false, cool: true}); }
+  for (let n = 1; n <= f.free; n++) segs.push({e: {id: '', sets: f.free, sec: f.freeSec}, i: -1, n, sec: f.freeSec, ready: n === 1 ? FLOW_END : 0, both: false, side: '', rest: false, free: true});
+  return segs;
+}
+/** כמה שניות כל האימון ברצף */
+const flowSeconds = (goal, flow) => flowSegs(goal, flow).filter(s => !s.free).reduce((t, s) => t + s.sec + s.ready + (s.rest ? flowClean(flow).rest : 0), 0);
+function flowGo(goal, st, k, start) {
+  const segs = flowSegs(goal, st.flow), s = segs[Math.max(0, k)];
+  if (!s) return Object.assign({}, st, {phase: 'done', endsAt: null, left: null, paused: false});
+  return Object.assign({}, st, {k: Math.max(0, k), i: s.i, n: s.n, phase: 'ready', endsAt: start + s.ready * SEC, left: null, paused: false});
+}
+/** סוף הסדרה (הזמן נגמר, או "סיימתי"): נרשמת, ואז הפסקה או הסדרה הבאה */
+function flowEnd(goal, st, actual, start) {
+  const s = flowSegs(goal, st.flow)[st.k], e = s && s.e; if (!e) return flowGo(goal, st, 1e9, start);
+  if (s.cool || s.free) return flowGo(goal, Object.assign({}, st, s.cool ? {cool: (st.cool || 0) + 1} : {free: (st.free || 0) + 1}), st.k + 1, start);
+  const rec = Object.assign({ex: e.id, n: s.n}, wkIsTimed(e) ? {sec: wkWorkSec(e)} : {reps: e.reps || 10}, e.kg ? {kg: e.kg} : {}, actual || {});
+  st = Object.assign({}, st, {log: st.log.filter(x => !(x.ex === e.id && x.n === s.n)).concat([rec])});
+  return s.rest ? Object.assign({}, st, {phase: 'rest', endsAt: start + flowClean(st.flow).rest * SEC, left: null, paused: false}) : flowGo(goal, st, st.k + 1, start);
+}
+/** מקדם את הזמן בלי סחיפה. אם המכשיר ישן באמצע (איחור של יותר מ-15 שניות): עוצר ומחכה, ולא רושם סדרות שלא נעשו */
+function flowTick(goal, st, now) {
+  const events = [];
+  while (!st.paused && st.phase !== 'done' && st.endsAt && now >= st.endsAt) {
+    const at = st.endsAt, late = now - at > FLOW_LATE, segs = flowSegs(goal, st.flow);
+    if (late && st.phase === 'work') { st = flowGo(goal, st, st.k, now); st = Object.assign({}, st, {paused: true, left: st.endsAt - now}); events.push({type: 'late'}); break; }
+    if (st.phase === 'ready') { const s = segs[st.k]; if (!s) { st = flowGo(goal, st, 1e9, at); break; } st = Object.assign({}, st, {phase: 'work', endsAt: at + s.sec * SEC}); events.push({type: 'go'}); }
+    else if (st.phase === 'work') { st = flowEnd(goal, st, null, at); events.push({type: st.phase === 'done' ? 'done' : st.phase === 'rest' ? 'break' : 'next'}); }
+    else { st = flowGo(goal, st, st.k + 1, at); events.push({type: st.phase === 'done' ? 'done' : 'restEnd'}); }
+    if (late && st.phase !== 'done') { const s = segs[st.k]; st = flowGo(goal, st, st.k, now); st = Object.assign({}, st, {paused: true, left: (s ? s.ready : FLOW_READY) * SEC}); events.push({type: 'late'}); break; }
+  }
+  return {st, events};
+}
+function wkStart(goal, date, now, flow) {
+  if (flow && wkEx(goal).length) return flowGo(goal, {goal: goal.id, date, i: 0, n: 1, k: 0, flow: flowClean(flow), startedAt: now, log: []}, 0, now);
   const ex = wkEx(goal), e = ex[0];
   const st = {goal: goal.id, date, i: 0, n: 1, phase: ex.length ? 'work' : 'done', endsAt: null, left: null, paused: false, startedAt: now, log: []};
   if (e && wkIsTimed(e)) st.endsAt = now + wkWorkSec(e) * SEC;
@@ -330,6 +394,7 @@ const restOf = (e, defRest) => e && e.rest ? e.rest : (+defRest || 90);
 function wkSetDone(goal, st, actual, now, defRest) {
   const ex = wkEx(goal), e = ex[st.i];
   if (!e || st.phase === 'done') return st;
+  if (st.flow) return flowEnd(goal, st, actual, now);
   const rec = Object.assign({ex: e.id, n: st.n}, actual || {});
   const log = st.log.filter(x => !(x.ex === e.id && x.n === st.n)).concat([rec]);
   const last = st.n >= (e.sets || 1) && st.i >= ex.length - 1;
@@ -338,12 +403,14 @@ function wkSetDone(goal, st, actual, now, defRest) {
 }
 /** מה הבא אחרי המנוחה */
 function wkNextPos(goal, st) {
+  if (st.flow) { const s = flowSegs(goal, st.flow)[st.k + 1]; return s ? {i: s.i, n: s.n, side: s.side, e: s.e, free: !!s.free} : null; }
   const ex = wkEx(goal), e = ex[st.i];
   if (st.n < (e.sets || 1)) return {i: st.i, n: st.n + 1};
   return st.i + 1 < ex.length ? {i: st.i + 1, n: 1} : null;
 }
 /** מקדם את הזמן. אירועים: restEnd (המנוחה נגמרה: צפצוף, "סדרה 2"), workEnd (תרגיל בזמן נגמר), soon (5 שניות לסוף המנוחה) */
 function wkTick(goal, st, now, defRest) {
+  if (st.flow) return flowTick(goal, st, now);
   const events = [];
   if (st.paused || st.phase === 'done' || !st.endsAt) return {st, events};
   if (st.phase === 'rest' && st.endsAt - now <= 5 * SEC && st.endsAt > now && !st.soon) { st = Object.assign({}, st, {soon: true}); events.push({type: 'soon'}); }
@@ -367,28 +434,30 @@ function wkTick(goal, st, now, defRest) {
 const wkPause = (st, now) => st.paused || !st.endsAt ? st : Object.assign({}, st, {paused: true, left: Math.max(0, st.endsAt - now)});
 const wkResume = (st, now) => !st.paused ? st : Object.assign({}, st, {paused: false, endsAt: st.left != null ? now + st.left : st.endsAt, left: null});
 /** דילוג על המנוחה (▶ עכשיו), או מעבר לתרגיל אחר: dir = 1 / -1 */
-function wkSkipRest(goal, st, now) { return st.phase === 'rest' ? wkTick(goal, Object.assign({}, st, {endsAt: now, paused: false}), now).st : st; }
+function wkSkipRest(goal, st, now) { if (st.flow) return flowGo(goal, st, st.k + 1, now); return st.phase === 'rest' ? wkTick(goal, Object.assign({}, st, {endsAt: now, paused: false}), now).st : st; }
 function wkJump(goal, st, i, now) {
   const ex = wkEx(goal), j = clamp(i, 0, ex.length - 1), e = ex[j];
   if (!e) return st;
+  if (st.flow) { const segs = flowSegs(goal, st.flow), open = segs.findIndex(s => s.i === j && !st.log.some(r => r.ex === e.id && r.n === s.n)); return flowGo(goal, st, open >= 0 ? open : segs.findIndex(s => s.i === j), now); }
   return Object.assign({}, st, {i: j, n: 1, phase: 'work', paused: false, left: null, soon: false, endsAt: wkIsTimed(e) ? now + wkWorkSec(e) * SEC : null});
 }
 /** +30 שניות מנוחה */
 const wkAddRest = (st, sec) => st.phase !== 'rest' ? st : st.paused ? Object.assign({}, st, {left: (st.left || 0) + sec * SEC}) : Object.assign({}, st, {endsAt: st.endsAt + sec * SEC});
 /** מה רואים: התרגיל, הסדרה, היעד, הזמן שנשאר (מנוחה או תרגיל בזמן), הבא, התקדמות */
 function wkView(goal, st, now) {
-  const ex = wkEx(goal), e = ex[st.i] || null;
+  const ex = wkEx(goal), e = (st.flow ? (flowSegs(goal, st.flow)[st.k] || {}).e : ex[st.i]) || null;
   const totalSets = ex.reduce((s, x) => s + (x.sets || 1), 0), doneSets = st.log.length;
   const left = !st.endsAt && !st.paused ? null : st.paused ? st.left : Math.max(0, st.endsAt - now);
-  const nxt = st.phase === 'rest' || st.phase === 'work' ? wkNextPos(goal, st) : null;
-  return {e, x: e ? exOf(e.id) : null, i: st.i, n: st.n, sets: e ? e.sets || 1 : 0, count: ex.length, phase: st.phase, left, paused: !!st.paused,
-    timed: wkIsTimed(e), next: nxt ? Object.assign({}, nxt, {e: ex[nxt.i], x: exOf(ex[nxt.i].id)}) : null,
+  const nxt = ['rest', 'work', 'ready'].includes(st.phase) ? wkNextPos(goal, st) : null, segs = st.flow ? flowSegs(goal, st.flow) : null, seg = segs && segs[st.k];
+  return {flow: !!st.flow, seg: seg || null, k: st.k, segs: segs ? segs.length : 0, tot: !seg ? 0 : (st.phase === 'rest' ? st.flow.rest : st.phase === 'ready' ? seg.ready : seg.sec) * SEC,
+    e, x: e ? exOf(e.id) : null, i: st.i, n: st.n, sets: e ? e.sets || 1 : 0, count: ex.length, phase: st.phase, left, paused: !!st.paused,
+    timed: wkIsTimed(e), next: nxt ? Object.assign({}, nxt, {e: nxt.e || ex[nxt.i], x: exOf((nxt.e || ex[nxt.i]).id)}) : null,
     progress: totalSets ? clamp(doneSets / totalSets, 0, 1) : 1, doneSets, totalSets,
     prev: e ? st.log.filter(r => r.ex === e.id) : []};
 }
 /** סיכום אימון: מה נרשם ביומן */
 function wkSummary(goal, st, now) {
-  return {done: true, sets: st.log, min: Math.max(1, Math.round((now - st.startedAt) / MIN)),
+  return {done: true, cool: st.cool || 0, free: st.free || 0, sets: st.log, min: Math.max(1, Math.round((now - st.startedAt) / MIN)),
     exDone: [...new Set(st.log.map(r => r.ex))].length, exCount: wkEx(goal).length};
 }
 
@@ -464,17 +533,16 @@ function ridesParse(text) {
 }
 /* ---------- כמה זמן ייקח (בקשת נדב 13.12.2026) ----------
    תרגיל: כל חזרה כ-3 שניות (או sec), מנוחה אחרי כל סדרה, ו-20 שניות מעבר בין תרגילים. רכיבה/הליכה: target.min. סקי: יום שלם (null). */
-function exSeconds(e) { const sets = Math.max(1, num(e.sets) || 1), work = num(e.sec) || (num(e.reps) || 10) * 3; return sets * work + Math.max(0, sets - 1) * (num(e.rest) || 0) + 20; }
-function goalMinutes(g) {
+function goalMinutes(g, flow) {
   if (!g || g.kind === 'rest') return 0;
   if (g.kind === 'ski') return null;
-  if (Array.isArray(g.ex) && g.ex.length) return Math.max(5, Math.round(g.ex.reduce((t, e) => t + exSeconds(e), 0) / 60 / 5) * 5);
+  if (Array.isArray(g.ex) && g.ex.length) return Math.max(5, Math.round(flowSeconds(g, flow) / 60 / 5) * 5);
   const t = g.target || {}; return num(t.min) || 0;
 }
-function dayMinutes(day) {
+function dayMinutes(day, flow) {
   const gs = ((day && day.goals) || []).filter(g => g.kind !== 'rest');
   if (gs.some(g => g.kind === 'ski')) return null;
-  return gs.reduce((t, g) => t + (goalMinutes(g) || 0), 0);
+  return gs.reduce((t, g) => t + (goalMinutes(g, flow) || 0), 0);
 }
 /** "45 דק׳" / "1:30 שע׳" / '' */
 function minutesText(m) { if (!m) return ''; m = Math.round(m); return m < 60 ? m + ' דק׳' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' שע׳'; }
@@ -528,7 +596,58 @@ function b64decode(t) {
 /** מה עולה למאגר: היומן (בלי מחיקות ישנות), ותאריך */
 const logFile = (log, at) => ({v: 1, at: nowIso(at), items: mergeById(log, []).sort((a, b) => a.id < b.id ? -1 : 1)});
 /** מיזוג יומן שבמאגר עם המקומי (אם עבדו משני מכשירים, או אחרי שחזור) */
-const logMerge = (local, remote) => mergeById(local, remote && remote.items);
+function logMerge(local, remote) {
+  const m = new Map();
+  for (const r of [...(local || []), ...(remote && remote.items || [])]) if (r && r.id) m.set(r.id, m.has(r.id) ? dayMerge(m.get(r.id), r) : r);
+  return mergeById([...m.values()], []);
+}
+/** אותו יום משני מכשירים: כל מטרה, ההערה והבדיקה היומית לחוד, לפי מתי נגעו בכל אחת (e.t).
+    רשומה ישנה בלי t: לפי updatedAt של כל היום */
+function dayMerge(a, b) {
+  const sa = JSON.stringify(a), sb = JSON.stringify(b); if (sa === sb) return a;
+  const ua = a.updatedAt || '', ub = b.updatedAt || '', [n, o] = ua > ub || (ua === ub && sa > sb) ? [a, b] : [b, a];   // n = החדש
+  if (n.deleted || o.deleted || (!n.t && !o.t)) return n;
+  const at = (r, k) => r.t ? r.t[k] || '' : r.updatedAt || '', old = k => at(o, k) > at(n, k);
+  const goals = {}, t = {}, out = Object.assign({}, n);
+  for (const g of [...new Set([...Object.keys(n.goals || {}), ...Object.keys(o.goals || {})])].sort()) {
+    const x = (n.goals || {})[g], y = (o.goals || {})[g]; goals[g] = !x || (y && old('g:' + g)) ? y : x;
+  }
+  for (const k of new Set([...Object.keys(n), ...Object.keys(o)])) if (!['id', 'date', 'goals', 't', 'updatedAt'].includes(k) && o[k] !== undefined && (n[k] === undefined || old(k))) out[k] = o[k];
+  for (const k of [...new Set([...Object.keys(n.t || {}), ...Object.keys(o.t || {})])].sort()) t[k] = [(n.t || {})[k] || '', (o.t || {})[k] || ''].sort()[1];
+  return Object.assign(out, {goals, t});
+}
+
+/* ---------- כמה מכשירים (טלפון ודפדפן) ---------- */
+/** השינויים שלי בימים, משני מכשירים. x = {items: {[date]: {day, at}}, gone: {[date]: at}}. gone = שינוי שבוטל, כדי שלא יחזור ממכשיר אחר */
+function overridesMerge(a, b, plan, now) {
+  const items = {}, gone = {}, limit = nowIso((now ?? Date.now()) - 30 * DAY);
+  for (const x of [a, b]) for (const [d, at] of Object.entries(x && x.gone || {})) if (at > limit && at > (gone[d] || '')) gone[d] = at;
+  for (const x of [a, b]) for (const [d, o] of Object.entries(x && x.items || {})) if (o && o.day && o.at > (gone[d] || '') && o.at > (items[d] ? items[d].at : '')) items[d] = o;
+  const srt = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  return {items: srt(overridesPrune(plan, items)), gone: srt(gone)};
+}
+/** הגדרות שנשארות בכל מכשיר לחוד: סוג הקול (לכל מכשיר קולות אחרים) */
+const CONFIG_LOCAL = ['voicePick', 'updatedAt', 't'];
+/** מצב משותף: הגדרות (כל אחת לפי מתי שונתה), איזו תשובה נקראה, ריצה של הסוכן ואימון פתוח. בתיקו: מה שבמאגר */
+function stateMerge(mine, repo) {
+  const a = mine || {}, b = repo || {}, config = {}, t = {}, at = (x, k) => (x.t || {})[k] || '', ca = a.config || {}, cb = b.config || {};
+  for (const k of [...new Set([...Object.keys(ca), ...Object.keys(cb)])].sort()) {
+    if (CONFIG_LOCAL.includes(k)) continue;
+    const m = cb[k] === undefined || (ca[k] !== undefined && at(a, k) > at(b, k)) ? a : b;
+    config[k] = m.config[k]; if (at(m, k)) t[k] = at(m, k);
+  }
+  const later = k => ((a[k] || {}).at || '') > ((b[k] || {}).at || '') ? a[k] : b[k] || a[k] || null;
+  let run = later('run'); if (a.run && b.run && a.run.at === b.run.at) run = a.run.status === 'completed' ? a.run : b.run;
+  return {v: 1, config, t, read: [a.read || '', b.read || ''].sort()[1], run, wk: later('wk')};
+}
+/** ממשיכים במכשיר הזה אימון שהתחיל במכשיר אחר: שעון שכבר עבר לא רושם סדרה לבד, אלא מחכה ל"המשך" */
+function wkAdopt(goal, st, now) {
+  if (st.paused || st.phase === 'done' || !st.endsAt || st.endsAt > now) return st;
+  if (st.flow) return flowTick(goal, st, now).st;
+  if (st.phase === 'rest') st = wkTick(goal, st, now).st;
+  if (st.phase !== 'work' || !st.endsAt) return st;
+  return Object.assign({}, st, {paused: true, left: wkWorkSec(wkEx(goal)[st.i]) * SEC});
+}
 
 /* ---------- הסוכן: משימות מהאפליקציה, תשובות, וגרסה שמחכה לאישור ----------
    הטלפון כותב: מהטלפון.json {items: [{id: 'tk:…', kind: 'task', text, app, re, at}]}. הענן כותב: סוכן.json {answers, release} */
@@ -572,5 +691,7 @@ return {
   ridesParse, ridesImport,
   agentClean, taskList,
   REPO, repoUrl, b64encode, b64decode, logFile, logMerge, logRows,
+  FLOW, flowClean, flowSegs, flowSeconds, flowGo,
+  overridesMerge, stateMerge, wkAdopt, CONFIG_LOCAL,
 };
 });
