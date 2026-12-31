@@ -78,6 +78,7 @@ main.screen{padding:calc(var(--st) + 18px) 16px 0;display:flex;flex-direction:co
 dialog .chips button{background:var(--bg)}
 .chips button.on{background:var(--accent)!important;color:var(--on)}
 .chips-h{font-size:14px;color:var(--muted);font-weight:500;width:100%;display:flex;justify-content:space-between;align-items:center}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600}
 .wait .p{font-size:14px;color:var(--accent);font-weight:600;border:0;background:none;padding:0;min-height:24px;text-align:right}
 .wait .t{font-weight:500;margin:2px 0 12px;white-space:pre-line}
 .wait .t small{display:block;font-size:14px;color:var(--muted);font-weight:400}
@@ -546,7 +547,7 @@ async function syncNow(manual){
 }
 /** שורה שהסוכן הוריד מהסטטוס: גם הסימון שלי עליה נמחק. הודעות שנשלחו נמחקות מהתור אחרי יומיים */
 function pruneActs(){
-  const w = ל.waiting(V, [], Date.now()), have = new Set(w.show.map(x => x.id)), old = Date.now() - 2 * ל.DAY;
+  const w = ל.waiting(V, [], Date.now()), have = new Set([...w.show, ...w.self].map(x => x.id)), old = Date.now() - 2 * ל.DAY;
   const a = ל.live(items('acts')).filter(x => !have.has(x.id)).map(x => Object.assign({}, x, {deleted: true})); if(a.length) saveItems('acts', a);
   const o = ל.live(items('out')).filter(x => x.state === 'sent' && x.at < old).map(x => Object.assign({}, x, {deleted: true})); if(o.length) saveItems('out', o);
 }
@@ -566,17 +567,24 @@ function sendLater(ids, text, undo){
   setTimeout(() => releaseHold(ids), 5200);
 }
 function releaseHold(ids){ const l = ל.live(items('out')).filter(x => x.state === 'hold' && (!ids || ids.includes(x.id))); if(!l.length) return; saveItems('out', l.map(x => Object.assign({}, x, {state: 'wait'}))); renderAll(); syncNow(); }
-function waitDone(x){
-  const m = ל.answerMsg(x), id = queueMsg({pid: x.pid, state: 'hold', text: m.nadav, title: m.title, body: m.body}); act(x, 'done', {oid: id});
-  const a = didIt('סימנתי כטופל: ' + ל.oneLine(x.text, 120), {pid: x.pid});
-  sendLater([id], 'סומן כטופל. הסוכן יעודכן', () => { unact(x); saveItems('mine', [{id: a, deleted: true}]); });
+/** כל פעולה על "מחכה לך": הודעה לסוכן של הפרויקט. אם הסוכן מחובר ל"עכשיו", הוא מתחיל מיד */
+function waitSend(x, a, words){
+  const m = ל.answerMsg(x, a, words), to = proj(x.target) ? x.target : x.pid, now = (a === 'yes' || a === 'reply') && ל.canNow(V, proj(to), fireKeys());
+  const id = queueMsg({pid: to, state: 'hold', text: m.nadav, title: m.title, body: m.body, now}); act(x, a, {oid: id});
+  const h = didIt({yes: 'אישרתי: ', no: 'לא אישרתי: ', done: 'סימנתי כטופל: ', reply: 'עניתי: '}[a] + ל.oneLine(words || x.text, 120), {pid: to});
+  sendLater([id], {yes: now ? 'אושר. הסוכן מתחיל' : 'אושר. יבוצע: ' + ל.whenRuns(V, proj(to)), no: 'לא אושר. הסוכן יעודכן', done: 'סומן. הסוכן יעודכן', reply: 'התשובה נשלחת'}[a], () => { unact(x); saveItems('mine', [{id: h, deleted: true}]); });
+}
+const waitDone = x => waitSend(x, 'done'), waitNo = x => waitSend(x, 'no');
+async function waitYes(x){
+  if(!x.release) return waitSend(x, 'yes');
+  const p = proj(x.target);
+  if(!ל.canRelease(V, p)) return releaseSheet(x);
+  if(await sure('לשחרר את ' + p.name + '?', 'שחרור', {note: x.text + '\nהסוכן יריץ את הבדיקות, ואם הן עוברות הגרסה תצא לכולם.'})) waitSend(x, 'yes');
 }
 async function waitReply(x){
   const r = await ask('תשובה ל' + x.name, [{label: ל.oneLine(x.text, 200), area: true, req: true}], {ok: 'שליחה'}); if(!r) return;
   if(ל.hasSecret(r[0])) return toast('לא נשלח: יש בטקסט אסימון או סיסמה', {err: true, ms: 6000});
-  const m = ל.answerMsg(x, r[0]), id = queueMsg({pid: x.pid, state: 'hold', text: m.nadav, title: m.title, body: m.body}); act(x, 'reply', {oid: id});
-  const a = didIt('עניתי: ' + ל.oneLine(r[0], 120), {pid: x.pid});
-  sendLater([id], 'התשובה נשלחת', () => { unact(x); saveItems('mine', [{id: a, deleted: true}]); });
+  waitSend(x, 'reply', r[0]);
 }
 const waitLater = x => sheet('מתי להחזיר למסך?', [['בעוד יום', () => snooze(x, 1), 'clock'], ['בעוד שלושה ימים', () => snooze(x, 3), 'clock'], ['בעוד שבוע', () => snooze(x, 7), 'clock']]);
 function snooze(x, d){ act(x, 'later', {until: ל.zonedMs(ל.addDays(today(), d), '06:00', ל.TZ_IL)}); renderAll(); toast(d === 1 ? 'יחזור מחר' : `יחזור בעוד ${d} ימים`, {undo: () => { unact(x); renderAll(); }}); }
@@ -589,8 +597,8 @@ async function openApp(p){
 }
 const openChat = () => openUrl('https://claude.ai/code');
 function releaseSheet(x){
-  const p = proj(x.pid);
-  sheet('שחרור: ' + p.name, [p.app && ['פתיחת האפליקציה (אם יש בה סוכן)', () => openApp(p), 'open'], ['פתיחת קלוד, לצ׳אט של הפרויקט', openChat, 'chat'], ['כבר שוחרר', () => waitDone(x), 'check']], '', 'שחרור לא עובר דרך העוזר. מאשרים אותו באפליקציה עצמה או בצ׳אט.');
+  const p = proj(x.target);
+  sheet('שחרור: ' + p.name, [['כבר שוחרר', () => waitDone(x), 'check'], ['לא לשחרר', () => waitNo(x), 'pause'], ['פתיחת הצ׳אט של הפרויקט', openChat, 'chat']], '', 'הסוכן של הפרויקט עוד לא מורשה לשחרר, ולכן לחיצה כאן לא תשחרר.');
 }
 function stopToggle(on){
   const self = proj(ל.SELF); if(!self) return toast('קודם מחברים את המרכז', {err: true});
@@ -604,18 +612,27 @@ function stopToggle(on){
    המסכים
    ===================================================================== */
 const connectCard = () => tokenOk() && !AUTH_BAD ? '' : `<div class="card stack"><b style="font-weight:600;font-size:17px">${AUTH_BAD ? 'החיבור למרכז הפסיק לעבוד' : 'מחברים את המרכז'}</b><span class="sm">${AUTH_BAD ? esc(SYNC_ERR) : 'פעם אחת, כדי לראות את הפרויקטים ולשלוח הודעות.'}</span>${btn('חיבור', 'open', 'primary', 'data-go="hub"')}</div>`;
-let waitAll = false, waitSent = false;
+let waitAll = false, waitSelf = false;
 function waitCard(x){
-  return `<div class="card wait" data-w="${esc(x.id)}"><button type="button" class="p" data-proj="${esc(x.pid)}">${esc(x.name)}${x.msg ? ' · הסוכן שואל' : ''}</button><div class="t">${esc(x.text)}${x.msg && x.about !== x.text ? `<small>על: ${esc(x.about)}</small>` : ''}</div>
-    <div class="btns">${x.release ? btn('פתיחה לשחרור', 'open', 'primary', 'data-wa="rel"') : x.msg ? btn('תשובה', 'chat', 'primary', 'data-wa="reply"') : btn('טופל', 'check', 'primary', 'data-wa="done"')}${x.msg ? '' : ib('chat', 'תשובה', 't', 'data-wa="reply"')}${ib('clock', 'מאוחר יותר', 't', 'data-wa="later"')}</div></div>`;
+  const main = x.kind === 'ask' ? btn('תשובה', 'chat', 'primary', 'data-wa="reply"') : btn(x.release ? 'לשחרר' : 'אישור', 'check', 'primary', 'data-wa="yes"') + btn('לא', '', 'grey', 'data-wa="no"');
+  return `<div class="card wait" data-w="${esc(x.id)}"><button type="button" class="p" data-proj="${esc(x.target)}">${esc(x.name)}${x.msg ? ' · הסוכן שואל' : ''}</button><div class="t">${esc(x.text)}${x.msg && x.about !== x.text ? `<small>על: ${esc(x.about)}</small>` : ''}</div>
+    <div class="btns">${main}${ib('more', 'עוד אפשרויות', 't', 'data-wa="more"')}</div></div>`;
+}
+const waitMore = x => { const p = proj(x.target); sheet(x.name, [x.kind !== 'ask' && ['תשובה במילים', () => waitReply(x), 'chat'], ['כבר טופל', () => waitDone(x), 'check'], ['מאוחר יותר', () => waitLater(x), 'clock'], ['פתיחת הפרויקט', () => openProj(x.target), 'grid'], p?.app && ['פתיחת האפליקציה', () => openApp(p), 'open'], ['העתקה', () => copyText(x.text), 'copy']], '', x.text); };
+/** מה ששלחתי ועוד לא ירד מהסטטוס: רואים מה קורה איתו */
+const sentList = W => W.sent.length ? sec('בביצוע', `<div class="rows">${W.sent.map(x => { const s = ל.sentState(V, x, items('out')); return row(x.text, x.name + ' · ' + {yes: 'אישרתי', no: 'לא אישרתי', done: 'סימנתי כטופל', reply: 'עניתי'}[x.act] + '\n' + s.t, {side: ib('hist', 'החזרה למסך', '', `data-wback="${esc(x.id)}"`)}); }).join('')}</div>`, String(W.sent.length)) : '';
+/** דברים שרק אני יכול לעשות, ודברים שדחיתי: סגור עד שלוחצים */
+function selfList(W){
+  const n = W.self.length, l = W.later.length; if(!n && !l) return '';
+  const groups = [...new Set(W.self.map(x => x.pid))].map(id => { const g = W.self.filter(x => x.pid === id); return `<div class="rows">${g.map(x => `<div class="row" data-w="${esc(x.id)}"><span class="b"><span class="s">${esc(x.name)}</span><span class="t">${esc(x.text)}</span></span>${ib('check', 'עשיתי', 't', 'data-wa="done"')}</div>`).join('')}</div>`; }).join('');
+  return `<section class="sec"><div class="rows"><button type="button" class="row press" data-wself="1" aria-expanded="${waitSelf}"><span class="bx">${ic('phone')}</span><span class="b"><span class="t">לעשות בעצמי</span><span class="s">${[n ? n + ' דברים, כמו בדיקה בטלפון' : '', l ? l + ' נדחו' : ''].filter(Boolean).join(' · ')}</span></span><span class="side">${ic(waitSelf ? 'up' : 'down', 18)}</span></button></div>
+    ${waitSelf ? `<div class="stack" style="margin-top:10px">${groups}${l ? `<div class="rows">${W.later.map(x => row(x.text, x.name + ' · חוזר ב' + ל.dayShort(ל.todayIL(x.until)), {side: ib('hist', 'החזרה למסך', '', `data-wback="${esc(x.id)}"`)})).join('')}</div>` : ''}</div>` : ''}</section>`;
 }
 function waitList(W, lim){
   const n = lim && !waitAll ? lim : W.show.length;
-  return `<div class="stack">${W.show.slice(0, n).map(waitCard).join('')}${W.show.length > n ? btn(`עוד ${W.show.length - n}`, '', 'grey wide', 'data-wall="1"') : lim && waitAll && W.show.length > lim ? btn('פחות', '', 'grey wide', 'data-wall="0"') : ''}
-    ${W.sent.length || W.later.length ? `<button type="button" class="link" data-wsent="1">${[W.sent.length ? W.sent.length + ' נשלחו' : '', W.later.length ? W.later.length + ' לאחר כך' : ''].filter(Boolean).join(' · ')}</button>` : ''}
-    ${waitSent ? `<div class="rows">${W.sent.map(x => row(x.text, x.name + ' · ' + (x.act === 'reply' ? 'עניתי' : 'סומן כטופל') + ', מחכה לעדכון של הסוכן', {side: ib('hist', 'החזרה למסך', '', `data-wback="${esc(x.id)}"`)})).join('')}${W.later.map(x => row(x.text, x.name + ' · חוזר ב' + ל.dayShort(ל.todayIL(x.until)), {side: ib('hist', 'החזרה למסך', '', `data-wback="${esc(x.id)}"`)})).join('')}</div>` : ''}</div>`;
+  return `<div class="stack">${W.show.slice(0, n).map(waitCard).join('')}${W.show.length > n ? btn(`עוד ${W.show.length - n}`, '', 'grey wide', 'data-wall="1"') : lim && waitAll && W.show.length > lim ? btn('פחות', '', 'grey wide', 'data-wall="0"') : ''}</div>`;
 }
-const waits = pid => { const W = ל.waiting(V, items('acts').map(a => { const m = a.oid && V.msgs.find(x => x.oid === a.oid); return m && m.state === 'נדחה' ? Object.assign({}, a, {deleted: true}) : a; }), Date.now()); if(!pid) return W; const f = l => l.filter(x => x.pid === pid); return {show: f(W.show), sent: f(W.sent), later: f(W.later)}; };
+const waits = pid => { const W = ל.waiting(V, items('acts').map(a => { const m = a.oid && V.msgs.find(x => x.oid === a.oid); return m && m.state === 'נדחה' ? Object.assign({}, a, {deleted: true}) : a; }), Date.now()); if(!pid) return W; const f = l => l.filter(x => x.pid === pid || x.target === pid); return {show: f(W.show), self: f(W.self), sent: f(W.sent), later: f(W.later)}; };
 function evRow(e){
   const t = e.allDay ? 'כל היום' : clockAt(e.begin), s = [e.allDay ? '' : ל.durText(e.end - e.begin), e.where].filter(Boolean).join(' · ');
   return `<button type="button" class="row press ev${e.clash ? ' clash' : ''}" data-ev="${e.eid || 0}"><time>${t}</time><span class="b"><span class="t">${esc(e.title)}</span>${s ? `<span class="s">${esc(s)}</span>` : ''}</span>${e.clash ? tag({t: 'מתנגש', c: 'red'}) : ''}</button>`;
@@ -625,9 +642,9 @@ function renderToday(){
   const ev = pref('calRead') ? ל.upcoming(CAL.events, today(), now) : [], last = ל.lastDay(V, now);
   const cal = !pref('calRead') || !NATIVE ? '' : CAL.perm === false ? sec('ביומן', `<div class="rows">${row('חיבור ליומן של הטלפון', 'כדי לראות כאן את האירועים', {ic: 'cal', at: 'data-cal="ask"'})}</div>`)
     : sec('ביומן', ev.length ? `<div class="rows">${ev.map(evRow).join('')}</div>` : '<div class="card sm">אין עוד אירועים היום</div>', '<button type="button" class="link" data-week="1">השבוע</button>');
-  const body = connectCard() + (W.show.length || W.sent.length || W.later.length ? sec('מחכה לך', waitList(W, 3), String(W.show.length || '')) : '') + cal
-    + (last.length ? sec('מאז אתמול', `<div class="rows">${last.slice(0, lastAll ? 99 : 5).map(x => row(x.name, x.text, {ic: 'grid', at: `data-proj="${esc(x.pid)}"`})).join('')}${last.length > 5 && !lastAll ? `<button type="button" class="row press" data-lall="1"><span class="b" style="text-align:center;color:var(--accent);font-weight:600">עוד ${last.length - 5}</span></button>` : ''}</div>`) : '');
-  const none = tokenOk() && HUB.at && !W.show.length ? `<div class="card empty">${ic('check', 34)}<b>אין מה שמחכה לך</b></div>` : '';
+  const body = connectCard() + (W.show.length ? sec('מחכה לאישור שלך', waitList(W, 3), String(W.show.length)) : '') + sentList(W) + cal
+    + (last.length ? sec('מאז אתמול', `<div class="rows">${last.slice(0, lastAll ? 99 : 5).map(x => row(x.name, x.text, {ic: 'grid', at: `data-proj="${esc(x.pid)}"`})).join('')}${last.length > 5 && !lastAll ? `<button type="button" class="row press" data-lall="1"><span class="b" style="text-align:center;color:var(--accent);font-weight:600">עוד ${last.length - 5}</span></button>` : ''}</div>`) : '') + selfList(W);
+  const none = tokenOk() && HUB.at && !W.show.length ? `<div class="card empty">${ic('check', 34)}<b>אין מה לאשר</b></div>` : '';
   paint($('scr-today'), pullHtml + head(ל.greet(L.h) + nm, esc(ל.dayLong(today())), ib('search', 'חיפוש', '', 'data-find="1"')) + none + body + `<div class="note" style="text-align:center" data-sync="1"></div>`); renderSync();
 }
 let lastAll = false;
@@ -679,7 +696,7 @@ function renderProj(){
     + `<div class="card"><div class="two"><div><div class="sm">${s.live ? 'באוויר' : 'מצב'}</div><div class="v${long(s.live || s.state)}"><bdi>${esc(s.live || s.state)}</bdi></div></div><div><div class="sm">${s.ready ? 'מוכנה' : 'עודכן'}</div><div class="v${long(s.ready || 'xxxxxxxxxxxxxx')}"${s.ready ? ' style="color:var(--accent)"' : ''}><bdi>${esc(s.ready || (s.updated ? ל.ago(Date.parse(s.updated), Date.now()) : 'לא דווח'))}</bdi></div></div></div>
       ${s.summary ? `<div class="kv"><div class="sm">מצב${s.live ? ': ' + esc(s.state) : ''}</div><b>${esc(s.summary)}</b></div>` : ''}${s.next ? `<div class="kv"><div class="sm">הצעד הבא</div><b>${esc(s.next)}</b></div>` : ''}${s.blocked.length ? `<div class="kv"><div class="sm" style="color:var(--red)">תקוע</div><b>${esc(s.blocked.join('\n'))}</b></div>` : ''}</div>`
     + `<div class="seg" role="tablist">${[['chat', 'הודעות'], ['wait', 'מחכה לך' + (W.show.length ? ' · ' + W.show.length : '')], ['did', 'מה נעשה']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${pjTab === k}" class="${pjTab === k ? 'on' : ''}" data-pjt="${k}">${t}</button>`).join('')}</div>`
-    + (pjTab === 'chat' ? `<div class="chat">${chat}</div>` : pjTab === 'wait' ? (W.show.length || W.sent.length || W.later.length ? waitList(W) : `<div class="card empty">${ic('check', 34)}<b>אין כאן מה שמחכה לך</b></div>`) : did || '<div class="card empty"><b>עוד לא דווח</b></div>')
+    + (pjTab === 'chat' ? `<div class="chat">${chat}</div>` : pjTab === 'wait' ? (W.show.length || W.self.length || W.sent.length || W.later.length ? waitList(W) + sentList(W) + selfList(W) : `<div class="card empty">${ic('check', 34)}<b>אין כאן מה שמחכה לך</b></div>`) : did || '<div class="card empty"><b>עוד לא דווח</b></div>')
     + `<button type="button" class="composer" data-compose="${esc(p.id)}"><span>הודעה לסוכן · ${esc(ל.whenRuns(V, p))}</span><span class="bx">${ic('send')}</span></button>`);
   if(pjTab === 'chat'){ const seen = storeJson(SEEN_KEY, {}); if(ל.unread(V, seen)[p.id]){ seen[p.id] = Date.now(); store(SEEN_KEY, JSON.stringify(seen)); badges(); } }
 }
@@ -783,9 +800,9 @@ function openFind(){
 /* ---------- לחיצות במסכים ---------- */
 document.addEventListener('click', e => {
   const c = s => e.target.closest('main.screen ' + s); let b;
-  if((b = c('[data-wa]'))){ const id = b.closest('[data-w]').dataset.w, x = waits().show.find(y => y.id === id); if(x) ({done: waitDone, reply: waitReply, later: waitLater, rel: releaseSheet})[b.dataset.wa](x); }
+  if((b = c('[data-wa]'))){ const id = b.closest('[data-w]').dataset.w, W = waits(), x = [...W.show, ...W.self].find(y => y.id === id); if(x) ({yes: waitYes, no: waitNo, done: waitDone, reply: waitReply, more: waitMore})[b.dataset.wa](x); }
   else if((b = c('[data-wall]'))){ waitAll = b.dataset.wall === '1'; renderAll(); }
-  else if(c('[data-wsent]')){ waitSent = !waitSent; renderAll(); }
+  else if(c('[data-wself]')){ waitSelf = !waitSelf; renderAll(); }
   else if((b = c('[data-wback]'))){ const W = waits(), x = [...W.sent, ...W.later].find(y => y.id === b.dataset.wback); if(x){ unact(x); renderAll(); toast('חזר למסך'); } }
   else if((b = c('[data-oa]'))) openApp(proj(PID));
   else if((b = c('[data-idea] [data-id]'))) ideaAct(b.closest('[data-idea]').dataset.idea, b.dataset.id === 'yes');
@@ -808,8 +825,7 @@ document.addEventListener('click', e => {
   else if(c('[data-back]')) onBack();
 });
 document.addEventListener('change', e => { if(e.target.id === 'mo-stop') stopToggle(e.target.checked); if(e.target.id === 'ac-p'){ acPid = e.target.value; acN = 40; renderAll(); } });
-onHold(document.body, '[data-w]', el => { const x = waits().show.find(y => y.id === el.dataset.w); if(!x) return; const p = proj(x.pid);
-  sheet(x.name, [['טופל', () => waitDone(x), 'check'], ['תשובה', () => waitReply(x), 'chat'], ['מאוחר יותר', () => waitLater(x), 'clock'], ['פתיחת הפרויקט', () => openProj(x.pid), 'grid'], p?.app && ['פתיחת האפליקציה', () => openApp(p), 'open'], ['העתקה', () => copyText(x.text), 'copy']], '', x.text); });
+onHold(document.body, '[data-w]', el => { const W = waits(), x = [...W.show, ...W.self].find(y => y.id === el.dataset.w); if(x) waitMore(x); });
 onHold(document.body, '.pc[data-proj]', el => { const p = proj(el.dataset.proj); sheet(p.name, [['הודעה לסוכן', () => openMsg([p.id]), 'chat'], p.app && ['פתיחת האפליקציה', () => openApp(p), 'open'], ['מה מחכה לי', () => openProj(p.id, 'wait'), 'clock'], ['מה נעשה', () => openProj(p.id, 'did'), 'hist']]); });
 /** משיכה למטה בראש המסך: עדכון */
 { let y0 = null, box = null, dy = 0;
@@ -1184,11 +1200,9 @@ function renderPrefs(){
     : `<ol class="steps"><li>נכנסים לדף האסימונים של גיטהאב.</li><li>ב-Repository access בוחרים Only select repositories, ומסמנים רק את <bdi>merkaz</bdi>.</li><li>ב-Permissions, ליד Contents, בוחרים Read and write.</li><li>לוחצים Generate token, מעתיקים, ומדביקים כאן.</li></ol>${btn('לדף האסימונים', 'open', '', 'data-hb="open"')}
       <div class="field"><label for="hb-tok">האסימון</label><input id="hb-tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_..."></div>${btn('בדיקה וחיבור', 'check', 'primary', 'data-hb="on"')}`;
   if(!$('hb-tok')?.value) paint($('pf-hub'), hubHtml + '<div class="note">האסימון נשמר רק בטלפון. הוא לא נכנס לגיבוי.</div>');
-  const K = fireKeys();
-  if(!document.activeElement?.closest?.('#pf-agents input')) paint($('pf-agents'), (V.agents.length ? V.agents.map(a => `<div class="stack" style="border-bottom:1px solid var(--line);padding-bottom:14px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-weight:600">${esc(a.name)}</b>${tag(a.active ? {t: 'פעיל', c: 'ok'} : {t: 'עוד לא הופעל', c: ''})}</div>
-      <div class="note">${a.pc ? 'רץ כשהמחשב נדלק. אי אפשר להפעיל אותו מהטלפון.' : a.at ? 'רץ כל לילה ב-' + a.at + '.' : ''} ${a.stops ? 'מכבד את העצירה.' : 'לא בודק את העצירה.'}</div>
-      ${a.pc ? '' : K[a.id] ? `<div class="btns"><span class="tag accent" style="align-self:center">"עכשיו" מחובר</span>${btn('ניתוק', '', 'del', `data-fk="${esc(a.id)}"`)}</div>` : `<div class="field"><label for="fu-${esc(a.id)}">כתובת ההפעלה</label><input id="fu-${esc(a.id)}" dir="ltr" autocomplete="off" placeholder="https://api.anthropic.com/..."></div><div class="field"><label for="ft-${esc(a.id)}">מפתח ההפעלה</label><input id="ft-${esc(a.id)}" type="password" dir="ltr" autocomplete="off"></div>${btn('חיבור', 'bolt', '', `data-fs1="${esc(a.id)}"`)}`}</div>`).join('') : '<div class="note">רשימת הסוכנים מגיעה מהמרכז. קודם מחברים אותו.</div>')
-    + '<div class="note">"עכשיו" מפעיל את הסוכן מיד. בלי זה, ההודעות מטופלות בריצה הרגילה. המפתח נשמר רק בטלפון ויודע רק להפעיל.</div>');
+  const K = fireKeys(), isIn = document.activeElement?.closest?.('#pf-agents input');
+  if(!isIn) paint($('pf-agents'), (V.agents.length ? `<div class="rows" style="margin:0 -16px">${V.agents.map(a => row(a.name, !a.active ? 'עוד לא הופעל. הודעות ואישורים מחכים לצ׳אט' : (a.pc ? 'רץ כשהמחשב נדלק' : K[a.id] ? 'מתחיל מיד אחרי אישור' : a.at ? 'רץ כל לילה ב-' + a.at : 'פעיל') + (a.release ? '. מורשה לשחרר' : ''), {side: tag(a.active ? {t: 'פעיל', c: 'ok'} : {t: 'כבוי', c: ''})})).join('')}</div>` : '<div class="note">רשימת הסוכנים מגיעה מהמרכז. קודם מחברים אותו.</div>')
+    + V.agents.filter(a => a.active && !a.pc).map(a => K[a.id] ? btn('ניתוק הביצוע המיידי: ' + a.name, '', 'grey', `data-fk="${esc(a.id)}"`) : `<details><summary>ביצוע מיידי: ${esc(a.name)}</summary><div class="stack" style="margin-top:12px"><div class="field"><label for="fu-${esc(a.id)}">כתובת ההפעלה</label><input id="fu-${esc(a.id)}" dir="ltr" autocomplete="off" placeholder="https://api.anthropic.com/..."></div><div class="field"><label for="ft-${esc(a.id)}">מפתח ההפעלה</label><input id="ft-${esc(a.id)}" type="password" dir="ltr" autocomplete="off"></div>${btn('חיבור', 'bolt', '', `data-fs1="${esc(a.id)}"`)}<div class="note">נשמר רק בטלפון, ויודע רק להפעיל את הסוכן.</div></div></details>`).join(''));
   paint($('pf-lock'), prefRow('lock') + (pref('lock') ? prefRow('lockAfter') : '') + `<div><b style="font-weight:600">אם הטלפון אבד</b><div class="note">1. נכנסים לדף האסימונים בגיטהאב ומוחקים את "ozer".\n2. ב-claude.ai, במשימות המתוזמנות, מחליפים את מפתחות ההפעלה.\nמאותו רגע אי אפשר לקרוא או לשלוח מהטלפון ההוא.</div></div>${btn('לדף האסימונים', 'open', '', 'data-hb="list"')}`);
   $('pf-nav').innerHTML = btns.map((b, i) => `<div class="nv"><span style="${hidden.has(b.dataset.scr) ? 'opacity:.5' : ''}">${esc(navName(b))}</span>${NAV_FIXED.includes(b.dataset.scr) ? '' : btn(hidden.has(b.dataset.scr) ? 'הצגה' : 'הסתרה', '', 'grey', `data-hide="${b.dataset.scr}"`)}
     <button class="ib" type="button" data-up="${i}" aria-label="להקדים את ${esc(navName(b))}"${i ? '' : ' disabled'}>${ic('up')}</button><button class="ib" type="button" data-down="${i}" aria-label="לאחר את ${esc(navName(b))}"${i < btns.length - 1 ? '' : ' disabled'}>${ic('down')}</button></div>`).join('');

@@ -195,7 +195,7 @@ const stopOn = V => !!(V && V.stop && V.stop.on);
 
 /* ---------- הסוכנים: מי מטפל בכל פרויקט, ומתי ---------- */
 function agentsClean(raw) {
-  return (raw && Array.isArray(raw.agents) ? raw.agents : []).filter(a => a && /^[\w-]+$/.test(str(a.id))).map(a => ({id: a.id, name: str(a.name) || a.id, chats: strList(a.chats), at: validTime(a.at) ? a.at : '', pc: !!a.pc, active: !!a.active, stops: !!a.stops}));
+  return (raw && Array.isArray(raw.agents) ? raw.agents : []).filter(a => a && /^[\w-]+$/.test(str(a.id))).map(a => ({id: a.id, name: str(a.name) || a.id, chats: strList(a.chats), at: validTime(a.at) ? a.at : '', pc: !!a.pc, active: !!a.active, stops: !!a.stops, release: !!a.release}));
 }
 const agentOf = (V, p) => p && V.agents.find(a => a.chats.includes(p.chat)) || null;
 /** מתי ההודעה תטופל, במילים. לא מבטיחים מה שלא קורה: סוכן שלא הופעל כתוב כך */
@@ -244,26 +244,45 @@ const msgBusy = (V, pid) => V.msgs.some(m => m.to === pid && m.type === 'פקו�
 const hash = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 /** שורה שהיא אישור שחרור: פותחים את המקום שבו משחררים, ולא מסמנים "טופל" */
 const isRelease = t => /^(ל)?שחרר(?=$|[\s:(])|(אישור|לאשר|מוכנ\S*)[^:]{0,12} (ל?שחרר|ל?שחרור)(?=$|[\s:,.?])|\? ?לשחרר|לשחרר\?/.test(String(t || '').trim());
+/** סוג השורה: release = אישור שחרור, ok = אישור לבצע, ask = שאלה או החלטה, self = רק נדב יכול לעשות (בדיקה בטלפון, התקנה) */
+const waitKind = t => { const s = String(t || '').trim(); return isRelease(s) ? 'release' : /^(אישור ל|לאשר )/.test(s) ? 'ok' : /^(החלט|להחליט|האם|לבחור|לקבוע|איזה|איזו|מה |איך |שאלה)|\?$/.test(s) ? 'ask' : 'self'; };
+/** על איזה פרויקט השורה: שם של פרויקט אחר שכתוב בה, אחרת הפרויקט שכתב אותה */
+const waitTarget = (V, p, t) => V.projects.filter(q => q.id !== p.id && q.name.length > 2 && (' ' + t + ' ').includes(' ' + q.name + ' ')).sort((a, b) => b.name.length - a.name.length)[0] || p;
+/** השורה מבקשת לשחרר גרסה שכבר באוויר (הסטטוס לא עודכן) */
+function releasedAlready(V, p, t) {
+  const n = /(?:בנייה|בניה|גרסה|גרסת|build|v)[ -]?(\d+)(?![.\d])/i.exec(t), l = /^v?(\d+)$/i.exec(String(V.status[p.id].live || '').trim());
+  return !!(n && l && +l[1] >= +n[1]);
+}
 /** acts: מה כבר עשיתי ({id, act: done|reply|later, until}). שורה שהוסרה מהסטטוס נעלמת לבד */
 function waiting(V, acts, now) {
-  const A = new Map(live(acts).map(a => [a.id, a])), show = [], sent = [], later = [];
+  const A = new Map(live(acts).map(a => [a.id, a])), show = [], self = [], sent = [], later = [];
   const add = x => { const a = A.get(x.id);
-    if (a && a.act === 'later') { if (a.until > now) later.push(Object.assign({until: a.until}, x)); else show.push(x); }
-    else if (a) sent.push(Object.assign({act: a.act}, x)); else show.push(x); };
-  for (const m of V.msgs) if (m.state === 'מחכה לנדב') { const p = V.projects.find(q => q.id === m.to); if (p) add({id: 'm:' + hash(m.path + m.updated), pid: p.id, name: p.name, text: m.reply || m.title, about: m.title, at: Date.parse(m.updated || m.created) || 0, msg: true, release: false}); }
+    if (a && a.act === 'later') { if (a.until > now) later.push(Object.assign({until: a.until}, x)); else (x.kind === 'self' ? self : show).push(x); }
+    else if (a) sent.push(Object.assign({act: a.act, oid: a.oid || '', sentAt: a.at || 0}, x)); else (x.kind === 'self' ? self : show).push(x); };
+  for (const m of V.msgs) if (m.state === 'מחכה לנדב') { const p = V.projects.find(q => q.id === m.to); if (p) add({id: 'm:' + hash(m.path + m.updated), pid: p.id, name: p.name, text: m.reply || m.title, about: m.title, at: Date.parse(m.updated || m.created) || 0, msg: true, release: false, kind: 'ask', target: p.id}); }
   for (const p of V.projects) { const s = V.status[p.id]; if (s.state === 'הסתיים' && !s.waiting.length) continue;
-    s.waiting.forEach((t, i) => add({id: p.id + ':' + hash(t), pid: p.id, name: p.name, text: t, at: Date.parse(s.updated) || 0, i, msg: false, release: isRelease(t)})); }
-  const rank = x => x.msg ? 0 : x.release ? 1 : 2;
-  show.sort((a, b) => rank(a) - rank(b) || b.at - a.at || (a.pid === b.pid ? a.i - b.i : a.pid < b.pid ? -1 : 1));
+    s.waiting.forEach((t, i) => { const kind = waitKind(t), to = kind === 'release' ? waitTarget(V, p, t) : p; if (kind === 'release' && releasedAlready(V, to, t)) return;
+      add({id: p.id + ':' + hash(t), pid: p.id, name: to.name, text: t, at: Date.parse(s.updated) || 0, i, msg: false, release: kind === 'release', kind, target: to.id}); }); }
+  const rank = x => x.msg ? 0 : x.release ? 1 : x.kind === 'ok' ? 2 : 3;
+  for (const l of [show, self]) l.sort((a, b) => rank(a) - rank(b) || b.at - a.at || (a.pid === b.pid ? a.i - b.i : a.pid < b.pid ? -1 : 1));
   later.sort((a, b) => a.until - b.until);
-  return {show, sent, later};
+  return {show, self, sent, later};
 }
-/** ההודעה שנשלחת לסוכן אחרי ✓ או תשובה */
-function answerMsg(x, words) {
-  const q = oneLine(x.text, 400);
-  return {title: (words ? 'תשובה: ' : 'טופל: ') + oneLine(x.text, 60), nadav: words || 'סימנתי כטופל: ' + q,
-    body: (words ? `תשובה של נדב על "${q}":\n${words}` : `נדב סימן שזה טופל: "${q}".`) + (x.msg ? '\nזו תשובה להודעה: ' + oneLine(x.about, 120) : '\nלעדכן את "waiting_nadav" בסטטוס.')};
+/** ההודעה שנשלחת לסוכן. act: yes = אישור, no = לא מאשר, done = עשיתי, reply = תשובה במילים. ההודעה כוללת בדיוק את השורה שאושרה */
+function answerMsg(x, act, words) {
+  const q = oneLine(x.text, 400), T = {yes: 'אישור: ', no: 'לא מאשר: ', done: 'טופל: ', reply: 'תשובה: '}[act], tail = x.msg ? '\nזו תשובה להודעה: ' + oneLine(x.about, 120) : `\nאחר כך להוריד את השורה מ-"waiting_nadav" בסטטוס${x.target && x.target !== x.pid ? ' (היא רשומה בפרויקט ' + x.pid + ')' : ''}.`;
+  return {title: T + oneLine(x.text, 60), nadav: words || {yes: 'מאשר: ', no: 'לא מאשר: ', done: 'סימנתי כטופל: '}[act] + q,
+    body: {yes: `נדב לחץ "אישור" באפליקציה על: "${q}". לבצע בדיוק את זה, ולא יותר.${x.release ? ' זה אישור לשחרר את הגרסה הזו בלבד, ורק אם הבדיקות עוברות.' : ''}`, no: `נדב לא מאשר: "${q}". לא לבצע.`, done: `נדב סימן שזה טופל: "${q}".`, reply: `תשובה של נדב על "${q}":\n${words}`}[act] + tail};
 }
+/** מה קורה עם אישור שנשלח, במילים */
+function sentState(V, x, out) {
+  const m = x.oid && V.msgs.find(y => y.oid === x.oid), o = x.oid && live(out || []).find(y => y.id === x.oid), p = V.projects.find(y => y.id === (x.target || x.pid));
+  if (m) return m.state === 'חדש' ? {t: 'נשלח. יבוצע: ' + whenRuns(V, p), c: ''} : m.state === 'בטיפול' ? {t: 'הסוכן עובד על זה', c: 'accent'} : {t: MSG_STATES[m.state].t + (m.reply ? '. ' + oneLine(m.reply, 140) : ''), c: m.state === 'בוצע' ? 'ok' : 'red'};
+  if (o && o.state === 'err') return {t: 'לא נשלח: ' + (o.err || 'שגיאה'), c: 'red'};
+  return o && o.state !== 'sent' ? {t: 'מחכה לשליחה', c: ''} : {t: 'נשלח, מחכה לעדכון של הסוכן', c: ''};
+}
+/** האם "אישור" על שחרור באמת יתבצע: רק כשנדב הרשה לסוכן הזה לשחרר (release בסוכנים.json) */
+const canRelease = (V, p) => { const a = agentOf(V, p); return !!(a && a.active && a.release); };
 
 /* ---------- מצב הפרויקט ---------- */
 const STALE_DAYS = 14;
@@ -348,6 +367,6 @@ const ago = (ms, now) => { const m = Math.floor((now - ms) / MIN); return !ms ? 
 const greet = h => h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
 
 return {
-  SEC, pad, clamp, uid, nowIso, stamp, num, mergeById, live, TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss, b64encode, b64decode, PREFS, pref, REPO, SELF, API, repoUrl, str, strList, okPath, httpsUrl, projectsClean, statusClean, MSG_STATES, msgClean, ideaClean, wanted, stopPath, hubView, stopOn, agentsClean, agentOf, whenRuns, canNow, fireUrlOk, SECRET, hasSecret, asksRelease, isoIL, oneLine, msgBuild, msgPath, fileText, outWaiting, thread, msgBusy, hash, isRelease, waiting, answerMsg, STALE_DAYS, isStale, cardTag, GROUPS, byGroup, recipients, appPkgs, lastDay, activity, unread, dayEvents, upcoming, durText, INVITES, waUrl, isPrivateKey, ago, greet, MIN, LIST_FILE, agentsPath, HOUR, DAY, IDEAS_DIR,
+  SEC, pad, clamp, uid, nowIso, stamp, num, mergeById, live, TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss, b64encode, b64decode, PREFS, pref, REPO, SELF, API, repoUrl, str, strList, okPath, httpsUrl, projectsClean, statusClean, MSG_STATES, msgClean, ideaClean, wanted, stopPath, hubView, stopOn, agentsClean, agentOf, whenRuns, canNow, fireUrlOk, SECRET, hasSecret, asksRelease, isoIL, oneLine, msgBuild, msgPath, fileText, outWaiting, thread, msgBusy, hash, isRelease, waitKind, waitTarget, releasedAlready, sentState, canRelease, waiting, answerMsg, STALE_DAYS, isStale, cardTag, GROUPS, byGroup, recipients, appPkgs, lastDay, activity, unread, dayEvents, upcoming, durText, INVITES, waUrl, isPrivateKey, ago, greet, MIN, LIST_FILE, agentsPath, HOUR, DAY, IDEAS_DIR,
 };
 });
