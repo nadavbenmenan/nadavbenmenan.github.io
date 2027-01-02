@@ -171,15 +171,16 @@ const ideaClean = (x, path) => x && x.title ? {path, project: str(x.project), ti
 /** מה לקרוא מעץ הקבצים של המאגר: רשימה, סטטוסים, תיבות, רעיונות, עצירה וסוכנים. כל השאר לא יורד לטלפון */
 function wanted(tree, projects) {
   const dirs = projects.map(p => p.path), self = projects.find(p => p.id === SELF);
-  return (tree || []).filter(f => f && f.type === 'blob' && /\.json$/.test(f.path) && (f.path === LIST_FILE || f.path.startsWith(IDEAS_DIR + '/')
+  return (tree || []).filter(f => f && f.type === 'blob' && /\.json$/.test(f.path) && (f.path === LIST_FILE || f.path === DIGEST_FILE || f.path.startsWith(IDEAS_DIR + '/')
     || (self && (f.path === stopPath(self) || f.path === agentsPath(self)))
     || dirs.some(d => f.path === d + '/סטטוס.json' || f.path.startsWith(d + '/תיבה/')))).map(f => ({path: f.path, sha: f.sha}));
 }
+const DIGEST_FILE = 'פגישה/אחרונה.json';
 const stopPath = self => self.path + '/עצירה.json', agentsPath = self => self.path + '/סוכנים.json';
 /** files: {נתיב: {sha, data}} ← תצוגה אחת של כל המרכז */
 function hubView(files) {
   const get = p => files && files[p] ? files[p].data : null, projects = projectsClean(get(LIST_FILE)), self = projects.find(p => p.id === SELF);
-  const V = {projects, status: {}, msgs: [], ideas: [], stop: null, agents: []};
+  const V = {projects, status: {}, msgs: [], ideas: [], stop: null, agents: [], digest: digestClean(get(DIGEST_FILE))};
   for (const p of projects) V.status[p.id] = statusClean(get(p.path + '/סטטוס.json'));
   for (const path of Object.keys(files || {})) {
     if (path.startsWith(IDEAS_DIR + '/')) { const x = ideaClean(get(path), path); if (x) V.ideas.push(x); continue; }
@@ -270,9 +271,51 @@ function waiting(V, acts, now) {
 }
 /** ההודעה שנשלחת לסוכן. act: yes = אישור, no = לא מאשר, done = עשיתי, reply = תשובה במילים. ההודעה כוללת בדיוק את השורה שאושרה */
 function answerMsg(x, act, words) {
-  const q = oneLine(x.text, 400), T = {yes: 'אישור: ', no: 'לא מאשר: ', done: 'טופל: ', reply: 'תשובה: '}[act], tail = x.msg ? '\nזו תשובה להודעה: ' + oneLine(x.about, 120) : `\nאחר כך להוריד את השורה מ-"waiting_nadav" בסטטוס${x.target && x.target !== x.pid ? ' (היא רשומה בפרויקט ' + x.pid + ')' : ''}.`;
+  const q = oneLine(x.text, 400), T = {yes: 'אישור: ', no: 'לא מאשר: ', done: 'טופל: ', reply: 'תשובה: '}[act], shown = x.q && x.q !== x.text ? `\nהשאלה שהוצגה לנדב בסיכום הלילה: "${oneLine(x.q, 300)}"${x.why ? ' ' + oneLine(x.why, 400) : ''}` : '', tail = shown + (x.loose ? '\nזה הופיע בסיכום הלילה. אם יש שורה מתאימה ב-"waiting_nadav", להוריד אותה.' : x.msg ? '\nזו תשובה להודעה: ' + oneLine(x.about, 120) : `\nאחר כך להוריד את השורה מ-"waiting_nadav" בסטטוס${x.target && x.target !== x.pid ? ' (היא רשומה בפרויקט ' + x.pid + ')' : ''}.`);
   return {title: T + oneLine(x.text, 60), nadav: words || {yes: 'מאשר: ', no: 'לא מאשר: ', done: 'סימנתי כטופל: '}[act] + q,
     body: {yes: `נדב לחץ "אישור" באפליקציה על: "${q}". לבצע בדיוק את זה, ולא יותר.${x.release ? ' זה אישור לשחרר את הגרסה הזו בלבד, ורק אם הבדיקות עוברות.' : ''}`, no: `נדב לא מאשר: "${q}". לא לבצע.`, done: `נדב סימן שזה טופל: "${q}".`, reply: `תשובה של נדב על "${q}":\n${words}`}[act] + tail};
+}
+/* ---------- סיכום פגישת הלילה: `פגישה/אחרונה.json` ---------- */
+const LIGHTS = {'אדום': {c: 'red', r: 0}, 'צהוב': {c: 'amber', r: 1}, 'ירוק': {c: 'ok', r: 2}, 'אפור': {c: '', r: 3}}, DIGEST_OLD = 36;
+function digestClean(g) {
+  if (!g || typeof g !== 'object' || !isFinite(Date.parse(g.at))) return null;
+  const list = (l, f) => (Array.isArray(l) ? l : []).map(f).filter(Boolean);
+  return {at: Date.parse(g.at), headline: str(g.headline), todo: strList(g.todo), gaps: strList(g.gaps),
+    decisions: list(g.decisions, x => x && str(x.q) ? {project: str(x.project), q: str(x.q), why: str(x.why), rec: str(x.rec), waiting: str(x.waiting)} : null),
+    tests: list(g.tests, x => x && str(x.text) ? {project: str(x.project), text: str(x.text)} : null),
+    projects: list(g.projects, x => x && str(x.id) ? {id: str(x.id), light: LIGHTS[x.light] ? x.light : 'אפור', now: str(x.now), changed: str(x.changed), checked: x.checked !== false} : null),
+    agents: list(g.agents, x => x && str(x.name) ? {name: str(x.name), last: str(x.last), result: str(x.result)} : null)};
+}
+/** הסימונים שעוד נחוצים: כל עוד הפריט מופיע בסיכום האחרון, זוכרים שטופל */
+function homeIds(V) {
+  const g = V.digest, own = V.projects.some(p => p.id === 'merkaz') ? 'merkaz' : SELF, d = (pid, t) => 'd:' + hash(pid + ':' + t);
+  return !g ? [] : [...g.decisions.flatMap(x => [x.project + ':' + hash(x.waiting || x.q), d(x.project, x.waiting || x.q)]), ...g.todo.map(t => d(own, t)), ...g.tests.map(x => d(x.project, x.text))];
+}
+/** מסך "היום" לפי הסיכום. W = תוצאה של waiting. אין סיכום: null, והמסך נשאר לפי "מחכה לך".
+    אישור תמיד הולך עם השורה המדויקת שבסטטוס, ולא רק עם הניסוח של הסיכום */
+function home(V, W, acts, now) {
+  const g = V.digest; if (!g) return null;
+  const A = new Map(live(acts).map(a => [a.id, a])), P = id => V.projects.find(p => p.id === id), used = new Set(), decide = [];
+  const find = (l, d, t) => l.find(x => !used.has(x.id) && x.pid === d.project && (x.text === t || x.msg && x.about === t));
+  const loose = (pid, text, kind) => { const p = P(pid), rel = kind === 'ask' && isRelease(text), to = rel ? waitTarget(V, p, text) : p; return {id: 'd:' + hash(pid + ':' + text), pid, name: to.name, text, at: g.at, msg: false, release: rel, kind, target: to.id, loose: true}; };
+  for (const d of g.decisions) {
+    const p = P(d.project); if (!p) continue;
+    const t = d.waiting || d.q, more = {q: d.q, why: d.why, rec: d.rec}, x = find([...W.show, ...W.self], d, t), s = !x && find(W.sent, d, t);
+    if (x || s) { used.add((x || s).id); decide.push(Object.assign({}, x || s, more, s ? {isSent: true} : {})); continue; }
+    if (find(W.later, d, t)) continue;
+    const st = V.status[p.id], a = A.get(p.id + ':' + hash(t)) || A.get('d:' + hash(p.id + ':' + t));
+    if (a && a.act !== 'later') { const y = loose(p.id, t, 'ask'); decide.push(Object.assign(y, more, {id: a.id, act: a.act, oid: a.oid || '', isSent: true})); continue; }
+    if (a || st.waiting.includes(t) || Date.parse(st.updated) > g.at) continue;      // נדחתה, כבר באוויר, או שירדה מהסטטוס אחרי הפגישה
+    decide.push(Object.assign(loose(p.id, t, 'ask'), more));
+  }
+  // שחרור מוצג תמיד. שאלה של סוכן: רק אם נשאלה אחרי הפגישה, כי הישנות כבר עברו בה
+  for (const x of W.show) if (!used.has(x.id) && (x.release || x.msg && x.at > g.at)) { used.add(x.id); decide.push(x); }
+  const mark = x => { const a = A.get(x.id); return a && a.act !== 'later' && (a.at || 0) > g.at ? Object.assign({act: a.act, oid: a.oid || ''}, x, {isSent: true}) : x; };
+  const own = P('merkaz') ? 'merkaz' : SELF, todo = P(own) ? g.todo.map(t => mark(Object.assign(loose(own, t, 'self'), {name: ''}))) : [];
+  const tests = g.tests.filter(x => P(x.project)).map(x => mark(loose(x.project, x.text, 'self')));
+  const rows = V.projects.map(p => { const d = g.projects.find(x => x.id === p.id), light = d ? d.light : 'אפור'; return {id: p.id, name: p.name, group: p.group, light, c: LIGHTS[light].c, r: LIGHTS[light].r, now: d && d.now || V.status[p.id].summary, changed: d ? d.changed : '', open: W.show.filter(x => x.pid === p.id).length}; });
+  const groups = byGroup(rows.filter(x => x.light !== 'אפור')).map(y => ({name: y.name, items: y.items.slice().sort((a, b) => a.r - b.r)}));
+  return {at: g.at, old: now - g.at > DIGEST_OLD * HOUR, headline: g.headline, decide, todo, tests, groups, quiet: rows.filter(x => x.light === 'אפור'), gaps: g.gaps, agents: g.agents, sent: W.sent.filter(x => !used.has(x.id)), later: W.later};
 }
 /** מה קורה עם אישור שנשלח, במילים */
 function sentState(V, x, out) {
@@ -367,6 +410,6 @@ const ago = (ms, now) => { const m = Math.floor((now - ms) / MIN); return !ms ? 
 const greet = h => h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
 
 return {
-  SEC, pad, clamp, uid, nowIso, stamp, num, mergeById, live, TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss, b64encode, b64decode, PREFS, pref, REPO, SELF, API, repoUrl, str, strList, okPath, httpsUrl, projectsClean, statusClean, MSG_STATES, msgClean, ideaClean, wanted, stopPath, hubView, stopOn, agentsClean, agentOf, whenRuns, canNow, fireUrlOk, SECRET, hasSecret, asksRelease, isoIL, oneLine, msgBuild, msgPath, fileText, outWaiting, thread, msgBusy, hash, isRelease, waitKind, waitTarget, releasedAlready, sentState, canRelease, waiting, answerMsg, STALE_DAYS, isStale, cardTag, GROUPS, byGroup, recipients, appPkgs, lastDay, activity, unread, dayEvents, upcoming, durText, INVITES, waUrl, isPrivateKey, ago, greet, MIN, LIST_FILE, agentsPath, HOUR, DAY, IDEAS_DIR,
+  SEC, pad, clamp, uid, nowIso, stamp, num, mergeById, live, TZ_IL, tzOffset, zonedMs, localParts, todayIL, addDays, daysBetween, DAY_NAMES, HE_MONTHS, weekday, dayShort, dayLong, validTime, weekStart, minText, mmss, b64encode, b64decode, PREFS, pref, REPO, SELF, API, repoUrl, str, strList, okPath, httpsUrl, projectsClean, statusClean, MSG_STATES, msgClean, ideaClean, wanted, stopPath, hubView, stopOn, agentsClean, agentOf, whenRuns, canNow, fireUrlOk, SECRET, hasSecret, asksRelease, isoIL, oneLine, msgBuild, msgPath, fileText, outWaiting, thread, msgBusy, hash, isRelease, waitKind, waitTarget, releasedAlready, sentState, canRelease, waiting, answerMsg, DIGEST_FILE, digestClean, home, homeIds, LIGHTS, STALE_DAYS, isStale, cardTag, GROUPS, byGroup, recipients, appPkgs, lastDay, activity, unread, dayEvents, upcoming, durText, INVITES, waUrl, isPrivateKey, ago, greet, MIN, LIST_FILE, agentsPath, HOUR, DAY, IDEAS_DIR,
 };
 });

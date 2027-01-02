@@ -97,6 +97,9 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .pc .l2{font-size:15px;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc .l3{display:flex;gap:8px;margin-top:8px;align-items:center;font-size:14px;color:var(--muted)}.pc .l3>span:first-child{flex:1;min-width:0}
 .pc .dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}
+.pc .ch{color:var(--text)}.pc .lt{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}.lt.red{background:var(--red)}.lt.amber{background:var(--amber)}.lt.ok{background:var(--ok)}
+.w3 .btns .btn{padding:8px 6px;white-space:nowrap}
+.hl{font-weight:600;font-size:17px}.wait .t .why,.wait .t .rec{margin-top:6px;font-size:15px}.wait .t .rec{color:var(--text);font-weight:500}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .two .v{font-size:22px;font-weight:700;line-height:1.25}.two .v.long{font-size:16px;font-weight:600}
 .kv{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.kv b{font-weight:500;display:block;white-space:pre-line}
@@ -547,7 +550,7 @@ async function syncNow(manual){
 }
 /** שורה שהסוכן הוריד מהסטטוס: גם הסימון שלי עליה נמחק. הודעות שנשלחו נמחקות מהתור אחרי יומיים */
 function pruneActs(){
-  const w = ל.waiting(V, [], Date.now()), have = new Set([...w.show, ...w.self].map(x => x.id)), old = Date.now() - 2 * ל.DAY;
+  const w = ל.waiting(V, [], Date.now()), have = new Set([...[...w.show, ...w.self].map(x => x.id), ...ל.homeIds(V)]), old = Date.now() - 2 * ל.DAY;
   const a = ל.live(items('acts')).filter(x => !have.has(x.id)).map(x => Object.assign({}, x, {deleted: true})); if(a.length) saveItems('acts', a);
   const o = ל.live(items('out')).filter(x => x.state === 'sent' && x.at < old).map(x => Object.assign({}, x, {deleted: true})); if(o.length) saveItems('out', o);
 }
@@ -632,7 +635,11 @@ function waitList(W, lim){
   const n = lim && !waitAll ? lim : W.show.length;
   return `<div class="stack">${W.show.slice(0, n).map(waitCard).join('')}${W.show.length > n ? btn(`עוד ${W.show.length - n}`, '', 'grey wide', 'data-wall="1"') : lim && waitAll && W.show.length > lim ? btn('פחות', '', 'grey wide', 'data-wall="0"') : ''}</div>`;
 }
-const waits = pid => { const W = ל.waiting(V, items('acts').map(a => { const m = a.oid && V.msgs.find(x => x.oid === a.oid); return m && m.state === 'נדחה' ? Object.assign({}, a, {deleted: true}) : a; }), Date.now()); if(!pid) return W; const f = l => l.filter(x => x.pid === pid || x.target === pid); return {show: f(W.show), self: f(W.self), sent: f(W.sent), later: f(W.later)}; };
+const actsNow = () => items('acts').map(a => { const m = a.oid && V.msgs.find(x => x.oid === a.oid); return m && m.state === 'נדחה' ? Object.assign({}, a, {deleted: true}) : a; });
+const homeNow = () => ל.home(V, waits(), actsNow(), Date.now());
+/** הפריט שנלחץ: מהסיכום אם הוא מוצג בו (עם השאלה), אחרת מ"מחכה לך" */
+const waitFind = (id, inHome) => { const H = inHome && homeNow(), W = waits(); return [...(H ? [...H.decide, ...H.todo, ...H.tests] : []), ...W.show, ...W.self, ...W.sent, ...W.later].find(x => x.id === id); };
+const waits = pid => { const W = ל.waiting(V, actsNow(), Date.now()); if(!pid) return W; const f = l => l.filter(x => x.pid === pid || x.target === pid); return {show: f(W.show), self: f(W.self), sent: f(W.sent), later: f(W.later)}; };
 function evRow(e){
   const t = e.allDay ? 'כל היום' : clockAt(e.begin), s = [e.allDay ? '' : ל.durText(e.end - e.begin), e.where].filter(Boolean).join(' · ');
   return `<button type="button" class="row press ev${e.clash ? ' clash' : ''}" data-ev="${e.eid || 0}"><time>${t}</time><span class="b"><span class="t">${esc(e.title)}</span>${s ? `<span class="s">${esc(s)}</span>` : ''}</span>${e.clash ? tag({t: 'מתנגש', c: 'red'}) : ''}</button>`;
@@ -642,10 +649,39 @@ function renderToday(){
   const ev = pref('calRead') ? ל.upcoming(CAL.events, today(), now) : [], last = ל.lastDay(V, now);
   const cal = !pref('calRead') || !NATIVE ? '' : CAL.perm === false ? sec('ביומן', `<div class="rows">${row('חיבור ליומן של הטלפון', 'כדי לראות כאן את האירועים', {ic: 'cal', at: 'data-cal="ask"'})}</div>`)
     : sec('ביומן', ev.length ? `<div class="rows">${ev.map(evRow).join('')}</div>` : '<div class="card sm">אין עוד אירועים היום</div>', '<button type="button" class="link" data-week="1">השבוע</button>');
+  const H = homeNow(); if(H) return renderHome(H, cal, L, nm);
   const body = connectCard() + (W.show.length ? sec('מחכה לאישור שלך', waitList(W, 3), String(W.show.length)) : '') + sentList(W) + cal
     + (last.length ? sec('מאז אתמול', `<div class="rows">${last.slice(0, lastAll ? 99 : 5).map(x => row(x.name, x.text, {ic: 'grid', at: `data-proj="${esc(x.pid)}"`})).join('')}${last.length > 5 && !lastAll ? `<button type="button" class="row press" data-lall="1"><span class="b" style="text-align:center;color:var(--accent);font-weight:600">עוד ${last.length - 5}</span></button>` : ''}</div>`) : '') + selfList(W);
   const none = tokenOk() && HUB.at && !W.show.length ? `<div class="card empty">${ic('check', 34)}<b>אין מה לאשר</b></div>` : '';
   paint($('scr-today'), pullHtml + head(ל.greet(L.h) + nm, esc(ל.dayLong(today())), ib('search', 'חיפוש', '', 'data-find="1"')) + none + body + `<div class="note" style="text-align:center" data-sync="1"></div>`); renderSync();
+}
+/* ---------- "היום" לפי סיכום פגישת הלילה ---------- */
+const folds = {}, LIGHT_TXT = {'אדום': 'תקלה או סיכון', 'צהוב': 'מחכה למשהו', 'ירוק': 'תקין', 'אפור': 'אין פעילות'};
+const ACT_TXT = {yes: 'אישרת', no: 'לא אישרת', done: 'סימנת כטופל', reply: 'ענית'};
+/** שורה סגורה שנפתחת בלחיצה */
+const fold = (k, i, t, s, body) => `<section class="sec"><div class="rows"><button type="button" class="row press" data-fold="${k}" aria-expanded="${!!folds[k]}"><span class="bx">${ic(i)}</span><span class="b"><span class="t">${esc(t)}</span>${s ? `<span class="s">${esc(s)}</span>` : ''}</span><span class="side">${ic(folds[k] ? 'up' : 'down', 18)}</span></button></div>${folds[k] ? `<div class="stack" style="margin-top:10px">${body()}</div>` : ''}</section>`;
+const sentRow = x => row(x.q || x.text, (x.name ? x.name + ' · ' : '') + ACT_TXT[x.act] + (x.act === 'done' ? '' : '\n' + ל.sentState(V, x, items('out')).t), {side: tag({t: 'נשלח', c: 'accent'}) + ib('hist', 'החזרה למסך', '', `data-wback="${esc(x.id)}"`)});
+function decideCard(x){
+  if(!x.q) return waitCard(x);
+  return `<div class="card wait w3" data-w="${esc(x.id)}"><button type="button" class="p" data-proj="${esc(x.target)}">${esc(x.name)}</button><div class="t">${esc(x.q)}${x.release ? `<small>${esc(x.text)}</small>` : ''}${x.why ? `<small class="why">${esc(x.why)}</small>` : ''}${x.rec ? `<small class="rec">ההמלצה: ${esc(x.rec)}</small>` : ''}</div>
+    <div class="btns">${btn(x.release ? 'לשחרר' : 'אישור', '', 'primary', 'data-wa="yes"')}${btn('לא', '', 'grey', 'data-wa="no"')}${btn('תשובה', '', '', 'data-wa="reply"')}${ib('more', 'עוד אפשרויות', 't', 'data-wa="more"')}</div></div>`;
+}
+const doRow = x => x.isSent ? sentRow(x) : `<div class="row" data-w="${esc(x.id)}"><span class="b">${x.name ? `<span class="s">${esc(x.name)}</span>` : ''}<span class="t">${esc(x.text)}</span></span>${ib('check', 'עשיתי', 't', 'data-wa="done"')}</div>`;
+const nightRow = x => `<button type="button" class="pc" data-proj="${esc(x.id)}"><span class="l1"><span class="lt ${x.c}" role="img" aria-label="${LIGHT_TXT[x.light]}"></span><b>${esc(x.name)}</b>${x.open ? tag({t: x.open === 1 ? 'פתוח אחד' : x.open + ' פתוחים', c: ''}) : ''}</span><span class="l2">${esc(x.now)}</span>${x.changed ? `<span class="l2 ch">הלילה: ${esc(x.changed)}</span>` : ''}</button>`;
+function renderHome(H, cal, L, nm){
+  const open = H.decide.filter(x => !x.isSent), sent = H.decide.filter(x => x.isSent), rows = (l, f) => `<div class="rows">${l.map(f).join('')}</div>`, left = H.tests.filter(x => !x.isSent).length;
+  const A = ל.localParts(H.at, ל.TZ_IL), when = (A.date === today() ? 'היום' : ל.dayShort(A.date)) + ' ב-' + A.time;
+  const body = connectCard() + `<section class="sec"><header><h2>סיכום הלילה</h2><span>${esc(when)}</span></header><div class="card stack">${H.old ? '<div class="warn">הסיכום ישן</div>' : ''}<b class="hl">${esc(H.headline)}</b></div></section>`
+    + sec('להחליט', `<div class="stack">${open.length ? open.map(decideCard).join('') : '<div class="card sm">אין מה להחליט</div>'}${sent.length ? rows(sent, sentRow) : ''}</div>`, open.length ? String(open.length) : '')
+    + (H.todo.length ? sec('לעשות', rows(H.todo, doRow), String(H.todo.filter(x => !x.isSent).length)) : '')
+    + (H.tests.length ? fold('tests', 'phone', 'לבדוק בטלפון', left ? `${left} אפליקציות. לא דחוף` : 'הכול סומן', () => rows(H.tests, doRow)) : '')
+    + sentList({sent: H.sent}) + cal
+    + H.groups.map(g => sec(g.name, rows(g.items, nightRow))).join('')
+    + (H.quiet.length ? fold('quiet', 'grid', 'בלי פעילות', `${H.quiet.length} פרויקטים`, () => rows(H.quiet, nightRow)) : '')
+    + (H.later.length ? fold('later', 'clock', 'נדחו', String(H.later.length), () => rows(H.later, x => row(x.text, x.name + ' · חוזר ב' + ל.dayShort(ל.todayIL(x.until)), {side: ib('hist', 'החזרה למסך', '', `data-wback="${esc(x.id)}"`)}))) : '')
+    + (H.gaps.length ? fold('gaps', 'search', 'עוד לא נבדק', String(H.gaps.length), () => rows(H.gaps, t => row(t))) : '')
+    + (H.agents.length ? fold('agents', 'play', 'הסוכנים', 'מתי רצו, ומה יצא', () => rows(H.agents, a => row(a.name, [a.last || 'עוד לא רץ', a.result].filter(Boolean).join('\n')))) : '');
+  paint($('scr-today'), pullHtml + head(ל.greet(L.h) + nm, esc(ל.dayLong(today())), ib('search', 'חיפוש', '', 'data-find="1"')) + body + `<div class="note" style="text-align:center" data-sync="1"></div>`); renderSync();
 }
 let lastAll = false;
 const pullHtml = '<div class="pull" aria-hidden="true"></div>';
@@ -800,10 +836,11 @@ function openFind(){
 /* ---------- לחיצות במסכים ---------- */
 document.addEventListener('click', e => {
   const c = s => e.target.closest('main.screen ' + s); let b;
-  if((b = c('[data-wa]'))){ const id = b.closest('[data-w]').dataset.w, W = waits(), x = [...W.show, ...W.self].find(y => y.id === id); if(x) ({yes: waitYes, no: waitNo, done: waitDone, reply: waitReply, more: waitMore})[b.dataset.wa](x); }
+  if((b = c('[data-wa]'))){ const x = waitFind(b.closest('[data-w]').dataset.w, b.closest('#scr-today')); if(x) ({yes: waitYes, no: waitNo, done: waitDone, reply: waitReply, more: waitMore})[b.dataset.wa](x); }
   else if((b = c('[data-wall]'))){ waitAll = b.dataset.wall === '1'; renderAll(); }
+  else if((b = c('[data-fold]'))){ folds[b.dataset.fold] = !folds[b.dataset.fold]; renderAll(); }
   else if(c('[data-wself]')){ waitSelf = !waitSelf; renderAll(); }
-  else if((b = c('[data-wback]'))){ const W = waits(), x = [...W.sent, ...W.later].find(y => y.id === b.dataset.wback); if(x){ unact(x); renderAll(); toast('חזר למסך'); } }
+  else if((b = c('[data-wback]'))){ const x = waitFind(b.dataset.wback, b.closest('#scr-today')); if(x){ unact(x); renderAll(); toast('חזר למסך'); } }
   else if((b = c('[data-oa]'))) openApp(proj(PID));
   else if((b = c('[data-idea] [data-id]'))) ideaAct(b.closest('[data-idea]').dataset.idea, b.dataset.id === 'yes');
   else if((b = c('[data-compose]'))) openMsg([b.dataset.compose]);
@@ -825,7 +862,7 @@ document.addEventListener('click', e => {
   else if(c('[data-back]')) onBack();
 });
 document.addEventListener('change', e => { if(e.target.id === 'mo-stop') stopToggle(e.target.checked); if(e.target.id === 'ac-p'){ acPid = e.target.value; acN = 40; renderAll(); } });
-onHold(document.body, '[data-w]', el => { const W = waits(), x = [...W.show, ...W.self].find(y => y.id === el.dataset.w); if(x) waitMore(x); });
+onHold(document.body, '[data-w]', el => { const x = waitFind(el.dataset.w, el.closest('#scr-today')); if(x) waitMore(x); });
 onHold(document.body, '.pc[data-proj]', el => { const p = proj(el.dataset.proj); sheet(p.name, [['הודעה לסוכן', () => openMsg([p.id]), 'chat'], p.app && ['פתיחת האפליקציה', () => openApp(p), 'open'], ['מה מחכה לי', () => openProj(p.id, 'wait'), 'clock'], ['מה נעשה', () => openProj(p.id, 'did'), 'hist']]); });
 /** משיכה למטה בראש המסך: עדכון */
 { let y0 = null, box = null, dy = 0;
@@ -882,10 +919,10 @@ function show(s){
   renderAll(); scrollTo(0, 0);
 }
 function badges(){
-  const un = Object.keys(ל.unread(V, storeJson(SEEN_KEY, {}))).length, w = ל.hash(waits().show.map(x => x.id).sort().join());
+  const un = Object.keys(ל.unread(V, storeJson(SEEN_KEY, {}))).length, dec = homeNow()?.decide.filter(x => !x.isSent) || waits().show, w = ל.hash(dec.map(x => x.id).sort().join());
   if(screen === 'today' && !document.hidden && !LOCKED) store(PFX + 'היום-נראה', w);
   const dot = (s, on) => document.querySelector(`#nav [data-scr="${s}"]`)?.classList.toggle('dot', !!on);
-  dot('today', waits().show.length && store(PFX + 'היום-נראה') !== w); dot('projects', un); dot('more', updAvail());
+  dot('today', dec.length && store(PFX + 'היום-נראה') !== w); dot('projects', un); dot('more', updAvail());
 }
 function renderAll(){
   applyNav();
